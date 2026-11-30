@@ -1109,6 +1109,13 @@
                 return;
             }
 
+            const whatsappWindow = window.open('about:blank', '_blank');
+            if (!whatsappWindow) {
+                setStatus('orderStatus', 'تعذر فتح نافذة رسالة تفاصيل الطلب. اسمح بالنوافذ المنبثقة ثم أعد المحاولة.', 'error');
+                return;
+            }
+            whatsappWindow.opener = null;
+
             const submitBtn = document.getElementById('submitOrderBtn');
             submitBtn.disabled = true;
             submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> جاري التحقق من المخزون وحفظ الطلب...';
@@ -1146,6 +1153,27 @@
                 variantQuantities = {};
                 renderProducts();
 
+                if (whatsappWindow.closed) {
+                    setStatus('orderStatus', `تم حفظ الطلب ${completedOrderNumber}، لكن أُغلقت نافذة تفاصيله قبل فتحها. لم يُرسل إشعار الترحيب.`, 'warning');
+                    return;
+                }
+
+                const orderItems = Array.isArray(createdOrder.items) ? createdOrder.items : [];
+                const itemSummary = orderItems.map(item =>
+                    `- ${String(item.name)} (${String(item.variant)}) الكمية: ${Number(item.quantity)} | الإجمالي: ${Number(item.subtotal)} ج.م`
+                ).join('\n');
+                const text = `✨ *طلب جديد من متجر بخور الشيخ* ✨\n\n` +
+                    `🔖 رقم الطلب: ${createdOrder.order_number}\n` +
+                    `👤 الاسم: ${name}\n` +
+                    `📱 الهاتف: ${phone}\n` +
+                    `📍 العنوان: ${address}\n\n` +
+                    `الطلبات:\n${itemSummary}\n` +
+                    `📦 إجمالي القطع المطلوبة: ${Number(createdOrder.total_items_count)}\n` +
+                    `💰 الإجمالي الكلي: ${Number(createdOrder.total_amount)} جنيه مصري`;
+                const whatsappUrl = `https://wa.me/201278771472?text=${encodeURIComponent(text)}`;
+                whatsappWindow.location.replace(whatsappUrl);
+                setStatus('orderStatus', `تم حفظ الطلب ${completedOrderNumber} وفتح تفاصيله؛ سيتم إرسال الترحيب بعد نحو 15 ثانية.`, 'success');
+
                 let notificationFailed = false;
                 try {
                     const { error: notificationError } = await supabaseClient.functions.invoke(
@@ -1166,41 +1194,22 @@
                     console.error('Order was saved but notification dispatch request failed:', notificationError);
                 }
 
-                const orderItems = Array.isArray(createdOrder.items) ? createdOrder.items : [];
-                const itemSummary = orderItems.map(item =>
-                    `- ${String(item.name)} (${String(item.variant)}) الكمية: ${Number(item.quantity)} | الإجمالي: ${Number(item.subtotal)} ج.م`
-                ).join('\n');
-                const text = `✨ *طلب جديد من متجر بخور الشيخ* ✨\n\n` +
-                    `🔖 رقم الطلب: ${createdOrder.order_number}\n` +
-                    `👤 الاسم: ${name}\n` +
-                    `📱 الهاتف: ${phone}\n` +
-                    `📍 العنوان: ${address}\n\n` +
-                    `الطلبات:\n${itemSummary}\n` +
-                    `📦 إجمالي القطع المطلوبة: ${Number(createdOrder.total_items_count)}\n` +
-                    `💰 الإجمالي الكلي: ${Number(createdOrder.total_amount)} جنيه مصري`;
-                const whatsappUrl = `https://wa.me/201278771472?text=${encodeURIComponent(text)}`;
-
                 if (notificationFailed) {
-                    setStatus('orderStatus', 'تم حفظ الطلب وخصم المخزون، لكن تعذر إرسال إشعار واتساب الآلي. سيتم فتح واتساب المباشر لإكمال التواصل.', 'warning');
+                    setStatus('orderStatus', 'تم حفظ الطلب وفتح رسالة تفاصيله، لكن تعذر إرسال رسالة الترحيب الآلية. تحقق من إرسال التفاصيل يدويًا.', 'warning');
                 } else {
                     setStatus('orderStatus', `تم تأكيد الطلب ${createdOrder.order_number} وحفظه وخصم المخزون بنجاح.`, 'success');
-                }
-
-                const whatsappWindow = window.open(whatsappUrl, '_blank');
-                if (whatsappWindow) {
-                    whatsappWindow.opener = null;
-                } else {
-                    if (notificationFailed) alert('تم حفظ الطلب، لكن تعذر إرسال إشعار واتساب الآلي. سيتم فتح واتساب المباشر الآن.');
-                    window.location.assign(whatsappUrl);
                 }
             } catch (error) {
                 console.error('Order submission failed:', error);
                 if (completedOrderNumber) {
-                    setStatus('orderStatus', `تم تأكيد الطلب ${completedOrderNumber} وخصم المخزون، لكن تعذر إكمال خطوة واتساب. احتفظ برقم الطلب وتواصل مع المتجر.`, 'warning');
+                    setStatus('orderStatus', `تم تأكيد الطلب ${completedOrderNumber} وخصم المخزون، لكن تعذر إرسال رسالة الترحيب. احتفظ برقم الطلب ولا تُعد إرسال الطلب.`, 'warning');
                 } else {
                     setStatus('orderStatus', 'حدث خطأ أثناء تأكيد الطلب. لم يتم فتح واتساب؛ حاول مرة أخرى.', 'error');
                 }
             } finally {
+                if (!completedOrderNumber && !whatsappWindow.closed) {
+                    whatsappWindow.close();
+                }
                 submitBtn.disabled = !catalogReady || products.length === 0;
                 submitBtn.innerHTML = '<i class="fa-brands fa-whatsapp" style="font-size:22px;"></i> تأكيد الطلب المباشر عبر الواتساب';
             }
