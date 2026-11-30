@@ -15,7 +15,7 @@
 
 1. افتح n8n وأنشئ حساب Owner ونشّط MFA إن كان متاحاً.
 2. استورد [n8n-whatsapp-workflow.json](/c:/Users/HP/Desktop/bokhoor/n8n-whatsapp-workflow.json).
-3. تأكد أن مسار الـ Webhook هو `bakhoor-order`، وبهذا يصبح الرابط الإنتاجي:
+3. تأكد أن مسار الـ Webhook هو `bakhoor-order`. بعد تفعيل Workflow، افتح عقدة `Order Webhook` وانسخ **Production URL** (وليس Test URL). شكله:
 
 `https://اسم-المساحة.hf.space/webhook/bakhoor-order`
 
@@ -116,13 +116,13 @@ supabase functions deploy notify-order --no-verify-jwt
    - اربط الاعتماد بعقدة `Send WhatsApp via UltraMsg`.
 4. افتح عقدة `Order Webhook` واربط اعتماد Header Auth بها.
 5. تأكد أن عقدة التنسيق تطبع أرقاماً دولية بصيغة `201XXXXXXXXX`.
-6. احفظ Workflow، وافتح نسخة الإنتاج، وتأكد أن عقدة UltraMsg تستخدم:
+6. احفظ Workflow وفعّله ليظهر `Active`. تأكد أن عقدة UltraMsg تستخدم:
    - Method: `POST`
    - URL: `https://api.ultramsg.com/instance195765/messages/chat`
    - Body: form-urlencoded
    - `to` و`body`
    - Timeout: `30000`
-7. فعّل/انشر Workflow ليصبح `Active`.
+7. افتح عقدة `Order Webhook` وانسخ **Production URL** فقط؛ لا تستخدم Test URL.
 
 الرابط النهائي المتوقع بعد اختيار اسم المساحة هو:
 
@@ -132,17 +132,19 @@ supabase functions deploy notify-order --no-verify-jwt
 
 ## 8. أمر تحديث أسرار Supabase
 
-بعد ظهور رابط Hugging Face، نفّذ الأمر التالي مع استبدال placeholders فقط ثم لا ترسل الأسرار في سجل المحادثة:
+بعد نسخ **Production URL** من عقدة `Order Webhook`، شغّل الأمر من PowerShell بعد استبدال القيم النائبة بين الأقواس بقيمك الفعلية. أبقِ كل `NAME=value` محاطاً بعلامات اقتباس؛ لا تلصق التوكن في المحادثة أو Git:
 
 ```powershell
 supabase secrets set `
   --project-ref zhppvfabbjffmjgsiaza `
-  STORE_ORIGIN=<HTTPS-STORE-ORIGIN> `
-  N8N_WEBHOOK_URL=https://<HUGGINGFACE-SPACE>.hf.space/webhook/bakhoor-order `
-  N8N_WEBHOOK_TOKEN=<N8N-WEBHOOK-TOKEN>
+  "STORE_ORIGIN=https://<STORE-DOMAIN>" `
+  "N8N_WEBHOOK_URL=https://<HUGGINGFACE-SPACE>.hf.space/webhook/bakhoor-order" `
+  "N8N_WEBHOOK_TOKEN=<SAME-TOKEN-AS-N8N-HEADER-AUTH>"
 ```
 
-أو استخدم ملف بيئة مؤقت محمي إذا كان التوكن يخزن حالياً في CLI/سطح المكتب. `STORE_ORIGIN` يجب أن يكون أصل المتجر فقط، مثلاً `https://store.example.com` بلا مسار نهائي أو query.
+`STORE_ORIGIN` هو أصل الموقع المنشور فقط، بلا مسار أو query. يجب أن يطابق قيمة `Origin` التي يرسلها المتصفح؛ لا تستخدم عنواناً افتراضياً. قيمة `N8N_WEBHOOK_URL` هي Production URL المنسوخ من n8n، وقيمة التوكن تطابق اعتماد Header Auth حرفياً. لا تعِد ضبط التوكن إن لم تكن تملك القيمة نفسها في اعتماد n8n.
+
+بعدها اختبر من المتجر بطلب حقيقي منخفض المخاطر ورقم هاتف تجريبي مصرح به. راجع رقم الطلب في `orders`، وانخفاض المخزون، وسجل `sent` في `whatsapp_notification_dispatches`، ثم تحقق من وصول الرسالة.
 
 ## 9. Checklist للتحقق النهائي
 
