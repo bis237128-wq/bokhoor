@@ -153,12 +153,11 @@ Deno.serve(async (request) => {
   const itemLines = items.map(item =>
     `- ${item.name} (${item.variant}) × ${item.quantity} — ${item.subtotal} ج.م`
   );
-  const message = `مرحباً ${name}، تم استلام طلبك من متجر بخور الشيخ بنجاح.\n\n` +
+  const message = `شكرًا يا ${name}، تم استلام طلبك من متجر بخور الشيخ.\n` +
     `رقم الطلب: ${orderNumber}\n` +
     `تفاصيل الطلب:\n${itemLines.join("\n")}\n\n` +
-    `الإجمالي: ${total} ج.م\n` +
-    `عنوان التوصيل: ${address}\n` +
-    "شكراً لثقتك بنا.";
+    `الإجمالي: ${total} ج.م\n\n` +
+    "سيتم التواصل معك قريبًا.";
   if (message.length > 4096) {
     return jsonResponse(422, { error: "Order message exceeds the WhatsApp message limit" });
   }
