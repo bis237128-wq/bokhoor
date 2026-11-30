@@ -187,6 +187,30 @@
         .admin-del-btn { background: var(--danger-red); color: #fff; border: none; padding: 5px 12px; border-radius: 6px; cursor: pointer; font-size: 12px; font-weight: bold; }
         .admin-edit-btn { background: var(--info-blue); color: #fff; border: none; padding: 5px 12px; border-radius: 6px; cursor: pointer; font-size: 12px; font-weight: bold; }
         .loading-text { text-align: center; color: var(--primary-gold); font-size: 14px; margin: 10px 0; }
+        .status-message { margin: 10px 0 18px; font-size: 14px; }
+        .status-message[hidden] { display: none; }
+        .status-message.error { color: #ff8a8a; }
+        .status-message.success { color: #8be0a4; }
+        .status-message.warning { color: #ffd27a; }
+        .order-status { margin-top: 12px; text-align: center; }
+
+        @media (max-width: 640px) {
+            header { flex-wrap: wrap; gap: 12px; padding: 12px 16px; }
+            .brand-container { gap: 10px; }
+            .brand-title-box h1 { font-size: 19px; }
+            .nav-links-right { width: 100%; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+            .nav-link { font-size: 13px; }
+            .share-site-btn { padding: 7px 10px; font-size: 12px; }
+            .hero-section { padding: 45px 16px 35px; }
+            .hero-title { font-size: clamp(28px, 8vw, 42px); }
+            .main-container { padding: 0 14px; }
+            .products-grid, .form-grid { grid-template-columns: minmax(0, 1fr); }
+            .products-grid { gap: 16px; }
+            .product-img-box { height: min(320px, 78vw); }
+            .order-box { padding: 18px 14px; }
+            .order-summary { padding: 12px; gap: 8px; flex-wrap: wrap; }
+            .section-header { font-size: 20px; }
+        }
     </style>
 </head>
 <body>
@@ -217,28 +241,31 @@
     <div class="main-container">
         <div id="productsSection">
             <h3 class="section-header"><i class="fa-solid fa-box-open"></i> المنتجات المتوفرة</h3>
-            <div class="products-grid" id="productsGrid"><div class="loading-text">جاري مزامنة المنتجات سحابياً...</div></div>
+            <p class="status-message" id="productsStatus" role="status" aria-live="polite">جاري مزامنة المنتجات سحابياً...</p>
+            <div class="products-grid" id="productsGrid"></div>
         </div>
 
         <div class="reviews-section" id="reviewsSection">
             <h3 class="section-header"><i class="fa-solid fa-comments"></i> آراء العملاء</h3>
+            <p class="status-message" id="reviewsStatus" role="status" aria-live="polite" hidden></p>
             <div class="reviews-grid" id="reviewsGrid"></div>
         </div>
 
         <div class="order-box" id="orderBox">
             <h3 class="section-header" style="margin-bottom:15px;"><i class="fa-solid fa-file-invoice"></i> إتمام الطلب الشحن والتوصيل</h3>
             <div class="form-grid">
-                <div class="form-group"><label>الاسم بالكامل *</label><input type="text" id="custName" placeholder="أدخل اسمك الكريم"></div>
-                <div class="form-group"><label>رقم الواتساب / الهاتف *</label><input type="tel" id="custPhone" placeholder="01xxxxxxxxx"></div>
-                <div class="form-group"><label>العنوان التفصيلي *</label><input type="text" id="custAddress" placeholder="أدخل العنوان التفصيلي"></div>
+                <div class="form-group"><label for="custName">الاسم بالكامل *</label><input type="text" id="custName" placeholder="أدخل اسمك الكريم" autocomplete="name" maxlength="100" required></div>
+                <div class="form-group"><label for="custPhone">رقم الواتساب / الهاتف *</label><input type="tel" id="custPhone" placeholder="01xxxxxxxxx" autocomplete="tel" maxlength="24" required></div>
+                <div class="form-group"><label for="custAddress">العنوان التفصيلي *</label><input type="text" id="custAddress" placeholder="أدخل العنوان التفصيلي" autocomplete="street-address" maxlength="500" required></div>
             </div>
             <div class="order-summary">
                 <span>إجمالي الطلب:</span>
                 <strong style="color:var(--primary-gold); font-size:20px;" id="grandTotalPrice">0 ج.م</strong>
             </div>
-            <button class="submit-btn" id="submitOrderBtn" onclick="sendOrderToWhatsApp()">
+            <button class="submit-btn" id="submitOrderBtn" onclick="sendOrderToWhatsApp()" disabled>
                 <i class="fa-brands fa-whatsapp" style="font-size:22px;"></i> تأكيد الطلب المباشر عبر الواتساب
             </button>
+            <p class="status-message order-status" id="orderStatus" role="status" aria-live="polite" hidden></p>
         </div>
     </div>
 
@@ -332,6 +359,7 @@
         const ORDER_NOTIFICATION_FUNCTION = 'notify-order';
         
         const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        const DEFAULT_PRODUCT_IMAGE = "./assets/product-placeholder.svg";
 
         const defaultProducts = [
             { 
@@ -341,8 +369,8 @@
                 stock_quantity: 50,
                 badge: "الأكثر مبيعاً", 
                 variants: [
-                    { name: "روح المسك", img: "https://m.media-amazon.com/images/I/71G1M4L-NPL._AC_SL1500_.jpg", desc: "بخور أنسام روح المسك، تجربة عطرية تجمع بين الانتعاش والنعومة، مع لمحات زهرية منعشة." },
-                    { name: "أرابيسك كلاسيك", img: "https://m.media-amazon.com/images/I/71G1M4L-NPL._AC_SL1500_.jpg", desc: "خلطة شرقية أصلية تدوم طويلاً بثبات وعطر فواح." }
+                    { name: "روح المسك", img: DEFAULT_PRODUCT_IMAGE, desc: "بخور أنسام روح المسك، تجربة عطرية تجمع بين الانتعاش والنعومة، مع لمحات زهرية منعشة." },
+                    { name: "أرابيسك", img: DEFAULT_PRODUCT_IMAGE, desc: "خلطة شرقية أصلية تدوم طويلاً بثبات وعطر فواح." }
                 ]
             },
             { 
@@ -352,8 +380,8 @@
                 stock_quantity: 30,
                 badge: "مميز", 
                 variants: [
-                    { name: "اضواء باريس", img: "https://m.media-amazon.com/images/I/71G1M4L-NPL._AC_SL1500_.jpg", desc: "عطر فريد يجعلك تشعر وكأنك تتجول في شوارع باريس العامرة بالأضواء والروائح الخلابة." },
-                    { name: "نفائس العود", img: "https://m.media-amazon.com/images/I/71G1M4L-NPL._AC_SL1500_.jpg", desc: "عبير العود الملكي الأصيل للمجالس الفاخرة." },
+                    { name: "أضواء باريس", img: DEFAULT_PRODUCT_IMAGE, desc: "عطر فريد يجعلك تشعر وكأنك تتجول في شوارع باريس العامرة بالأضواء والروائح الخلابة." },
+                    { name: "نفائس العود", img: DEFAULT_PRODUCT_IMAGE, desc: "عبير العود الملكي الأصيل للمجالس الفاخرة." },
                     { name: "العود الخليجي", img: "https://cdn.salla.sa/mQDYvK/3b233b09-e65d-4365-bab7-31aa32ef56ab-1000x1000-F3ZLXnk5eVUCHhiLC2nirmqcEfonQ4sBgx9jn6ts.png", desc: "نفحات عود خليجي دافئة وفاخرة، تمتزج بلمسات شرقية أنيقة وتستقر على قاعدة خشبية غنية، لتمنح المجالس والمنزل عبيراً أصيلاً وثباتاً مميزاً." }
                 ]
             }
@@ -364,7 +392,7 @@
         let variantQuantities = {};
         let selectedVariantIndexes = {};
         let editingProductId = null;
-        const DEFAULT_PRODUCT_IMAGE = "https://m.media-amazon.com/images/I/71G1M4L-NPL._AC_SL1500_.jpg";
+        let catalogReady = false;
 
         function isPrimaryVariant(variant) {
             const name = String(variant && variant.name || '').trim().replace(/\s+/g, ' ').replace(/[أإآ]/g, 'ا');
@@ -385,14 +413,77 @@
                 ...primaryVariants.map(variant => variant.img || variant.image || variant.image_url),
                 ...allVariants.map(variant => variant.img || variant.image || variant.image_url)
             ];
-            const baseImage = imageCandidates.find(image => typeof image === 'string' && image.trim())?.trim() || DEFAULT_PRODUCT_IMAGE;
+            const baseImage = getSafeImageUrl(imageCandidates.find(image => typeof image === 'string' && image.trim()) || DEFAULT_PRODUCT_IMAGE);
             const baseDescription = primaryVariants.find(variant => variant.desc)?.desc || 'اختر نوعاً من القائمة لمتابعة الطلب.';
-            return { variants, baseImage, baseDescription };
+            const selectableVariants = variants.length
+                ? variants
+                : primaryVariants.length
+                    ? primaryVariants
+                    : [{ name: 'النوع الأساسي', img: baseImage, desc: baseDescription }];
+            return { variants: selectableVariants, baseImage, baseDescription };
+        }
+
+        function getSafeImageUrl(value) {
+            const image = typeof value === 'string' ? value.trim() : '';
+            if (image === './assets/product-placeholder.svg' || image === '/assets/product-placeholder.svg') {
+                return image;
+            }
+            try {
+                const url = new URL(image, window.location.href);
+                return url.protocol === 'https:' && !url.username && !url.password ? url.href : DEFAULT_PRODUCT_IMAGE;
+            } catch {
+                return DEFAULT_PRODUCT_IMAGE;
+            }
+        }
+
+        function isSecureImageUrl(value) {
+            try {
+                const url = new URL(value);
+                return url.protocol === 'https:' && !url.username && !url.password;
+            } catch {
+                return false;
+            }
         }
 
         function getVariantImage(variant, baseImage) {
             const image = variant && (variant.img || variant.image || variant.image_url);
-            return typeof image === 'string' && image.trim() ? image.trim() : baseImage;
+            return image ? getSafeImageUrl(image) : baseImage;
+        }
+
+        function setStatus(id, message, type) {
+            const element = document.getElementById(id);
+            if (!element) return;
+            element.textContent = message;
+            element.className = `status-message${id === 'orderStatus' ? ' order-status' : ''}${type ? ` ${type}` : ''}`;
+            element.hidden = !message;
+        }
+
+        function handleImageError(image) {
+            if (image.dataset.fallbackApplied === 'true') {
+                image.hidden = true;
+                return;
+            }
+            image.dataset.fallbackApplied = 'true';
+            image.src = DEFAULT_PRODUCT_IMAGE;
+        }
+
+        function createImage(source, alt, className, imageId) {
+            const image = document.createElement('img');
+            image.src = getSafeImageUrl(source);
+            image.alt = alt;
+            image.referrerPolicy = 'no-referrer';
+            if (className) image.className = className;
+            if (imageId) image.id = imageId;
+            image.addEventListener('error', () => handleImageError(image));
+            image.addEventListener('click', () => openImageModal(image.src));
+            return image;
+        }
+
+        function getProductCartQuantity(productId) {
+            return Object.values(variantQuantities[productId] || {}).reduce(
+                (total, quantity) => total + (Number(quantity) || 0),
+                0
+            );
         }
 
         window.onload = function() {
@@ -471,28 +562,51 @@
 
         async function loadDataFromCloud() {
             try {
-                let { data: prodData, error: prodErr } = await supabaseClient.from('products').select('*');
-                if (!prodErr && prodData && prodData.length > 0) {
-                    products = prodData;
-                } else {
+                const { data: prodData, error: prodErr } = await supabaseClient.from('products').select('*');
+                if (prodErr) {
+                    console.error('Product load failed:', prodErr);
                     products = [...defaultProducts];
+                    catalogReady = false;
+                    setStatus('productsStatus', 'تعذر تحميل المنتجات السحابية. المعروض بيانات احتياطية فقط ولا يمكن الشراء حالياً.', 'error');
+                } else if (Array.isArray(prodData) && prodData.length > 0) {
+                    products = prodData;
+                    catalogReady = true;
+                    setStatus('productsStatus', '', '');
+                } else {
+                    products = [];
+                    catalogReady = true;
+                    setStatus('productsStatus', 'لا توجد منتجات متاحة حالياً في قاعدة البيانات.', 'warning');
                 }
-
-                let { data: revData, error: revErr } = await supabaseClient.from('reviews').select('*');
-                if (!revErr && revData) {
-                    reviews = revData;
-                }
-            } catch(e) {
-                console.log("Error loading cloud data", e);
+            } catch (error) {
+                console.error('Product load request failed:', error);
                 products = [...defaultProducts];
+                catalogReady = false;
+                setStatus('productsStatus', 'تعذر الاتصال بالمنتجات السحابية. المعروض بيانات احتياطية فقط ولا يمكن الشراء حالياً.', 'error');
             }
+
+            try {
+                const { data: revData, error: revErr } = await supabaseClient.from('reviews').select('*');
+                if (revErr) {
+                    console.error('Review load failed:', revErr);
+                    reviews = [];
+                    setStatus('reviewsStatus', 'تعذر تحميل آراء العملاء حالياً.', 'error');
+                } else {
+                    reviews = Array.isArray(revData) ? revData : [];
+                    setStatus('reviewsStatus', reviews.length ? '' : 'لا توجد آراء عملاء للعرض حالياً.', 'warning');
+                }
+            } catch (error) {
+                console.error('Review load request failed:', error);
+                reviews = [];
+                setStatus('reviewsStatus', 'تعذر الاتصال بآراء العملاء حالياً.', 'error');
+            }
+
             renderProducts();
             renderReviews();
         }
 
         function renderProducts() {
             const grid = document.getElementById('productsGrid');
-            grid.innerHTML = '';
+            grid.replaceChildren();
             products.forEach(p => {
                 if(!variantQuantities[p.id]) variantQuantities[p.id] = {};
                 const variantData = getProductVariantData(p);
@@ -500,40 +614,93 @@
                 const hasSelectableVariants = variantsList.length > 0;
                 if (selectedVariantIndexes[p.id] === undefined) selectedVariantIndexes[p.id] = -1;
                 if (selectedVariantIndexes[p.id] < -1 || selectedVariantIndexes[p.id] >= variantsList.length) selectedVariantIndexes[p.id] = -1;
-                const hasSelectedVariant = hasSelectableVariants && selectedVariantIndexes[p.id] >= 0;
-                const defaultVariant = { name: "النوع الأساسي", img: variantData.baseImage, desc: variantData.baseDescription };
-                const currentVariant = hasSelectedVariant ? variantsList[selectedVariantIndexes[p.id]] : defaultVariant;
+                const hasSelectedVariant = catalogReady && hasSelectableVariants && selectedVariantIndexes[p.id] >= 0;
+                const currentVariant = hasSelectedVariant ? variantsList[selectedVariantIndexes[p.id]] : { name: "النوع الأساسي", img: variantData.baseImage, desc: variantData.baseDescription };
                 const currentImage = getVariantImage(currentVariant, variantData.baseImage);
+                const stock = Number.isFinite(Number(p.stock_quantity)) ? Math.max(0, Math.floor(Number(p.stock_quantity))) : 0;
+                const maxOrderQuantity = Math.min(stock, 999);
+                const currentQuantity = hasSelectedVariant ? (Number(variantQuantities[p.id][selectedVariantIndexes[p.id]]) || 0) : 0;
+                const otherVariantQuantity = Math.max(0, getProductCartQuantity(p.id) - currentQuantity);
+                const card = document.createElement('div');
+                card.className = 'product-card';
+                const imageBox = document.createElement('div');
+                imageBox.className = 'product-img-box';
+                imageBox.append(createImage(currentImage, `صورة ${String(p.title || 'المنتج')}`, '', `img-prod-${p.id}`));
+                if (p.badge) {
+                    const badge = document.createElement('span');
+                    badge.className = 'badge-tag';
+                    badge.textContent = String(p.badge);
+                    imageBox.append(badge);
+                }
 
-                grid.innerHTML += `
-                    <div class="product-card">
-                        <div class="product-img-box">
-                            <img id="img-prod-${p.id}" src="${currentImage}" referrerpolicy="no-referrer" onclick="openImageModal('${currentImage}')">
-                            ${p.badge ? `<span class="badge-tag">${p.badge}</span>` : ''}
-                        </div>
-                        <div class="product-content">
-                            <div class="product-name">${p.title}</div>
-                            <div class="product-price">${p.price} ج.م</div>
-                            
-                            <div class="variant-box">
-                                <label class="variant-label">اختر النوع / النكهة:</label>
-                                <select id="variant-select-${p.id}" class="scent-dropdown ${hasSelectedVariant ? '' : 'needs-variant-selection'}" onchange="changeProductVariant(${p.id}, this.value)">
-                                    <option value="-1" ${hasSelectedVariant ? '' : 'selected'}>النوع الأساسي</option>
-                                    ${hasSelectableVariants ? variantsList.map((v, i) => `<option value="${i}" ${i == selectedVariantIndexes[p.id] ? 'selected' : ''}>${v.name}</option>`).join('') : ''}
-                                </select>
-                                <div class="variant-selection-hint" id="variant-hint-${p.id}" ${hasSelectedVariant ? 'hidden' : ''}>اختر نوعاً من القائمة لتفعيل الكمية</div>
-                                <div class="scent-desc" id="desc-prod-${p.id}">${currentVariant.desc}</div>
-                            </div>
+                const content = document.createElement('div');
+                content.className = 'product-content';
+                const title = document.createElement('div');
+                title.className = 'product-name';
+                title.textContent = String(p.title || '');
+                const price = document.createElement('div');
+                price.className = 'product-price';
+                price.textContent = `${p.price} ج.م`;
 
-                            <div class="qty-row">
-                                <button type="button" class="qty-btn" id="qty-minus-${p.id}" onclick="updateQty(${p.id}, -1)" ${hasSelectedVariant ? '' : 'disabled'}>-</button>
-                                <span class="qty-val" id="qty-${p.id}">${hasSelectedVariant ? (variantQuantities[p.id][selectedVariantIndexes[p.id]] || 0) : 0}</span>
-                                <button type="button" class="qty-btn" id="qty-plus-${p.id}" onclick="updateQty(${p.id}, 1)" ${hasSelectedVariant ? '' : 'disabled'}>+</button>
-                            </div>
-                        </div>
-                    </div>
-                `;
+                const variantBox = document.createElement('div');
+                variantBox.className = 'variant-box';
+                const label = document.createElement('label');
+                label.className = 'variant-label';
+                label.htmlFor = `variant-select-${p.id}`;
+                label.textContent = 'اختر النوع / النكهة:';
+                const select = document.createElement('select');
+                select.id = `variant-select-${p.id}`;
+                select.className = `scent-dropdown ${hasSelectedVariant ? '' : 'needs-variant-selection'}`;
+                select.disabled = !catalogReady || !hasSelectableVariants;
+                select.add(new Option('اختر النوع', '-1'));
+                variantsList.forEach((variant, index) => {
+                    select.add(new Option(String(variant.name || 'النوع الأساسي'), String(index)));
+                });
+                select.value = String(selectedVariantIndexes[p.id]);
+                select.addEventListener('change', () => changeProductVariant(p.id, select.value));
+
+                const hint = document.createElement('div');
+                hint.className = 'variant-selection-hint';
+                hint.id = `variant-hint-${p.id}`;
+                hint.textContent = !catalogReady
+                    ? 'الشراء متوقف حتى استعادة الاتصال بقاعدة البيانات'
+                    : stock === 0
+                        ? 'نفد المخزون'
+                        : 'اختر نوعاً من القائمة لتفعيل الكمية';
+                hint.hidden = hasSelectedVariant && stock > 0;
+                const description = document.createElement('div');
+                description.className = 'scent-desc';
+                description.id = `desc-prod-${p.id}`;
+                description.textContent = String(currentVariant.desc || variantData.baseDescription);
+                variantBox.append(label, select, hint, description);
+
+                const quantityRow = document.createElement('div');
+                quantityRow.className = 'qty-row';
+                const minusButton = document.createElement('button');
+                minusButton.type = 'button';
+                minusButton.className = 'qty-btn';
+                minusButton.id = `qty-minus-${p.id}`;
+                minusButton.textContent = '-';
+                minusButton.disabled = !hasSelectedVariant || stock === 0;
+                minusButton.addEventListener('click', () => updateQty(p.id, -1));
+                const quantity = document.createElement('span');
+                quantity.className = 'qty-val';
+                quantity.id = `qty-${p.id}`;
+                quantity.textContent = String(hasSelectedVariant ? (variantQuantities[p.id][selectedVariantIndexes[p.id]] || 0) : 0);
+                const plusButton = document.createElement('button');
+                plusButton.type = 'button';
+                plusButton.className = 'qty-btn';
+                plusButton.id = `qty-plus-${p.id}`;
+                plusButton.textContent = '+';
+                plusButton.disabled = !hasSelectedVariant || currentQuantity >= maxOrderQuantity - otherVariantQuantity;
+                plusButton.addEventListener('click', () => updateQty(p.id, 1));
+                quantityRow.append(minusButton, quantity, plusButton);
+
+                content.append(title, price, variantBox, quantityRow);
+                card.append(imageBox, content);
+                grid.append(card);
             });
+            document.getElementById('submitOrderBtn').disabled = !catalogReady || products.length === 0;
             calcTotal();
         }
 
@@ -548,23 +715,32 @@
             const selectedImage = getVariantImage(selected, variantData.baseImage);
             const imgElement = document.getElementById(`img-prod-${prodId}`);
             if (imgElement) {
+                imgElement.dataset.fallbackApplied = '';
                 imgElement.src = selectedImage;
-                imgElement.setAttribute('onclick', `openImageModal('${selectedImage}')`);
             }
             const descElement = document.getElementById(`desc-prod-${prodId}`);
-            if (descElement) descElement.innerText = selected.desc || variantData.baseDescription;
+            if (descElement) descElement.textContent = selected.desc || variantData.baseDescription;
 
             const selectElement = document.getElementById(`variant-select-${prodId}`);
             if (selectElement) selectElement.classList.toggle('needs-variant-selection', !hasSelectedVariant);
             const hintElement = document.getElementById(`variant-hint-${prodId}`);
-            if (hintElement) hintElement.hidden = hasSelectedVariant;
+            const product = products.find(item => item.id == prodId);
+            const stock = product && Number.isFinite(Number(product.stock_quantity)) ? Number(product.stock_quantity) : 0;
+            const currentQuantity = hasSelectedVariant && variantQuantities[prodId]
+                ? (Number(variantQuantities[prodId][parsedVariantIdx]) || 0)
+                : 0;
+            const otherVariantQuantity = Math.max(0, getProductCartQuantity(prodId) - currentQuantity);
+            if (hintElement) {
+                hintElement.hidden = hasSelectedVariant && stock > 0;
+                if (stock === 0) hintElement.textContent = 'نفد المخزون';
+            }
             const minusButton = document.getElementById(`qty-minus-${prodId}`);
             const plusButton = document.getElementById(`qty-plus-${prodId}`);
-            if (minusButton) minusButton.disabled = !hasSelectedVariant;
-            if (plusButton) plusButton.disabled = !hasSelectedVariant;
+            if (minusButton) minusButton.disabled = !hasSelectedVariant || stock === 0;
+            if (plusButton) plusButton.disabled = !hasSelectedVariant || currentQuantity >= Math.min(Math.floor(stock), 999) - otherVariantQuantity;
             const qtyElement = document.getElementById(`qty-${prodId}`);
             if (qtyElement) {
-                qtyElement.innerText = hasSelectedVariant
+                qtyElement.textContent = hasSelectedVariant
                     ? ((variantQuantities[prodId] && variantQuantities[prodId][parsedVariantIdx]) || 0)
                     : 0;
             }
@@ -572,56 +748,88 @@
 
         function renderReviews() {
             const grid = document.getElementById('reviewsGrid');
-            grid.innerHTML = '';
+            grid.replaceChildren();
             reviews.forEach(r => {
-                grid.innerHTML += `
-                    <div class="review-card">
-                        <img src="${r.img}" referrerpolicy="no-referrer" onclick="openImageModal('${r.img}')">
-                    </div>
-                `;
+                const card = document.createElement('div');
+                card.className = 'review-card';
+                card.append(createImage(r.img, 'صورة رأي عميل', ''));
+                grid.append(card);
             });
         }
 
         function renderAdminLists() {
             const prodList = document.getElementById('adminProductList');
-            prodList.innerHTML = '';
+            prodList.replaceChildren();
             const targetSelect = document.getElementById('targetProductSelect');
-            targetSelect.innerHTML = '';
+            targetSelect.replaceChildren();
+            targetSelect.disabled = !catalogReady || products.length === 0;
 
-            products.forEach(p => {
-                let stockText = p.stock_quantity !== undefined ? `مخزون إجمالي: ${p.stock_quantity}` : 'مخزون: 50';
-                
-                let variantsHTML = '';
-                if(p.variants && p.variants.length > 0) {
-                    p.variants.forEach(v => {
-                        variantsHTML += `<div class="admin-variants-sublist">• نوع/نكهة: <strong>${v.name}</strong></div>`;
+            if (!catalogReady) {
+                const unavailable = document.createElement('p');
+                unavailable.className = 'status-message error';
+                unavailable.textContent = 'تعذر تحميل المنتجات من قاعدة البيانات؛ أعد المحاولة قبل إدارتها.';
+                prodList.append(unavailable);
+            } else if (products.length === 0) {
+                const empty = document.createElement('p');
+                empty.className = 'status-message warning';
+                empty.textContent = 'لا توجد منتجات مسجلة حالياً.';
+                prodList.append(empty);
+            }
+
+            (catalogReady ? products : []).forEach(p => {
+                const item = document.createElement('div');
+                item.className = 'admin-item-box';
+                const header = document.createElement('div');
+                header.className = 'admin-item-header';
+                const title = document.createElement('span');
+                title.className = 'admin-item-title';
+                title.textContent = `${String(p.title || '')} (${p.price} ج.م) | مخزون إجمالي: ${Number(p.stock_quantity) || 0}`;
+                const actions = document.createElement('div');
+                actions.className = 'admin-actions-btns';
+                const editButton = document.createElement('button');
+                editButton.type = 'button';
+                editButton.className = 'admin-edit-btn';
+                editButton.textContent = 'تعديل';
+                editButton.addEventListener('click', () => prepareEditProduct(p.id));
+                const deleteButton = document.createElement('button');
+                deleteButton.type = 'button';
+                deleteButton.className = 'admin-del-btn';
+                deleteButton.textContent = 'حذف';
+                deleteButton.addEventListener('click', () => deleteProduct(p.id));
+                actions.append(editButton, deleteButton);
+                header.append(title, actions);
+                item.append(header);
+
+                if (Array.isArray(p.variants)) {
+                    p.variants.forEach(variant => {
+                        const variantName = document.createElement('div');
+                        variantName.className = 'admin-variants-sublist';
+                        variantName.textContent = `• نوع/نكهة: ${String(variant.name || '')}`;
+                        item.append(variantName);
                     });
                 }
+                prodList.append(item);
 
-                prodList.innerHTML += `
-                    <div class="admin-item-box">
-                        <div class="admin-item-header">
-                            <span class="admin-item-title">${p.title} (${p.price} ج.م) | ${stockText}</span>
-                            <div class="admin-actions-btns">
-                                <button class="admin-edit-btn" onclick="prepareEditProduct('${p.id}')">تعديل</button>
-                                <button class="admin-del-btn" onclick="deleteProduct('${p.id}')">حذف</button>
-                            </div>
-                        </div>
-                        ${variantsHTML}
-                    </div>
-                `;
-                targetSelect.innerHTML += `<option value="${p.id}">${p.title}</option>`;
+                const option = new Option(String(p.title || ''), String(p.id));
+                targetSelect.add(option);
             });
 
             const revList = document.getElementById('adminReviewList');
-            revList.innerHTML = '';
+            revList.replaceChildren();
             reviews.forEach((r, index) => {
-                revList.innerHTML += `
-                    <div class="admin-item-box" style="display:flex; justify-content:space-between; align-items:center;">
-                        <span class="admin-item-title" style="font-size:13px;">صورة رأي عميل #${index + 1}</span>
-                        <button class="admin-del-btn" onclick="deleteReview('${r.id}')">حذف</button>
-                    </div>
-                `;
+                const item = document.createElement('div');
+                item.className = 'admin-item-box admin-item-header';
+                const title = document.createElement('span');
+                title.className = 'admin-item-title';
+                title.style.fontSize = '13px';
+                title.textContent = `صورة رأي عميل #${index + 1}`;
+                const deleteButton = document.createElement('button');
+                deleteButton.type = 'button';
+                deleteButton.className = 'admin-del-btn';
+                deleteButton.textContent = 'حذف';
+                deleteButton.addEventListener('click', () => deleteReview(r.id));
+                item.append(title, deleteButton);
+                revList.append(item);
             });
         }
 
@@ -632,7 +840,9 @@
                 document.getElementById('newProdName').value = p.title;
                 document.getElementById('newProdPrice').value = p.price;
                 document.getElementById('newProdStock').value = p.stock_quantity !== undefined ? p.stock_quantity : 50;
-                document.getElementById('newProdImgUrl').value = (p.variants && p.variants[0]) ? p.variants[0].img : '';
+                const variantData = getProductVariantData(p);
+                const imageUrl = variantData.baseImage === DEFAULT_PRODUCT_IMAGE ? '' : variantData.baseImage;
+                document.getElementById('newProdImgUrl').value = imageUrl === DEFAULT_PRODUCT_IMAGE ? '' : imageUrl;
                 
                 document.getElementById('prodFormHeader').innerText = `تعديل المنتج: ${p.title}`;
                 document.getElementById('saveProdBtn').innerText = 'حفظ تعديلات المنتج سحابياً';
@@ -652,39 +862,60 @@
         }
 
         async function saveProductAction() {
+            if (!catalogReady) {
+                alert('تعذر تحميل المنتجات من قاعدة البيانات. أعد المحاولة قبل تعديلها.');
+                return;
+            }
             const name = document.getElementById('newProdName').value.trim();
             const price = parseFloat(document.getElementById('newProdPrice').value);
-            const stockInput = parseInt(document.getElementById('newProdStock').value);
-            const stockVal = isNaN(stockInput) ? 50 : stockInput;
+            const stockText = document.getElementById('newProdStock').value.trim();
+            const stockVal = stockText === '' ? 50 : Number(stockText);
             const urlInput = document.getElementById('newProdImgUrl').value.trim();
 
-            if(!name || isNaN(price)) {
-                alert('برجاء كتابة اسم المنتج والسعر بشكل صحيح.');
+            if (!name || name.length > 150 || !Number.isFinite(price) || price <= 0 ||
+                !Number.isInteger(stockVal) || stockVal < 0) {
+                alert('برجاء كتابة اسم المنتج والسعر والمخزون بشكل صحيح.');
+                return;
+            }
+            if (urlInput && !isSecureImageUrl(urlInput)) {
+                alert('يجب أن يكون رابط الصورة آمناً ويبدأ بـ https://');
                 return;
             }
 
-            const defaultImg = urlInput !== '' ? urlInput : "https://m.media-amazon.com/images/I/71G1M4L-NPL._AC_SL1500_.jpg";
+            const defaultImg = urlInput !== '' ? getSafeImageUrl(urlInput) : DEFAULT_PRODUCT_IMAGE;
 
             if (editingProductId !== null) {
                 let p = products.find(item => item.id == editingProductId);
                 if (p) {
-                    p.title = name;
-                    p.price = price;
-                    p.stock_quantity = stockVal;
-                    if (!p.variants || p.variants.length === 0) {
-                        p.variants = [{ name: "النوع الأساسي", img: defaultImg, desc: "بخور فاخر ومميز." }];
+                    const updatedProduct = JSON.parse(JSON.stringify(p));
+                    updatedProduct.title = name;
+                    updatedProduct.price = price;
+                    updatedProduct.stock_quantity = stockVal;
+                    if (!updatedProduct.variants || updatedProduct.variants.length === 0) {
+                        updatedProduct.variants = [{ name: "النوع الأساسي", img: defaultImg, desc: "بخور فاخر ومميز." }];
                     } else if (urlInput !== '') {
-                        p.variants[0].img = defaultImg;
+                        const primaryVariant = updatedProduct.variants.find(variant =>
+                            isPrimaryVariant(variant)
+                        );
+                        if (primaryVariant) {
+                            primaryVariant.img = defaultImg;
+                        } else if (updatedProduct.variants.length > 0) {
+                            updatedProduct.variants[0].img = defaultImg;
+                        }
                     }
 
                     let { error } = await supabaseClient.from('products').update({
-                        title: p.title,
-                        price: p.price,
-                        stock_quantity: p.stock_quantity,
-                        variants: p.variants
+                        title: updatedProduct.title,
+                        price: updatedProduct.price,
+                        stock_quantity: updatedProduct.stock_quantity,
+                        variants: updatedProduct.variants
                     }).eq('id', editingProductId);
 
                     if(!error) {
+                        const productIndex = products.findIndex(item => item.id == editingProductId);
+                        if (productIndex !== -1) products[productIndex] = updatedProduct;
+                        delete variantQuantities[editingProductId];
+                        delete selectedVariantIndexes[editingProductId];
                         renderProducts();
                         renderAdminLists();
                         alert('تم تحديث بيانات المنتج والمخزون سحابياً بنجاح!');
@@ -720,10 +951,21 @@
         }
 
         async function deleteProduct(id) {
+            if (!catalogReady) {
+                alert('تعذر تحميل المنتجات من قاعدة البيانات. أعد المحاولة قبل حذفها.');
+                return;
+            }
+            const product = products.find(item => item.id == id);
+            const productName = product ? String(product.title || 'هذا المنتج') : 'هذا المنتج';
+            if (!confirm(`هل أنت متأكد من حذف المنتج "${productName}"؟ لا يمكن التراجع عن هذا الإجراء.`)) {
+                return;
+            }
             let { error } = await supabaseClient.from('products').delete().eq('id', id);
             if(!error) {
                 products = products.filter(p => p.id != id);
                 if (editingProductId == id) resetProductForm();
+                delete variantQuantities[id];
+                delete selectedVariantIndexes[id];
                 renderProducts();
                 renderAdminLists();
                 alert('تم حذف المنتج سحابياً بنجاح!');
@@ -733,6 +975,9 @@
         }
 
         async function deleteReview(id) {
+            if (!confirm('هل أنت متأكد من حذف صورة رأي العميل؟ لا يمكن التراجع عن هذا الإجراء.')) {
+                return;
+            }
             let { error } = await supabaseClient.from('reviews').delete().eq('id', id);
             if(!error) {
                 reviews = reviews.filter(r => r.id != id);
@@ -745,14 +990,25 @@
         }
 
         function updateQty(id, delta) {
+            if (!catalogReady) return;
             const product = products.find(item => item.id == id);
             const variantIdx = selectedVariantIndexes[id];
             const variantCount = product ? getProductVariantData(product).variants.length : 0;
             if (!product || variantIdx === undefined || variantIdx < 0 || variantIdx >= variantCount) return;
 
+            const stock = Number(product.stock_quantity);
+            if (!Number.isFinite(stock) || stock < 0) return;
             if (!variantQuantities[id]) variantQuantities[id] = {};
-            variantQuantities[id][variantIdx] = Math.max(0, (variantQuantities[id][variantIdx] || 0) + delta);
-            document.getElementById(`qty-${id}`).innerText = variantQuantities[id][variantIdx];
+            const currentQuantity = Number(variantQuantities[id][variantIdx]) || 0;
+            const otherVariantQuantity = Math.max(0, getProductCartQuantity(id) - currentQuantity);
+            const maxOrderQuantity = Math.max(0, Math.min(Math.floor(stock), 999) - otherVariantQuantity);
+            const requestedQuantity = Math.max(0, currentQuantity + delta);
+            variantQuantities[id][variantIdx] = delta > 0
+                ? Math.min(maxOrderQuantity, requestedQuantity)
+                : requestedQuantity;
+            document.getElementById(`qty-${id}`).textContent = variantQuantities[id][variantIdx];
+            const plusButton = document.getElementById(`qty-plus-${id}`);
+            if (plusButton) plusButton.disabled = variantQuantities[id][variantIdx] >= maxOrderQuantity;
             calcTotal();
         }
 
@@ -765,183 +1021,146 @@
                 for (let variantIdx = 0; variantIdx < variantCount; variantIdx++) {
                     productTotalQuantity += Number(productQuantities[variantIdx]) || 0;
                 }
-                total += productTotalQuantity * p.price;
+                total += productTotalQuantity * (Number(p.price) || 0);
             });
-            document.getElementById('grandTotalPrice').innerText = total + ' ج.م';
+            document.getElementById('grandTotalPrice').textContent = total + ' ج.م';
         }
 
         async function sendOrderToWhatsApp() {
+            if (!catalogReady || products.length === 0) {
+                setStatus('orderStatus', 'الشراء غير متاح حتى نجاح تحميل المنتجات من قاعدة البيانات.', 'error');
+                return;
+            }
+
+            for (const id of ['custName', 'custPhone', 'custAddress']) {
+                const field = document.getElementById(id);
+                if (!field.checkValidity()) {
+                    field.reportValidity();
+                    return;
+                }
+            }
+
             const name = document.getElementById('custName').value.trim();
             const phone = document.getElementById('custPhone').value.trim();
             const address = document.getElementById('custAddress').value.trim();
-            
-            if(!name || !phone || !address) { 
-                alert('برجاء كتابة كافة بيانات الشحن والتوصيل (الاسم، الهاتف، والعنوان)'); 
-                return; 
-            }
+            const requestedItems = [];
+            const orderedItemsList = [];
 
-            let total = 0, totalItems = 0, hasItems = false;
-            let cartDetailsSummary = "";
-            let orderedItemsList = [];
-            let webhookItems = [];
+            products.forEach(product => {
+                const variants = getProductVariantData(product).variants;
+                const quantities = variantQuantities[product.id] || {};
+                let productQuantity = 0;
 
-            products.forEach(p => {
-                const variantsList = getProductVariantData(p).variants;
-                const productQuantities = variantQuantities[p.id] || {};
-                let productOrderedQty = 0;
-
-                variantsList.forEach((variant, variantIdx) => {
-                    const q = Number(productQuantities[variantIdx]) || 0;
-                    if (q <= 0) return;
-
-                    hasItems = true;
-                    const itemTotal = q * p.price;
-                    const vName = variant.name || 'النوع الأساسي';
-                    total += itemTotal;
-                    totalItems += q;
-                    productOrderedQty += q;
-
-                    cartDetailsSummary += `- ${p.title} (${vName}) الكمية: ${q} | السعر: ${itemTotal} ج.م\n`;
-                    webhookItems.push({
-                        product_id: p.id,
-                        name: p.title,
-                        variant: vName,
-                        quantity: q,
-                        unit_price: p.price,
-                        subtotal: itemTotal
+                variants.forEach((variant, variantIdx) => {
+                    const quantity = Number(quantities[variantIdx]) || 0;
+                    if (quantity <= 0) return;
+                    requestedItems.push({
+                        product_id: product.id,
+                        variant: String(variant.name || 'النوع الأساسي'),
+                        quantity
                     });
+                    productQuantity += quantity;
                 });
 
-                // Deduct stock once per base product using the sum of all ordered variants.
-                if (productOrderedQty > 0) {
-                    orderedItemsList.push({
-                        productId: p.id,
-                        orderedQty: productOrderedQty,
-                        currentStock: p.stock_quantity !== undefined ? p.stock_quantity : 50
-                    });
+                if (productQuantity > 0) {
+                    orderedItemsList.push({ productId: product.id, quantity: productQuantity });
                 }
             });
 
-            if(!hasItems) { 
-                alert('برجاء اختيار كمية المنتجات المطلوبة أولاً'); 
-                return; 
+            if (requestedItems.length === 0) {
+                setStatus('orderStatus', 'اختر كمية منتج واحدة على الأقل قبل تأكيد الطلب.', 'warning');
+                return;
             }
-
-            const orderNumber = `BKH-${Date.now()}-${Math.random().toString(36).slice(2, 7).toUpperCase()}`;
-            const orderDetails = `رقم الطلب: ${orderNumber}\n${cartDetailsSummary}`;
 
             const submitBtn = document.getElementById('submitOrderBtn');
             submitBtn.disabled = true;
-            submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> جاري إرسال وحفظ الطلب...';
-
-            const text = `✨ *طلب جديد من متجر بخور الشيخ* ✨\n\n` +
-                         `🔖 رقم الطلب: ${orderNumber}\n` +
-                         `👤 الاسم: ${name}\n` +
-                         `📱 الهاتف: ${phone}\n` +
-                         `📍 العنوان: ${address}\n\n` +
-                         `الطلبات:\n${cartDetailsSummary}\n` +
-                         `📦 إجمالي القطع المطلوبة: ${totalItems}\n` +
-                         `💰 الإجمالي الكلي: ${total} جنيه مصري`;
-            const whatsappNumber = '201278771472';
-            const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(text)}`;
-            let whatsappWindow = null;
-            let whatsappWindowNavigated = false;
+            submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> جاري التحقق من المخزون وحفظ الطلب...';
+            setStatus('orderStatus', 'جارٍ التحقق من الأسعار والمخزون وحفظ الطلب...', 'warning');
+            let completedOrderNumber = '';
 
             try {
-                try {
-                    whatsappWindow = window.open('about:blank', '_blank');
-                    if (whatsappWindow) whatsappWindow.opener = null;
-                } catch (popupError) {
-                    console.warn('Could not reserve a WhatsApp tab; using the same-tab fallback.', popupError);
-                }
+                const { data: createdOrder, error } = await supabaseClient.rpc('create_order', {
+                    p_customer_name: name,
+                    p_customer_phone: phone,
+                    p_customer_address: address,
+                    p_items: requestedItems
+                });
 
-                // حفظ الطلب في Supabase أولاً، ثم إرسال إشعار n8n بشكل غير معطّل.
-                const { error } = await supabaseClient
-                    .from('orders')
-                    .insert([
-                        { 
-                            order_number: orderNumber,
-                            customer_name: name, 
-                            customer_phone: phone, 
-                            customer_address: address, 
-                            total_amount: total,
-                            items: webhookItems,
-                            order_details: orderDetails,
-                            total_items_count: totalItems
-                        }
-                    ]);
-
-                if (error) {
-                    if (whatsappWindow && !whatsappWindow.closed) whatsappWindow.close();
-                    console.error('خطأ أثناء حفظ الطلب:', error);
-                    alert('حدث خطأ أثناء حفظ الطلب سحابياً، برجاء المحاولة مرة أخرى.');
-                    submitBtn.disabled = false;
-                    submitBtn.innerHTML = '<i class="fa-brands fa-whatsapp" style="font-size:22px;"></i> تأكيد الطلب المباشر عبر الواتساب';
+                if (error || !createdOrder || !createdOrder.order_number || !createdOrder.notification_token) {
+                    console.error('Atomic order creation failed:', error || 'Invalid RPC response');
+                    setStatus('orderStatus', 'تعذر تأكيد الطلب أو أن المخزون غير كافٍ. لم يتم فتح واتساب؛ تحقق من الاتصال أو تواصل مع المتجر قبل إعادة المحاولة.', 'error');
                     return;
                 }
 
-                console.log('Supabase order insert succeeded:', {
-                    order_number: orderNumber,
-                    customer_name: name,
-                    total: total,
-                    item_count: totalItems
+                completedOrderNumber = String(createdOrder.order_number);
+                setStatus('orderStatus', `تم حفظ الطلب ${completedOrderNumber} وخصم المخزون ذرياً. جارٍ إرسال الإشعار...`, 'success');
+
+                orderedItemsList.forEach(item => {
+                    const product = products.find(candidate => candidate.id == item.productId);
+                    if (product) {
+                        product.stock_quantity = Math.max(0, Number(product.stock_quantity) - item.quantity);
+                    }
                 });
+                variantQuantities = {};
+                renderProducts();
 
-                if (whatsappWindow && !whatsappWindow.closed) {
-                    try {
-                        whatsappWindow.location.replace(whatsappUrl);
-                        whatsappWindowNavigated = true;
-                    } catch (popupError) {
-                        console.error('Could not navigate the reserved WhatsApp tab:', popupError);
-                    }
-                }
-
-                // خصم المخزون من قاعدة البيانات
-                try {
-                    const { data: stockDeducted, error: stockError } = await supabaseClient.rpc('deduct_stock_for_order', {
-                        p_order_number: orderNumber
-                    });
-                    if (stockError || stockDeducted !== true) {
-                        console.error('Order was saved but stock deduction failed or was rate-limited:', stockError);
-                    } else {
-                        for (const item of orderedItemsList) {
-                            const product = products.find(p => p.id == item.productId);
-                            if (product) {
-                                product.stock_quantity = Math.max(0, item.currentStock - item.orderedQty);
-                            }
-                        }
-                    }
-                } catch (stockError) {
-                    console.error('Order was saved but stock deduction request failed:', stockError);
-                }
-
+                let notificationFailed = false;
                 try {
                     const { error: notificationError } = await supabaseClient.functions.invoke(
                         ORDER_NOTIFICATION_FUNCTION,
-                        { body: { order_number: orderNumber } }
+                        {
+                            body: {
+                                order_number: createdOrder.order_number,
+                                notification_token: createdOrder.notification_token
+                            }
+                        }
                     );
                     if (notificationError) {
+                        notificationFailed = true;
                         console.error('Order was saved but notification dispatch failed:', notificationError);
                     }
                 } catch (notificationError) {
+                    notificationFailed = true;
                     console.error('Order was saved but notification dispatch request failed:', notificationError);
                 }
 
-                if (!whatsappWindowNavigated) {
-                    if (whatsappWindow && !whatsappWindow.closed) whatsappWindow.close();
-                    window.location.assign(whatsappUrl);
+                const orderItems = Array.isArray(createdOrder.items) ? createdOrder.items : [];
+                const itemSummary = orderItems.map(item =>
+                    `- ${String(item.name)} (${String(item.variant)}) الكمية: ${Number(item.quantity)} | الإجمالي: ${Number(item.subtotal)} ج.م`
+                ).join('\n');
+                const text = `✨ *طلب جديد من متجر بخور الشيخ* ✨\n\n` +
+                    `🔖 رقم الطلب: ${createdOrder.order_number}\n` +
+                    `👤 الاسم: ${name}\n` +
+                    `📱 الهاتف: ${phone}\n` +
+                    `📍 العنوان: ${address}\n\n` +
+                    `الطلبات:\n${itemSummary}\n` +
+                    `📦 إجمالي القطع المطلوبة: ${Number(createdOrder.total_items_count)}\n` +
+                    `💰 الإجمالي الكلي: ${Number(createdOrder.total_amount)} جنيه مصري`;
+                const whatsappUrl = `https://wa.me/201278771472?text=${encodeURIComponent(text)}`;
+
+                if (notificationFailed) {
+                    setStatus('orderStatus', 'تم حفظ الطلب وخصم المخزون، لكن تعذر إرسال إشعار واتساب الآلي. سيتم فتح واتساب المباشر لإكمال التواصل.', 'warning');
+                } else {
+                    setStatus('orderStatus', `تم تأكيد الطلب ${createdOrder.order_number} وحفظه وخصم المخزون بنجاح.`, 'success');
                 }
 
-            } catch (err) {
-                if (whatsappWindow && !whatsappWindowNavigated && !whatsappWindow.closed) {
-                    whatsappWindow.close();
+                const whatsappWindow = window.open(whatsappUrl, '_blank');
+                if (whatsappWindow) {
+                    whatsappWindow.opener = null;
+                } else {
+                    if (notificationFailed) alert('تم حفظ الطلب، لكن تعذر إرسال إشعار واتساب الآلي. سيتم فتح واتساب المباشر الآن.');
+                    window.location.assign(whatsappUrl);
                 }
-                console.error('Order submission failed:', err);
+            } catch (error) {
+                console.error('Order submission failed:', error);
+                if (completedOrderNumber) {
+                    setStatus('orderStatus', `تم تأكيد الطلب ${completedOrderNumber} وخصم المخزون، لكن تعذر إكمال خطوة واتساب. احتفظ برقم الطلب وتواصل مع المتجر.`, 'warning');
+                } else {
+                    setStatus('orderStatus', 'حدث خطأ أثناء تأكيد الطلب. لم يتم فتح واتساب؛ حاول مرة أخرى.', 'error');
+                }
             } finally {
-                setTimeout(() => {
-                    submitBtn.disabled = false;
-                    submitBtn.innerHTML = '<i class="fa-brands fa-whatsapp" style="font-size:22px;"></i> تأكيد الطلب المباشر عبر الواتساب';
-                }, 3000);
+                submitBtn.disabled = !catalogReady || products.length === 0;
+                submitBtn.innerHTML = '<i class="fa-brands fa-whatsapp" style="font-size:22px;"></i> تأكيد الطلب المباشر عبر الواتساب';
             }
         }
 
@@ -953,7 +1172,10 @@
         function closeAdminModal() { document.getElementById('adminModal').style.display = 'none'; resetProductForm(); }
 
         function openImageModal(src) {
-            document.getElementById('modalImgSrc').src = src;
+            const image = document.getElementById('modalImgSrc');
+            image.dataset.fallbackApplied = '';
+            image.onerror = () => handleImageError(image);
+            image.src = getSafeImageUrl(src);
             document.getElementById('imageModal').style.display = 'flex';
         }
 
@@ -1010,25 +1232,37 @@
         }
 
         async function addNewVariantToProduct() {
+            if (!catalogReady) {
+                alert('تعذر تحميل المنتجات من قاعدة البيانات. أعد المحاولة قبل تعديلها.');
+                return;
+            }
             const prodId = parseInt(document.getElementById('targetProductSelect').value);
             const varName = document.getElementById('newVariantName').value.trim();
             const varDesc = document.getElementById('newVariantDesc').value.trim() || "بخور أصيل عالي الجودة.";
             const urlInput = document.getElementById('newVariantImgUrl').value.trim();
 
-            if(!varName) {
-                alert('برجاء كتابة اسم النوع أو النكهة.');
+            if (!varName || varName.length > 100 || varDesc.length > 500) {
+                alert('برجاء إدخال اسم نوع ووصف صالحين.');
+                return;
+            }
+            if (urlInput && !isSecureImageUrl(urlInput)) {
+                alert('يجب أن يكون رابط الصورة آمناً ويبدأ بـ https://');
                 return;
             }
 
-            const defaultImg = urlInput !== '' ? urlInput : "https://m.media-amazon.com/images/I/71G1M4L-NPL._AC_SL1500_.jpg";
+            const defaultImg = urlInput !== '' ? getSafeImageUrl(urlInput) : DEFAULT_PRODUCT_IMAGE;
 
             let p = products.find(item => item.id == prodId);
             if(p) {
-                if(!p.variants) p.variants = [];
-                p.variants.push({ name: varName, img: defaultImg, desc: varDesc });
-                
-                let { error } = await supabaseClient.from('products').update({ variants: p.variants }).eq('id', prodId);
+                const updatedVariants = Array.isArray(p.variants)
+                    ? JSON.parse(JSON.stringify(p.variants))
+                    : [];
+                updatedVariants.push({ name: varName, img: defaultImg, desc: varDesc });
+
+                let { error } = await supabaseClient.from('products').update({ variants: updatedVariants }).eq('id', prodId);
                 if(!error) {
+                    p.variants = updatedVariants;
+                    delete selectedVariantIndexes[prodId];
                     renderProducts();
                     renderAdminLists();
                     alert('تم حفظ النكهة سحابياً بنجاح!');
@@ -1044,6 +1278,10 @@
         async function addNewReview() {
             const urlInput = document.getElementById('newRevImgUrl').value.trim();
             if(urlInput !== '') {
+                if (!isSecureImageUrl(urlInput)) {
+                    alert('يجب أن يكون رابط الصورة آمناً ويبدأ بـ https://');
+                    return;
+                }
                 const newRev = { id: Date.now(), img: urlInput };
                 let { error } = await supabaseClient.from('reviews').insert([newRev]);
                 if(!error) {

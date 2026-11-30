@@ -23,6 +23,46 @@ function normalizeEgyptianMobile(value: unknown): string | null {
   return /^201[0125]\d{8}$/.test(digits) ? digits : null;
 }
 
+type OrderItem = {
+  product_id: number;
+  name: string;
+  variant: string;
+  quantity: number;
+  unit_price: number;
+  subtotal: number;
+};
+
+function normalizeOrderItems(value: unknown): OrderItem[] | null {
+  if (!Array.isArray(value) || value.length === 0 || value.length > 50) return null;
+
+  const items: OrderItem[] = [];
+  for (const rawItem of value) {
+    if (!rawItem || typeof rawItem !== "object" || Array.isArray(rawItem)) return null;
+    const item = rawItem as Record<string, unknown>;
+    const productId = Number(item.product_id);
+    const name = String(item.name ?? "").trim();
+    const variant = String(item.variant ?? "").trim();
+    const quantity = Number(item.quantity);
+    const unitPrice = Number(item.unit_price);
+    const subtotal = Number(item.subtotal);
+
+    if (
+      !Number.isSafeInteger(productId) || productId <= 0 ||
+      !name || name.length > 150 ||
+      !variant || variant.length > 100 ||
+      !Number.isInteger(quantity) || quantity <= 0 || quantity > 999 ||
+      !Number.isFinite(unitPrice) || unitPrice <= 0 ||
+      !Number.isFinite(subtotal) || Math.abs(subtotal - unitPrice * quantity) > 0.01
+    ) {
+      return null;
+    }
+
+    items.push({ product_id: productId, name, variant, quantity, unit_price: unitPrice, subtotal });
+  }
+
+  return items;
+}
+
 Deno.serve(async (request) => {
   const origin = request.headers.get("origin") ?? "";
   if (request.method === "OPTIONS") {
@@ -39,7 +79,7 @@ Deno.serve(async (request) => {
     return jsonResponse(403, { error: "Origin is not allowed" });
   }
 
-  let body: { order_number?: unknown };
+  let body: { order_number?: unknown; notification_token?: unknown };
   try {
     body = await request.json();
   } catch {
@@ -47,8 +87,12 @@ Deno.serve(async (request) => {
   }
 
   const orderNumber = String(body.order_number ?? "").trim();
-  if (!/^BKH-\d{10,}-[A-Z0-9]{5}$/.test(orderNumber)) {
+  const notificationToken = String(body.notification_token ?? "").trim();
+  if (!/^BKH-\d{10,}-(?:[A-Z0-9]{5}|[A-F0-9]{32})$/.test(orderNumber)) {
     return jsonResponse(400, { error: "Invalid order reference" });
+  }
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(notificationToken)) {
+    return jsonResponse(400, { error: "Invalid notification token" });
   }
 
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
@@ -74,7 +118,7 @@ Deno.serve(async (request) => {
   });
   const { data: order, error: orderError } = await supabase
     .from("orders")
-    .select("order_number, customer_name, customer_phone, items, total_amount, created_at")
+    .select("order_number, customer_name, customer_phone, customer_address, items, total_amount, created_at")
     .eq("order_number", orderNumber)
     .maybeSingle();
 
@@ -93,23 +137,26 @@ Deno.serve(async (request) => {
 
   const name = String(order.customer_name ?? "").trim();
   const phone = normalizeEgyptianMobile(order.customer_phone);
+  const address = String(order.customer_address ?? "").trim();
   const total = Number(order.total_amount);
+  const items = normalizeOrderItems(order.items);
   if (
     !name ||
     name.length > 100 ||
     !phone ||
-    !Array.isArray(order.items) ||
-    order.items.length === 0 ||
-    order.items.length > 50 ||
+    !address ||
+    address.length > 500 ||
+    !items ||
     !Number.isFinite(total) ||
-    total <= 0
+    total <= 0 ||
+    Math.abs(items.reduce((sum, item) => sum + item.subtotal, 0) - total) > 0.01
   ) {
     return jsonResponse(422, { error: "Order data is invalid" });
   }
 
   const { data: claimed, error: claimError } = await supabase.rpc(
     "claim_whatsapp_notification",
-    { p_order_number: orderNumber, p_phone: phone },
+    { p_order_number: orderNumber, p_notification_token: notificationToken },
   );
   if (claimError) {
     console.error("Notification claim failed:", claimError.message);
@@ -130,7 +177,8 @@ Deno.serve(async (request) => {
         order_number: orderNumber,
         customer_name: name,
         customer_phone: phone,
-        items: order.items,
+        customer_address: address,
+        items,
         total_amount: total,
         created_at: order.created_at,
       }),

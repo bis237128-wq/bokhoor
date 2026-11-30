@@ -63,7 +63,7 @@ If Supabase CLI is installed and authenticated, secrets can instead be set witho
 
 The script writes only the three required Edge Function secrets through a restricted temporary file, then removes that file. `ProjectRef` is the project's reference ID from Supabase; it is not an access token.
 
-The database migrations and `notify-order` function are maintained separately under `supabase/`. If they are already deployed and unchanged, they do not need to be redeployed for this host migration.
+The database migrations and `notify-order` function are maintained separately under `supabase/`. Before accepting orders with this version, apply the migrations in order (including the atomic order/stock migration), deploy the updated `notify-order` Edge Function, and re-import or update the workflow JSON. The new checkout calls `create_order` instead of inserting into `orders` directly, and notification dispatch requires the one-time token returned by that RPC. The migration backfills empty order references and stops if duplicate references remain, so resolve any reported duplicates before retrying it.
 
 ## 5. Stage and publish only deployment files
 
