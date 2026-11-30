@@ -35,6 +35,7 @@ The Compose file pins n8n to the same version as the currently tested local inst
 ## 3. Import the WhatsApp workflow and recreate credentials
 
 Import `n8n-whatsapp-workflow.json` through the n8n editor, then assign credentials to the nodes. Credential IDs in an exported workflow belong to the source n8n instance; do not assume they resolve to the new instance.
+The exported workflow is intentionally inactive and marks credential setup incomplete. Recreate and select both credentials in the cloud n8n instance before activating it.
 
 Create these credentials in the cloud n8n instance:
 

@@ -4,25 +4,26 @@
 
 ## 1. تجهيز Hugging Face Spaces
 
-1. أنشئ Docker Space جديداً واختر المستودع المحلي أو ارفع ملفات [deploy/huggingface/Dockerfile](/c:/Users/HP/Desktop/bokhoor/deploy/huggingface/Dockerfile) وملف README الخاص بـ Hugging Face.
+1. أنشئ Docker Space. يجب أن يوجد `Dockerfile` و`README.md` ذي metadata في جذر مستودع Space؛ انسخ الملفين من [deploy/huggingface/](/c:/Users/HP/Desktop/bokhoor/deploy/huggingface) إلى جذر مستودع Space المنفصل، لأن Hugging Face لا يكتشف Dockerfile الموجود داخل مجلد فرعي تلقائياً.
 2. في إعدادات Space، أضف القيم من [deploy/huggingface/huggingface.env.example](/c:/Users/HP/Desktop/bokhoor/deploy/huggingface/huggingface.env.example) كمتغيرات وSecrets.
-3. اجعل بيانات PostgreSQL Supabase وعبارة SSL إعدادات سرية أو متغيرات محمية.
+3. اجعل `DB_POSTGRESDB_PASSWORD` و`N8N_ENCRYPTION_KEY` أسراراً، واستخدم endpoint PostgreSQL القابل للوصول من Space مع SSL. إذا تعذر الاتصال بالمضيف المباشر فاستخدم Session Pooler من Supabase، وليس Transaction Pooler.
 4. عيّن `N8N_HOST` و`WEBHOOK_URL` إلى اسم Space العام بدون تخمين أو إضافة مسار، مثال: `https://اسم-المساحة.hf.space/`.
 5. استخدم قيمة عشوائية قوية وثابتة لـ `N8N_ENCRYPTION_KEY`، واحفظ نسخاً احتياطية آمنة منها.
-6. أعد تشغيل Space وتحقق أن واجهة n8n تظهر عبر HTTPS.
+6. أعد تشغيل Space وتحقق أن واجهة n8n تظهر عبر HTTPS. قد تتوقف Spaces المجانية عند الخمول؛ تشغيل موثوق 24/7 يتطلب hardware/tier لا ينام، وHugging Face لا يقدم ضمان توافر على الخطة المجانية.
 
 ## 2. استيراد سير عمل واتساب
 
 1. افتح n8n وأنشئ حساب Owner ونشّط MFA إن كان متاحاً.
 2. استورد [n8n-whatsapp-workflow.json](/c:/Users/HP/Desktop/bokhoor/n8n-whatsapp-workflow.json).
-3. تأكد أن مسار الـ Webhook هو `bakhoor-order`. بعد تفعيل Workflow، افتح عقدة `Order Webhook` وانسخ **Production URL** (وليس Test URL). شكله:
+3. الملف المستورد غير نشط عمداً لأن بيانات الاعتماد لا تُنقل معه. أعد إنشاء الاعتمادات السحابية واربطها بالعقد أولاً.
+4. تأكد أن مسار الـ Webhook هو `bakhoor-order`. بعد تفعيل Workflow، افتح عقدة `Order Webhook` وانسخ **Production URL** (وليس Test URL). شكله:
 
 `https://اسم-المساحة.hf.space/webhook/bakhoor-order`
 
-4. أنشئ اعتماد Header Auth باسم `Bakhoor Edge Function Authorization` واضبط Header Authorization بالقيمة `Bearer <N8N_WEBHOOK_TOKEN>`.
-5. أنشئ اعتماد Custom Auth باسم `UltraMsg API Token`.
-6. اختر الاعتمادات في عقدتي Webhook وUltraMsg، واحفظ سير العمل، ثم فعّله للنشر.
-7. يبقى الانتظار بين استقبال الطلب والإرسال 10 ثوانٍ، والمهلة HTTP الموجهة إلى UltraMsg هي 30 ثانية.
+5. أنشئ اعتماد Header Auth باسم `Bakhoor Edge Function Authorization` واضبط Header Authorization بالقيمة `Bearer <N8N_WEBHOOK_TOKEN>`.
+6. أنشئ اعتماد Custom Auth باسم `UltraMsg API Token`.
+7. اختر الاعتمادات في عقدتي Webhook وUltraMsg، واحفظ سير العمل، ثم فعّله للنشر.
+8. يبقى الانتظار بين استقبال الطلب والإرسال 10 ثوانٍ، والمهلة HTTP الموجهة إلى UltraMsg هي 30 ثانية.
 
 ## 3. إعداد UltraMsg
 
@@ -86,6 +87,7 @@ supabase functions deploy notify-order --no-verify-jwt
 - `N8N_HOST=<اسم-المساحة.hf.space بدون https://>`
 - `N8N_PORT=7860`
 - `N8N_PROTOCOL=https`
+- `N8N_PROXY_HOPS=1`
 - `N8N_LISTEN_ADDRESS=0.0.0.0`
 - `WEBHOOK_URL=https://<اسم-المساحة.hf.space>/`
 - `N8N_EDITOR_BASE_URL=https://<اسم-المساحة.hf.space>/`
@@ -112,7 +114,8 @@ supabase functions deploy notify-order --no-verify-jwt
    - القيمة: `Bearer <N8N_WEBHOOK_TOKEN>`
    - يجب أن تطابق قيمة `N8N_WEBHOOK_TOKEN` الموجودة في أسرار Supabase تماماً.
 3. أنشئ اعتماداً من نوع **Custom Auth** باسم `UltraMsg API Token`.
-   - لا تضع قيمة التوكن في JSON أو الكود.
+   - اضبط الاعتماد ليضيف حقل JSON باسم `token` مع توكن UltraMsg المُنشأ/المُدوّر حديثاً.
+   - لا تضع قيمة التوكن في JSON أو الكود أو Supabase.
    - اربط الاعتماد بعقدة `Send WhatsApp via UltraMsg`.
 4. افتح عقدة `Order Webhook` واربط اعتماد Header Auth بها.
 5. تأكد أن عقدة التنسيق تطبع أرقاماً دولية بصيغة `201XXXXXXXXX`.
