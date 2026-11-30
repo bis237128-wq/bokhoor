@@ -1,6 +1,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const allowedOrigin = Deno.env.get("STORE_ORIGIN") ?? "";
+const ultraMsgEndpoint = "https://api.ultramsg.com/instance195765/messages/chat";
 const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
@@ -63,6 +64,12 @@ function normalizeOrderItems(value: unknown): OrderItem[] | null {
   return items;
 }
 
+function isUltraMsgAccepted(value: unknown): boolean {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+  const result = value as Record<string, unknown>;
+  return result.sent === true || result.sent === "true";
+}
+
 Deno.serve(async (request) => {
   const origin = request.headers.get("origin") ?? "";
   if (request.method === "OPTIONS") {
@@ -97,20 +104,9 @@ Deno.serve(async (request) => {
 
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
   const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-  const webhookUrlValue = Deno.env.get("N8N_WEBHOOK_URL");
-  const webhookToken = Deno.env.get("N8N_WEBHOOK_TOKEN");
-  if (!supabaseUrl || !serviceRoleKey || !webhookUrlValue || !webhookToken) {
+  const ultraMsgToken = Deno.env.get("ULTRAMSG_TOKEN");
+  if (!supabaseUrl || !serviceRoleKey || !ultraMsgToken) {
     return jsonResponse(503, { error: "Notification service is not configured" });
-  }
-
-  let webhookUrl: URL;
-  try {
-    webhookUrl = new URL(webhookUrlValue);
-  } catch {
-    return jsonResponse(503, { error: "Notification service URL is invalid" });
-  }
-  if (webhookUrl.protocol !== "https:" || !webhookUrl.pathname.endsWith("/webhook/bakhoor-order")) {
-    return jsonResponse(503, { error: "Notification service URL is not allowed" });
   }
 
   const supabase = createClient(supabaseUrl, serviceRoleKey, {
@@ -154,6 +150,19 @@ Deno.serve(async (request) => {
     return jsonResponse(422, { error: "Order data is invalid" });
   }
 
+  const itemLines = items.map(item =>
+    `- ${item.name} (${item.variant}) × ${item.quantity} — ${item.subtotal} ج.م`
+  );
+  const message = `مرحباً ${name}، تم استلام طلبك من متجر بخور الشيخ بنجاح.\n\n` +
+    `رقم الطلب: ${orderNumber}\n` +
+    `تفاصيل الطلب:\n${itemLines.join("\n")}\n\n` +
+    `الإجمالي: ${total} ج.م\n` +
+    `عنوان التوصيل: ${address}\n` +
+    "شكراً لثقتك بنا.";
+  if (message.length > 4096) {
+    return jsonResponse(422, { error: "Order message exceeds the WhatsApp message limit" });
+  }
+
   const { data: claimed, error: claimError } = await supabase.rpc(
     "claim_whatsapp_notification",
     { p_order_number: orderNumber, p_notification_token: notificationToken },
@@ -167,31 +176,26 @@ Deno.serve(async (request) => {
   }
 
   try {
-    const response = await fetch(webhookUrl, {
+    const formData = new URLSearchParams({
+      token: ultraMsgToken,
+      to: phone,
+      body: message,
+    });
+    const response = await fetch(ultraMsgEndpoint, {
       method: "POST",
-      headers: {
-        "Authorization": `Bearer ${webhookToken}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        order_number: orderNumber,
-        customer_name: name,
-        customer_phone: phone,
-        customer_address: address,
-        items,
-        total_amount: total,
-        created_at: order.created_at,
-      }),
-      signal: AbortSignal.timeout(45_000),
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: formData.toString(),
+      signal: AbortSignal.timeout(30_000),
     });
 
-    if (!response.ok) {
+    const responseData: unknown = response.ok ? await response.json() : null;
+    if (!response.ok || !isUltraMsgAccepted(responseData)) {
       const { error: updateError } = await supabase
         .from("whatsapp_notification_dispatches")
         .update({ status: "failed" })
         .eq("order_number", orderNumber);
       if (updateError) console.error("Failed to record notification failure:", updateError.message);
-      console.error("n8n rejected notification:", response.status);
+      console.error("UltraMsg rejected notification:", response.status);
       return jsonResponse(502, { error: "Notification delivery failed" });
     }
 
@@ -211,7 +215,7 @@ Deno.serve(async (request) => {
       .update({ status: "failed" })
       .eq("order_number", orderNumber);
     if (updateError) console.error("Failed to record notification failure:", updateError.message);
-    console.error("n8n request failed:", error instanceof Error ? error.message : "unknown error");
+    console.error("UltraMsg request failed:", error instanceof Error ? error.message : "unknown error");
     return jsonResponse(502, { error: "Notification delivery failed" });
   }
 });
