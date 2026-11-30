@@ -69,3 +69,92 @@ supabase functions deploy notify-order --no-verify-jwt
 الربط النهائي الذي تحتاجه UltraMsg هو:
 
 `N8N_WEBHOOK_URL -> Edge Function -> n8n -> UltraMsg`
+
+## 6. إعدادات Hugging Face بالتفصيل
+
+بعد إنشاء Docker Space، أضف القيم التالية داخل **Settings > Variables and secrets**:
+
+### متغيرات عامة
+
+- `DB_TYPE=postgresdb`
+- `DB_POSTGRESDB_HOST=<host PostgreSQL الظاهر في Supabase>`
+- `DB_POSTGRESDB_PORT=5432`
+- `DB_POSTGRESDB_DATABASE=<اسم قاعدة البيانات>`
+- `DB_POSTGRESDB_USER=<مستخدم PostgreSQL>`
+- `DB_POSTGRESDB_SSL_ENABLED=true`
+- `DB_POSTGRESDB_SSL_REJECT_UNAUTHORIZED=true`
+- `N8N_HOST=<اسم-المساحة.hf.space بدون https://>`
+- `N8N_PORT=7860`
+- `N8N_PROTOCOL=https`
+- `N8N_LISTEN_ADDRESS=0.0.0.0`
+- `WEBHOOK_URL=https://<اسم-المساحة.hf.space>/`
+- `N8N_EDITOR_BASE_URL=https://<اسم-المساحة.hf.space>/`
+- `GENERIC_TIMEZONE=Africa/Cairo`
+- `TZ=Africa/Cairo`
+- `N8N_DIAGNOSTICS_ENABLED=false`
+- `EXECUTIONS_DATA_SAVE_ON_SUCCESS=none`
+- `EXECUTIONS_DATA_SAVE_ON_ERROR=none`
+- `EXECUTIONS_DATA_PRUNE=true`
+- `EXECUTIONS_DATA_MAX_AGE=168`
+
+### Secrets
+
+- `DB_POSTGRESDB_PASSWORD`: كلمة مرور PostgreSQL من Supabase.
+- `N8N_ENCRYPTION_KEY`: مفتاح تشفير عشوائي ثابت وقوي، واحفظ نسخة احتياطية منه بشكل آمن.
+
+لا تضع مفتاح تشفير n8n أو كلمة مرور PostgreSQL أو توكن UltraMsg في Git أو Dockerfile أو ملف `.env.example`.
+
+## 7. الاعتمادات داخل n8n
+
+1. افتح n8n من رابط Hugging Face HTTPS وأنشئ حساب Owner.
+2. أنشئ اعتماداً من نوع **Header Auth** باسم `Bakhoor Edge Function Authorization`.
+   - اسم الهيدر: `Authorization`
+   - القيمة: `Bearer <N8N_WEBHOOK_TOKEN>`
+   - يجب أن تطابق قيمة `N8N_WEBHOOK_TOKEN` الموجودة في أسرار Supabase تماماً.
+3. أنشئ اعتماداً من نوع **Custom Auth** باسم `UltraMsg API Token`.
+   - لا تضع قيمة التوكن في JSON أو الكود.
+   - اربط الاعتماد بعقدة `Send WhatsApp via UltraMsg`.
+4. افتح عقدة `Order Webhook` واربط اعتماد Header Auth بها.
+5. تأكد أن عقدة التنسيق تطبع أرقاماً دولية بصيغة `201XXXXXXXXX`.
+6. احفظ Workflow، وافتح نسخة الإنتاج، وتأكد أن عقدة UltraMsg تستخدم:
+   - Method: `POST`
+   - URL: `https://api.ultramsg.com/instance195765/messages/chat`
+   - Body: form-urlencoded
+   - `to` و`body`
+   - Timeout: `30000`
+7. فعّل/انشر Workflow ليصبح `Active`.
+
+الرابط النهائي المتوقع بعد اختيار اسم المساحة هو:
+
+`https://<HUGGINGFACE-SPACE>.hf.space/webhook/bakhoor-order`
+
+أعد تشغيل/إعادة بناء Space بعد تغيير متغيرات البيئة، ولا تغيّر `N8N_ENCRYPTION_KEY` بعد إنشاء الاعتمادات.
+
+## 8. أمر تحديث أسرار Supabase
+
+بعد ظهور رابط Hugging Face، نفّذ الأمر التالي مع استبدال placeholders فقط ثم لا ترسل الأسرار في سجل المحادثة:
+
+```powershell
+supabase secrets set `
+  --project-ref zhppvfabbjffmjgsiaza `
+  STORE_ORIGIN=<HTTPS-STORE-ORIGIN> `
+  N8N_WEBHOOK_URL=https://<HUGGINGFACE-SPACE>.hf.space/webhook/bakhoor-order `
+  N8N_WEBHOOK_TOKEN=<N8N-WEBHOOK-TOKEN>
+```
+
+أو استخدم ملف بيئة مؤقت محمي إذا كان التوكن يخزن حالياً في CLI/سطح المكتب. `STORE_ORIGIN` يجب أن يكون أصل المتجر فقط، مثلاً `https://store.example.com` بلا مسار نهائي أو query.
+
+## 9. Checklist للتحقق النهائي
+
+- [ ] Space على Hugging Face يعمل ويعرض واجهة n8n عبر HTTPS.
+- [ ] Instance `195765` ظاهر في UltraMsg بحالة `connected`.
+- [ ] اعتمادات n8n تحفظ توكن n8n وتوكن UltraMsg في أماكنها السرية فقط.
+- [ ] Workflow منشور وظهر بحالة `Active`.
+- [ ] Edge Function `notify-order` منشورة بالإصدار الجديد وحالتها `ACTIVE`.
+- [ ] أسرار `STORE_ORIGIN` و`N8N_WEBHOOK_URL` و`N8N_WEBHOOK_TOKEN` موجودة.
+- [ ] إرسال طلب تجريبي من المتجر يتم بنجاح واختياري بمخزون معلوم.
+- [ ] رقم الطلب يظهر في جدول `orders` وعناصره وصافي الإجمالي صحيحة.
+- [ ] المخزون الكلي للمنتج انخفض بالكمية المطلوبة.
+- [ ] توجد حالة إرسال في `whatsapp_notification_dispatches` ولا تبقى علامة `pending`.
+- [ ] تصل رسالة واتساب واحدة إلى العميل من UltraMsg دون تكرار.
+- [ ] أغلق اللابتوب وافتحه لاحقاً؛ اختباراً ثانياً يجب أن تصل الإشعارات دون تشغيل اللابتوب أو n8n المحلي.
