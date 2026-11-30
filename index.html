@@ -458,6 +458,43 @@
             element.hidden = !message;
         }
 
+        function getOrderCreationFailureMessage(error) {
+            const message = error && typeof error.message === 'string' ? error.message : '';
+            const code = error && typeof error.code === 'string' ? error.code : '';
+
+            if (/insufficient stock or unknown product/i.test(message)) {
+                return 'المخزون غير كافٍ أو أن أحد المنتجات لم يعد متاحاً. حدّث الصفحة وتحقق من الكميات قبل المحاولة مجدداً.';
+            }
+            if (/unknown product variant/i.test(message)) {
+                return 'النوع أو النكهة المختارة لم تعد متاحة. حدّث الصفحة واختر النوع من جديد.';
+            }
+            if (/unknown product/i.test(message)) {
+                return 'أحد المنتجات لم يعد متاحاً. حدّث الصفحة وتحقق من المنتجات.';
+            }
+            if (/invalid customer phone/i.test(message)) {
+                return 'رقم الهاتف غير صالح. أدخل رقم هاتف محمول مصرياً صحيحاً.';
+            }
+            if (/invalid customer name/i.test(message)) {
+                return 'تحقق من الاسم وأعد إدخاله.';
+            }
+            if (/invalid customer address/i.test(message)) {
+                return 'تحقق من العنوان وأعد إدخاله.';
+            }
+            if (/invalid order item/i.test(message)) {
+                return 'تعذر التحقق من عناصر الطلب. حدّث الصفحة وأعد اختيار المنتجات والأنواع.';
+            }
+            if (/product price or name is invalid/i.test(message)) {
+                return 'بيانات أحد المنتجات غير مكتملة. تواصل مع المتجر قبل إعادة المحاولة.';
+            }
+            if (code === 'PGRST202' || code === '42883') {
+                return 'خدمة تسجيل الطلب غير جاهزة في قاعدة البيانات. تواصل مع المتجر لإصلاح الإعداد.';
+            }
+            if (code === '42501') {
+                return 'رفضت قاعدة البيانات صلاحية تسجيل الطلب. تواصل مع المتجر لإصلاح الإعداد.';
+            }
+            return 'تعذر تأكيد حفظ الطلب. قد يكون الاتصال انقطع أثناء المعالجة؛ تحقق من سجل الطلبات أو تواصل مع المتجر قبل إعادة المحاولة.';
+        }
+
         function handleImageError(image) {
             if (image.dataset.fallbackApplied === 'true') {
                 image.hidden = true;
@@ -1086,9 +1123,14 @@
                     p_items: requestedItems
                 });
 
-                if (error || !createdOrder || !createdOrder.order_number || !createdOrder.notification_token) {
-                    console.error('Atomic order creation failed:', error || 'Invalid RPC response');
-                    setStatus('orderStatus', 'تعذر تأكيد الطلب أو أن المخزون غير كافٍ. لم يتم فتح واتساب؛ تحقق من الاتصال أو تواصل مع المتجر قبل إعادة المحاولة.', 'error');
+                if (error) {
+                    console.error('Atomic order creation failed:', { code: error.code, message: error.message });
+                    setStatus('orderStatus', getOrderCreationFailureMessage(error), 'error');
+                    return;
+                }
+                if (!createdOrder || !createdOrder.order_number || !createdOrder.notification_token) {
+                    console.error('Atomic order creation returned an incomplete response.');
+                    setStatus('orderStatus', 'وصل رد غير مكتمل بعد إرسال الطلب. قد يكون قد سُجل؛ تحقق من سجل الطلبات أو تواصل مع المتجر قبل إعادة المحاولة.', 'error');
                     return;
                 }
 
