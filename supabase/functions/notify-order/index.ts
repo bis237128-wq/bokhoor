@@ -151,14 +151,7 @@ Deno.serve(async (request) => {
     return jsonResponse(422, { error: "Order data is invalid" });
   }
 
-  const itemLines = items.map(item =>
-    `- ${item.name} (${item.variant}) × ${item.quantity} — ${item.subtotal} ج.م`
-  );
-  const message = `شكرًا يا ${name}، تم استلام طلبك من متجر بخور الشيخ.\n` +
-    `رقم الطلب: ${orderNumber}\n` +
-    `تفاصيل الطلب:\n${itemLines.join("\n")}\n\n` +
-    `الإجمالي: ${total} ج.م\n\n` +
-    "سيتم التواصل معك قريبًا.";
+  const message = `شكرًا يا ${name}، تم استلام طلبك من متجر بخور الشيخ وسيتم التواصل معك قريبًا.`;
   if (message.length > 4096) {
     return jsonResponse(422, { error: "Order message exceeds the WhatsApp message limit" });
   }
