@@ -743,6 +743,9 @@
                 /could not find the function|function .* does not exist|function .* not found/i.test(message)) {
                 return { kind: 'schema', label: 'RPC غير متاح', row: 'طبّق Migration الإدارة أو حدّث schema cache' };
             }
+            if (code === 'PGRST203') {
+                return { kind: 'schema', label: 'RPC ملتبس', row: 'يوجد أكثر من توقيع للدالة؛ تحقّق من أنواع المعاملات' };
+            }
             if (['42P01', '42703', 'PGRST204', 'PGRST205'].includes(code) ||
                 status === 404 ||
                 /does not exist|schema cache|column .* not found|relation .* not found/i.test(message)) {
@@ -756,10 +759,19 @@
 
         function adminActionErrorMessage(error, action, fallback) {
             const issue = classifyQueryError(error);
+            const details = [error && error.message, error && error.details, error && error.hint]
+                .filter(Boolean)
+                .join(' ');
             if (issue.kind === 'permission') {
                 return 'الجلسة لا تملك صلاحية المدير؛ تحقّق من store_admin ثم أعد تسجيل الدخول';
             }
             if (issue.kind === 'schema') {
+                if (/updated_at/i.test(details)) {
+                    return 'عمود تاريخ التحديث مفقود في المنتجات؛ طبّق إصلاح مخطط المنتجات';
+                }
+                if (issue.label === 'RPC ملتبس') {
+                    return `توقيع دالة ${action} ملتبس؛ تحقّق من وجود نسخة واحدة بالمعاملات الصحيحة`;
+                }
                 return issue.label === 'RPC غير متاح'
                     ? `دالة ${action} غير متاحة؛ طبّق تحديث ${action} ثم حدّث مخطط قاعدة البيانات`
                     : `مخطط ${action} غير مكتمل؛ راجع تحديث ${action} في قاعدة البيانات`;
