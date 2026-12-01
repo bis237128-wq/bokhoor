@@ -393,6 +393,43 @@
         let selectedVariantIndexes = {};
         let editingProductId = null;
         let catalogReady = false;
+        const orderIdempotencyStorageKey = 'bokhoor.order.idempotency-key';
+        const orderIdempotencyKeyPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+        function createOrderIdempotencyKey() {
+            if (window.crypto && typeof window.crypto.randomUUID === 'function') {
+                return window.crypto.randomUUID();
+            }
+
+            const bytes = new Uint8Array(16);
+            window.crypto.getRandomValues(bytes);
+            bytes[6] = (bytes[6] & 0x0f) | 0x40;
+            bytes[8] = (bytes[8] & 0x3f) | 0x80;
+            const hex = Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('');
+            return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+        }
+
+        function getOrderIdempotencyKey() {
+            try {
+                const existingKey = sessionStorage.getItem(orderIdempotencyStorageKey);
+                if (existingKey && orderIdempotencyKeyPattern.test(existingKey)) return existingKey;
+
+                const newKey = createOrderIdempotencyKey();
+                sessionStorage.setItem(orderIdempotencyStorageKey, newKey);
+                return newKey;
+            } catch (error) {
+                console.error('Unable to prepare a stable order retry key:', error);
+                return null;
+            }
+        }
+
+        function clearOrderIdempotencyKey() {
+            try {
+                sessionStorage.removeItem(orderIdempotencyStorageKey);
+            } catch (error) {
+                console.error('Unable to clear the completed order retry key:', error);
+            }
+        }
 
         function isPrimaryVariant(variant) {
             const name = String(variant && variant.name || '').trim().replace(/\s+/g, ' ').replace(/[أإآ]/g, 'ا');
@@ -462,6 +499,9 @@
             const message = error && typeof error.message === 'string' ? error.message : '';
             const code = error && typeof error.code === 'string' ? error.code : '';
 
+            if (/idempotency key was already used for a different order/i.test(message)) {
+                return 'ترتبط محاولة سابقة بهذا المفتاح ببيانات طلب مختلفة. تحقق من سجل طلباتك أو تواصل مع المتجر قبل إعادة المحاولة.';
+            }
             if (/insufficient stock or unknown product/i.test(message)) {
                 return 'المخزون غير كافٍ أو أن أحد المنتجات لم يعد متاحاً. حدّث الصفحة وتحقق من الكميات قبل المحاولة مجدداً.';
             }
@@ -1115,6 +1155,12 @@
                 return;
             }
             whatsappWindow.opener = null;
+            const idempotencyKey = getOrderIdempotencyKey();
+            if (!idempotencyKey) {
+                whatsappWindow.close();
+                setStatus('orderStatus', 'تعذر تجهيز مفتاح آمن لإعادة المحاولة. تحقق من إعدادات المتصفح ثم أعد المحاولة.', 'error');
+                return;
+            }
 
             const submitBtn = document.getElementById('submitOrderBtn');
             submitBtn.disabled = true;
@@ -1127,7 +1173,8 @@
                     p_customer_name: name,
                     p_customer_phone: phone,
                     p_customer_address: address,
-                    p_items: requestedItems
+                    p_items: requestedItems,
+                    p_idempotency_key: idempotencyKey
                 });
 
                 if (error) {
@@ -1142,6 +1189,7 @@
                 }
 
                 completedOrderNumber = String(createdOrder.order_number);
+                clearOrderIdempotencyKey();
                 setStatus('orderStatus', `تم حفظ الطلب ${completedOrderNumber} وخصم المخزون ذرياً. جارٍ إرسال الإشعار...`, 'success');
 
                 orderedItemsList.forEach(item => {
