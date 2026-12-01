@@ -1202,10 +1202,6 @@
                 variantQuantities = {};
                 renderProducts();
 
-                if (whatsappWindow.closed) {
-                    setStatus('orderStatus', `تم حفظ الطلب ${completedOrderNumber}، لكن أُغلقت نافذة تفاصيله قبل فتحها. لم يُرسل إشعار الترحيب.`, 'warning');
-                    return;
-                }
 
                 const orderItems = Array.isArray(createdOrder.items) ? createdOrder.items : [];
                 const itemSummary = orderItems.map(item =>
@@ -1220,8 +1216,10 @@
                     `📦 إجمالي القطع المطلوبة: ${Number(createdOrder.total_items_count)}\n` +
                     `💰 الإجمالي الكلي: ${Number(createdOrder.total_amount)} جنيه مصري`;
                 const whatsappUrl = `https://wa.me/201278771472?text=${encodeURIComponent(text)}`;
-                whatsappWindow.location.replace(whatsappUrl);
-                setStatus('orderStatus', `تم حفظ الطلب ${completedOrderNumber}. تفاصيل الطلب مفتوحة لرقم المتجر، وسيصل الترحيب تلقائيًا إلى رقم العميل بعد نحو ثانيتين.`, 'success');
+                if (!whatsappWindow.closed) {
+                    whatsappWindow.location.replace(whatsappUrl);
+                }
+                setStatus('orderStatus', `تم حفظ الطلب ${completedOrderNumber}. مسودة تفاصيل المتجر اختيارية، وسيُرسل إشعار العميل سحابياً بعد مرور 15 ثانية على الأقل من تسجيل الطلب.`, 'success');
 
                 let notificationFailed = false;
                 try {

@@ -1,6 +1,6 @@
 # Always-on n8n deployment
 
-> This is an optional legacy/alternative deployment. The store's current order-notification path sends directly from the Supabase `notify-order` Edge Function to UltraMsg and does not require n8n. See [CLOUD_SETUP_AR.md](../../CLOUD_SETUP_AR.md) for the active direct integration.
+> This is an optional legacy/alternative deployment, not the current notification path. Checkout invokes Supabase Edge Function `notify-order`, which sends to the hosted WhatsApp bot or UltraMsg; it does not read `N8N_WEBHOOK_URL` or require n8n. `start-n8n-automation.bat` starts n8n on the local machine and exposes it through a temporary Cloudflare Quick Tunnel, so that route requires the laptop and tunnel to stay online and is not suitable for unattended production. See [CLOUD_SETUP_AR.md](../../CLOUD_SETUP_AR.md) for the active integration.
 
 This deployment runs n8n behind Caddy with automatic HTTPS and a persistent PostgreSQL database. The VPS, not the store laptop, runs the services. n8n is not published directly on port 5678; only ports 80 and 443 are exposed.
 
