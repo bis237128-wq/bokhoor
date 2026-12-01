@@ -223,33 +223,32 @@
         .stock-row-actions { display: flex; gap: 6px; flex-wrap: wrap; }
         .stock-row-actions .button { min-height: 34px; padding: 4px 9px; }
         .variant-list { color: var(--muted); font-size: 12px; max-width: 280px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        .chart-box { min-height: 220px; }
-        .activity-layout { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(250px, .85fr); gap: 14px; align-items: center; }
-        #activityChart { width: 100%; height: auto; max-height: 250px; display: block; }
-        .chart-grid { stroke: rgba(255,255,255,.08); stroke-width: 1; }
-        .chart-bar.orders { fill: var(--gold); }
-        .chart-bar.visitors { fill: var(--blue); }
-        .chart-bar.shares { fill: var(--green); }
-        .chart-bar.missing { fill: rgba(156, 171, 185, .3); }
-        .chart-label { fill: var(--muted); font: 12px Tajawal, sans-serif; }
-        .chart-value { fill: var(--text); font: bold 13px Tajawal, sans-serif; font-variant-numeric: tabular-nums; direction: ltr; unicode-bidi: isolate; }
-        .chart-axis-label { fill: var(--muted); font: 10px Tajawal, sans-serif; font-variant-numeric: tabular-nums; direction: ltr; unicode-bidi: isolate; }
-        .activity-summary { min-width: 0; }
-        .summary-total { display: flex; align-items: baseline; justify-content: space-between; padding: 0 2px 9px; color: var(--muted); border-bottom: 1px solid var(--line); }
-        .summary-total strong { color: var(--text); font-size: 22px; font-variant-numeric: tabular-nums; direction: ltr; unicode-bidi: isolate; }
+        .chart-box { min-height: 0; }
+        .activity-layout { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(270px, .92fr); gap: 14px; align-items: stretch; }
+        .activity-insights { min-width: 0; display: grid; align-content: start; gap: 10px; padding: 13px; background: linear-gradient(145deg, #182533, #121c27); border: 1px solid rgba(163, 183, 205, .14); border-radius: 10px; }
+        .activity-insights-head, .activity-summary-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+        .activity-insights-head h3, .activity-summary-head h3 { margin: 0; font-size: 15px; }
+        .activity-insights-note { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.5; }
+        .activity-rates { display: grid; gap: 9px; }
+        .activity-rate { --rate-accent: var(--gold); min-width: 0; padding: 10px 11px; background: rgba(255, 255, 255, .018); border: 1px solid rgba(163, 183, 205, .1); border-radius: 9px; }
+        .activity-rate[data-rate-kind="shares"] { --rate-accent: var(--green); }
+        .activity-rate-header { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+        .activity-rate-label { min-width: 0; color: #d7e0e8; font-size: 12px; font-weight: 700; }
+        .activity-rate-value { flex: 0 0 auto; color: var(--rate-accent); font-size: clamp(18px, 2vw, 23px); font-weight: 900; font-variant-numeric: tabular-nums; direction: ltr; unicode-bidi: isolate; }
+        .activity-rate-track { display: block; height: 7px; margin: 8px 0 6px; overflow: hidden; background: rgba(255, 255, 255, .08); border-radius: 6px; }
+        .activity-rate-fill { display: block; width: 0; height: 100%; background: var(--rate-accent); border-radius: inherit; transition: width .3s ease; }
+        .activity-rate-context { color: var(--muted); font-size: 10px; }
+        .activity-rate-scale { display: flex; justify-content: space-between; gap: 8px; color: var(--muted); font-size: 10px; }
+        .activity-summary { min-width: 0; display: grid; align-content: start; gap: 8px; }
+        .activity-summary-caption { color: var(--muted); font-size: 10px; }
         .summary-table { width: 100%; min-width: 0; table-layout: fixed; }
         .summary-table th, .summary-table td { padding: 9px 7px; }
         .summary-table tbody tr + tr td { border-top: 1px solid rgba(163, 183, 205, .08); }
-        .summary-table th:first-child { width: 43%; }
-        .summary-table th:nth-child(2) { width: 22%; text-align: center; }
+        .summary-table th:first-child { width: 42%; }
+        .summary-table th:nth-child(2) { width: 23%; text-align: center; }
         .summary-table th:last-child, .summary-table td:last-child { width: 35%; text-align: center; }
         .numeric-cell { text-align: center; }
         .numeric-value { display: inline-block; direction: ltr; unicode-bidi: isolate; white-space: nowrap; }
-        .distribution-track { display: block; height: 5px; min-width: 54px; margin-top: 4px; background: rgba(255,255,255,.08); border-radius: 5px; overflow: hidden; }
-        .distribution-fill { display: block; height: 100%; border-radius: inherit; }
-        .distribution-fill.orders { background: var(--gold); }
-        .distribution-fill.visitors { background: var(--blue); }
-        .distribution-fill.shares { background: var(--green); }
         .activity-list { display: grid; gap: 6px; max-height: 340px; overflow: auto; }
         .activity-item { border: 1px solid rgba(201,168,76,.12); border-radius: 8px; padding: 7px 9px; display: grid; grid-template-columns: 1fr auto; gap: 8px; }
         .activity-item small { color: var(--muted); }
@@ -380,7 +379,7 @@
         @media (prefers-reduced-motion: reduce) {
             html { scroll-behavior: auto; }
             .sidebar-link, .button, .kpi, tbody tr, .sidebar-link::before, .kpi::before, .button::before,
-            .dashboard-main [data-nav-section].view-enter, .value-updated { animation: none !important; transition: none !important; }
+            .dashboard-main [data-nav-section].view-enter, .value-updated, .activity-rate-fill { animation: none !important; transition: none !important; }
             .sidebar-link:hover, .button:hover:not(:disabled), .kpi:hover, tbody tr:hover { transform: none !important; }
         }
     </style>
@@ -469,12 +468,21 @@
                 <article class="panel chart-box">
                     <div class="section-head"><h2>النشاط</h2><span class="badge" id="chartPeriod">30 يوماً</span></div>
                     <div class="activity-layout">
-                        <svg id="activityChart" viewBox="0 0 760 270" role="img" aria-label="مخطط توزيع النشاط"></svg>
+                        <section class="activity-insights" aria-label="مقارنة الطلبات والمشاركات بالزوار">
+                            <div class="activity-insights-head"><h3>معدلات مقارنة</h3><span class="badge">الفترة نفسها</span></div>
+                            <p class="activity-insights-note">العدد ÷ الزوار الفريدين. مقارنة إجمالية؛ لا تربط السجلات كل طلب بزائر بعينه.</p>
+                            <div class="activity-rates" id="activityRates" aria-live="polite">
+                                <article class="activity-rate" data-rate-kind="orders"><div class="activity-rate-header"><strong class="activity-rate-label">الطلبات إلى الزوار</strong><bdi class="activity-rate-value" dir="ltr">—</bdi></div><div class="activity-rate-track"><span class="activity-rate-fill"></span></div><div class="activity-rate-context">عدد الطلبات ÷ الزوار الفريدين</div></article>
+                                <article class="activity-rate" data-rate-kind="shares"><div class="activity-rate-header"><strong class="activity-rate-label">المشاركات إلى الزوار</strong><bdi class="activity-rate-value" dir="ltr">—</bdi></div><div class="activity-rate-track"><span class="activity-rate-fill"></span></div><div class="activity-rate-context">عدد المشاركات ÷ الزوار الفريدين</div></article>
+                            </div>
+                            <div class="activity-rate-scale"><span>القيمة المكتوبة هي المعدل الفعلي</span><span>الشريط نسبةً للأعلى</span></div>
+                        </section>
                         <div class="activity-summary">
-                            <div class="summary-total"><span>إجمالي النشاط</span><strong id="activityTotal">—</strong></div>
+                            <div class="activity-summary-head"><h3>ملخص المصدر</h3></div>
+                            <span class="activity-summary-caption">الحصة من مجموع الأعداد الثلاثة</span>
                             <div class="table-wrap">
                                 <table class="summary-table">
-                                    <thead><tr><th>المصدر</th><th>العدد</th><th>النسبة</th></tr></thead>
+                                    <thead><tr><th>المصدر</th><th>العدد</th><th>الحصة</th></tr></thead>
                                     <tbody id="activitySummaryBody">
                                         <tr><td>طلبات</td><td>—</td><td>—</td></tr>
                                         <tr><td>زوار فريدون</td><td>—</td><td>—</td></tr>
@@ -717,6 +725,7 @@
         const arabicDate = new Intl.DateTimeFormat('ar-EG', { dateStyle: 'medium', timeStyle: 'short' });
         const numberFormat = new Intl.NumberFormat('ar-EG');
         const percentageFormat = new Intl.NumberFormat('ar-EG', { maximumFractionDigits: 1 });
+        const rateFormat = new Intl.NumberFormat('ar-EG', { minimumFractionDigits: 1, maximumFractionDigits: 2 });
         const moneyFormat = new Intl.NumberFormat('ar-EG', { maximumFractionDigits: 2 });
 
         const byId = id => document.getElementById(id);
@@ -1070,76 +1079,70 @@
             showMessage('mapLookupResult', `${area.name} · ${numberFormat.format(matches)} طلب`, '');
         }
 
-        function appendChartText(svg, x, y, text, className, anchor) {
-            const node = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-            node.setAttribute('x', String(x));
-            node.setAttribute('y', String(y));
-            node.setAttribute('class', className);
-            if (anchor) node.setAttribute('text-anchor', anchor);
-            node.textContent = text;
-            svg.appendChild(node);
-        }
-
-        function renderActivityChart(values) {
-            const svg = byId('activityChart');
-            svg.replaceChildren();
-            const width = 760;
-            const baseline = 205;
-            const top = 38;
-            const chartHeight = baseline - top;
+        function renderActivityComparison(values) {
             const knownValues = values.map(item =>
                 Number.isFinite(item.value) && item.value >= 0 ? item.value : null
             );
             const complete = knownValues.every(value => value !== null);
             const total = complete ? knownValues.reduce((sum, value) => sum + value, 0) : null;
-            const maxValue = Math.max(0, ...knownValues.filter(value => value !== null));
-            const max = Math.max(1, Math.ceil(maxValue / 4)) * 4;
-            const spacing = width / values.length;
-            setText('activityTotal', total === null ? '—' : numberFormat.format(total));
+            const visitors = knownValues[1];
+            const comparisons = [
+                { key: 'orders', index: 0, label: 'الطلبات إلى الزوار', context: 'عدد الطلبات ÷ الزوار الفريدين' },
+                { key: 'shares', index: 2, label: 'المشاركات إلى الزوار', context: 'عدد المشاركات ÷ الزوار الفريدين' }
+            ].map(item => {
+                const numerator = knownValues[item.index];
+                const rate = numerator !== null && visitors !== null && visitors > 0
+                    ? numerator / visitors * 100
+                    : null;
+                return { ...item, numerator, rate };
+            });
+            const maxRate = Math.max(0, ...comparisons.map(item => item.rate ?? 0));
+            const ratesRoot = byId('activityRates');
+            ratesRoot.replaceChildren();
+            comparisons.forEach(item => {
+                const card = document.createElement('article');
+                card.className = 'activity-rate';
+                card.dataset.rateKind = item.key;
+
+                const header = document.createElement('div');
+                header.className = 'activity-rate-header';
+                const label = document.createElement('strong');
+                label.className = 'activity-rate-label';
+                label.textContent = item.label;
+                const value = document.createElement('bdi');
+                value.className = 'activity-rate-value';
+                value.dir = 'ltr';
+                value.textContent = item.rate === null ? '—' : `${rateFormat.format(item.rate)}%`;
+                header.append(label, value);
+
+                const track = document.createElement('span');
+                track.className = 'activity-rate-track';
+                track.setAttribute('aria-hidden', 'true');
+                const fill = document.createElement('span');
+                fill.className = 'activity-rate-fill';
+                fill.style.width = item.rate === null || maxRate === 0
+                    ? '0%'
+                    : `${item.rate / maxRate * 100}%`;
+                track.appendChild(fill);
+
+                const context = document.createElement('div');
+                context.className = 'activity-rate-context';
+                context.textContent = visitors === null || item.numerator === null
+                    ? 'بيانات الفترة غير مكتملة'
+                    : visitors === 0
+                        ? 'لا يوجد زوار في الفترة لاحتساب المعدل'
+                        : item.context;
+                card.title = item.rate === null
+                    ? context.textContent
+                    : `الحساب: ${numberFormat.format(item.numerator)} ÷ ${numberFormat.format(visitors)} × 100 = ${rateFormat.format(item.rate)}%`;
+                card.append(header, track, context);
+                ratesRoot.appendChild(card);
+            });
+
             const summaryBody = byId('activitySummaryBody');
             summaryBody.replaceChildren();
-            for (let tick = 0; tick <= 4; tick += 1) {
-                const y = baseline - chartHeight * tick / 4;
-                const grid = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-                grid.setAttribute('x1', '48');
-                grid.setAttribute('x2', '744');
-                grid.setAttribute('y1', String(y));
-                grid.setAttribute('y2', String(y));
-                grid.setAttribute('class', 'chart-grid');
-                svg.appendChild(grid);
-                appendChartText(
-                    svg,
-                    42,
-                    y - 4,
-                    numberFormat.format(max * tick / 4),
-                    'chart-axis-label',
-                    'end'
-                );
-            }
             values.forEach((item, index) => {
                 const value = knownValues[index];
-                const barHeight = value ? Math.max(3, chartHeight * value / max) : 2;
-                const barWidth = Math.min(92, spacing * 0.48);
-                const x = 48 + spacing * index + (spacing - barWidth) / 2;
-                const y = baseline - barHeight;
-                const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
-                rect.setAttribute('x', String(x));
-                rect.setAttribute('y', String(y));
-                rect.setAttribute('width', String(barWidth));
-                rect.setAttribute('height', String(barHeight));
-                rect.setAttribute('rx', '6');
-                rect.setAttribute('class', `chart-bar ${value === null ? 'missing' : item.key}`);
-                svg.appendChild(rect);
-                appendChartText(
-                    svg,
-                    x + barWidth / 2,
-                    Math.max(22, y - 8),
-                    value === null ? '—' : numberFormat.format(value),
-                    'chart-value',
-                    'middle'
-                );
-                appendChartText(svg, x + barWidth / 2, 235, item.label, 'chart-label', 'middle');
-
                 const row = document.createElement('tr');
                 makeCell(row, item.label);
                 makeCell(row, value === null ? '—' : numberFormat.format(value), 'numeric-cell');
@@ -1158,15 +1161,6 @@
                     percentageValue.dir = 'ltr';
                     percentageValue.textContent = `${percentageFormat.format(percentage)}%`;
                     percentageCell.appendChild(percentageValue);
-                }
-                if (complete) {
-                    const track = document.createElement('span');
-                    track.className = 'distribution-track';
-                    const fill = document.createElement('span');
-                    fill.className = `distribution-fill ${item.key}`;
-                    fill.style.width = `${percentage}%`;
-                    track.appendChild(fill);
-                    percentageCell.appendChild(track);
                 }
                 row.appendChild(percentageCell);
                 summaryBody.appendChild(row);
@@ -1548,7 +1542,7 @@
             const schemaReady = state.dispatchSchemaReady && state.stockSchemaReady;
             setText('schemaNotice', schemaReady ? 'جاهز' : 'مطلوب');
             byId('schemaNotice').closest('.status-item').dataset.state = schemaReady ? 'ready' : 'warning';
-            renderActivityChart(activityValues);
+            renderActivityComparison(activityValues);
             renderOrders();
             renderStock();
             renderStockActivity();
