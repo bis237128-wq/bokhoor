@@ -231,12 +231,14 @@
         .restock-list { display: grid; gap: 8px; }
         .restock-item { --stock-accent: var(--orange); min-width: 0; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(150px, .8fr) auto; align-items: center; gap: 12px; padding: 10px 12px; background: linear-gradient(145deg, #182533, #121c27); border: 1px solid rgba(163, 183, 205, .13); border-inline-start: 3px solid var(--stock-accent); border-radius: 9px; transition: border-color .16s ease, background-color .16s ease; }
         .restock-item[data-stock-state="out"] { --stock-accent: var(--red); }
+        .restock-item[data-stock-state="healthy"] { --stock-accent: var(--blue); }
         .restock-item:hover { border-color: color-mix(in srgb, var(--stock-accent) 48%, var(--line)); }
         .restock-product { min-width: 0; display: grid; grid-template-columns: 30px minmax(0, 1fr); align-items: center; gap: 9px; }
         .restock-rank { width: 30px; height: 30px; display: grid; place-items: center; color: var(--stock-accent); background: color-mix(in srgb, var(--stock-accent) 10%, transparent); border-radius: 8px; font-size: 12px; font-weight: 800; font-variant-numeric: tabular-nums; direction: ltr; }
         .restock-product-info { min-width: 0; }
         .restock-title { display: block; overflow: hidden; color: var(--text); font-size: 13px; font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
         .restock-variants { display: block; overflow: hidden; color: var(--muted); font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+        .restock-price { display: block; color: var(--blue); font-size: 10px; font-variant-numeric: tabular-nums; }
         .restock-level { min-width: 0; }
         .restock-level-label { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 5px; color: var(--muted); font-size: 10px; }
         .restock-quantity { color: var(--text); font-size: 11px; font-weight: 700; font-variant-numeric: tabular-nums; direction: ltr; unicode-bidi: isolate; white-space: nowrap; }
@@ -472,7 +474,7 @@
                 <article class="panel activity-operations">
                     <div class="section-head"><h2>النشاط</h2><span class="badge">لقطة المخزون الحالي</span></div>
                     <div class="restock-head">
-                        <div><h3>أولوية إعادة التوريد</h3><span class="restock-subtitle">الأقل مخزوناً أولاً · حد التنبيه <bdi id="restockThresholdLabel" dir="ltr">5</bdi> وحدات</span></div>
+                        <div><h3 id="restockTitle">أولوية إعادة التوريد</h3><span class="restock-subtitle" id="restockSubtitle">الأقل مخزوناً أولاً · حد التنبيه 5 وحدات</span></div>
                         <span class="source-state" id="restockDataState" data-state="empty" role="status">بانتظار البيانات</span>
                     </div>
                     <div class="restock-list" id="restockPriorityList"></div>
@@ -1072,7 +1074,8 @@
             const more = byId('restockMore');
             root.replaceChildren();
             more.hidden = true;
-            setText('restockThresholdLabel', numberFormat.format(LOW_STOCK_THRESHOLD));
+            setText('restockTitle', 'أولوية إعادة التوريد');
+            setText('restockSubtitle', `الأقل مخزوناً أولاً · حد التنبيه ${numberFormat.format(LOW_STOCK_THRESHOLD)} وحدات`);
 
             const addNotice = (titleText, detailText) => {
                 const notice = document.createElement('div');
@@ -1113,24 +1116,45 @@
                     left.stock - right.stock ||
                     String(left.product.title || '').localeCompare(String(right.product.title || ''), 'ar-EG')
                 );
+            const usingRestockPriorities = priorities.length > 0;
+            const rankedProducts = usingRestockPriorities
+                ? priorities
+                : validProducts.slice().sort((left, right) =>
+                    right.stock - left.stock ||
+                    String(left.product.title || '').localeCompare(String(right.product.title || ''), 'ar-EG')
+                );
 
-            if (!priorities.length) {
-                if (invalidCount) {
-                    setSourceState('restockDataState', 'partial', 'كميات غير مكتملة');
-                    addNotice('تعذر ترتيب بعض المنتجات', `${numberFormat.format(invalidCount)} منتج بلا كمية صالحة.`);
-                } else {
-                    setSourceState('restockDataState', 'ready', 'المخزون مستقر');
-                    addNotice('لا توجد منتجات عند حد التجديد', `كل الكميات المسجلة أعلى من ${numberFormat.format(LOW_STOCK_THRESHOLD)} وحدات.`);
-                }
+            if (!rankedProducts.length) {
+                setSourceState('restockDataState', invalidCount ? 'partial' : 'empty', invalidCount ? 'كميات غير مكتملة' : 'لا توجد كميات');
+                addNotice(
+                    invalidCount ? 'تعذر ترتيب المخزون' : 'لا توجد كميات مسجلة',
+                    invalidCount
+                        ? `${numberFormat.format(invalidCount)} منتج بلا كمية صالحة.`
+                        : 'تظهر مقارنة المنتجات بعد تسجيل كمياتها.'
+                );
                 return;
             }
 
-            setSourceState('restockDataState', 'partial', invalidCount ? 'بيانات جزئية' : 'أولوية تجديد');
-            priorities.slice(0, RESTOCK_PREVIEW_LIMIT).forEach((item, index) => {
+            const maxStock = Math.max(...rankedProducts.map(item => item.stock));
+            setText('restockTitle', usingRestockPriorities ? 'أولوية إعادة التوريد' : 'الأعلى مخزوناً');
+            setText(
+                'restockSubtitle',
+                usingRestockPriorities
+                    ? `الأقل مخزوناً أولاً · حد التنبيه ${numberFormat.format(LOW_STOCK_THRESHOLD)} وحدات`
+                    : `ترتيب تنازلي حسب الكمية · مقارنة الأسعار الحالية`
+            );
+            setSourceState(
+                'restockDataState',
+                invalidCount ? 'partial' : 'ready',
+                invalidCount ? 'بيانات جزئية' : usingRestockPriorities ? 'أولوية تجديد' : 'المخزون مستقر'
+            );
+            rankedProducts.slice(0, RESTOCK_PREVIEW_LIMIT).forEach((item, index) => {
                 const { product, stock } = item;
                 const row = document.createElement('article');
                 row.className = 'restock-item';
-                row.dataset.stockState = stock === 0 ? 'out' : 'low';
+                row.dataset.stockState = usingRestockPriorities
+                    ? stock === 0 ? 'out' : 'low'
+                    : 'healthy';
 
                 const productCell = document.createElement('div');
                 productCell.className = 'restock-product';
@@ -1150,7 +1174,15 @@
                 variantLabel.className = 'restock-variants';
                 variantLabel.textContent = variants.length ? variants.join('، ') : 'منتج موحد';
                 variantLabel.title = variantLabel.textContent;
-                productInfo.append(title, variantLabel);
+                const price = document.createElement('span');
+                price.className = 'restock-price';
+                const priceValue = Number(product.price);
+                const validPrice = product.price !== null &&
+                    product.price !== '' &&
+                    Number.isFinite(priceValue) &&
+                    priceValue >= 0;
+                price.textContent = `السعر: ${validPrice ? `${moneyFormat.format(priceValue)} ج.م` : 'غير متاح'}`;
+                productInfo.append(title, variantLabel, price);
                 productCell.append(rank, productInfo);
 
                 const level = document.createElement('div');
@@ -1158,36 +1190,43 @@
                 const levelLabel = document.createElement('div');
                 levelLabel.className = 'restock-level-label';
                 const levelName = document.createElement('span');
-                levelName.textContent = 'المتاح / حد التنبيه';
+                levelName.textContent = usingRestockPriorities ? 'المتاح / حد التنبيه' : 'الكمية المتاحة';
                 const quantity = document.createElement('bdi');
                 quantity.className = 'restock-quantity';
                 quantity.dir = 'ltr';
-                quantity.textContent = `${ltrNumberFormat.format(stock)} / ${ltrNumberFormat.format(LOW_STOCK_THRESHOLD)}`;
+                quantity.textContent = usingRestockPriorities
+                    ? `${ltrNumberFormat.format(stock)} / ${ltrNumberFormat.format(LOW_STOCK_THRESHOLD)}`
+                    : ltrNumberFormat.format(stock);
                 levelLabel.append(levelName, quantity);
                 const track = document.createElement('span');
                 track.className = 'restock-track';
-                track.title = `${numberFormat.format(stock)} من ${numberFormat.format(LOW_STOCK_THRESHOLD)} وحدات`;
+                track.title = usingRestockPriorities
+                    ? `${numberFormat.format(stock)} من ${numberFormat.format(LOW_STOCK_THRESHOLD)} وحدات`
+                    : `${numberFormat.format(stock)} وحدة · الأعلى ${numberFormat.format(maxStock)}`;
                 track.setAttribute('aria-hidden', 'true');
                 const fill = document.createElement('span');
                 fill.className = 'restock-fill';
-                fill.style.width = `${Math.max(0, Math.min(stock / LOW_STOCK_THRESHOLD * 100, 100))}%`;
+                const scaleMaximum = usingRestockPriorities ? LOW_STOCK_THRESHOLD : maxStock;
+                fill.style.width = `${Math.max(0, Math.min(stock / scaleMaximum * 100, 100))}%`;
                 track.appendChild(fill);
                 level.append(levelLabel, track);
 
                 const status = document.createElement('span');
-                status.className = `badge restock-status ${stock === 0 ? 'bad' : 'warn'}`;
-                status.textContent = stock === 0
-                    ? 'نفد'
-                    : stock === LOW_STOCK_THRESHOLD
-                        ? 'بلغ الحد'
-                        : 'منخفض';
+                status.className = `badge restock-status ${usingRestockPriorities ? stock === 0 ? 'bad' : 'warn' : 'good'}`;
+                status.textContent = usingRestockPriorities
+                    ? stock === 0
+                        ? 'نفد'
+                        : stock === LOW_STOCK_THRESHOLD
+                            ? 'بلغ الحد'
+                            : 'منخفض'
+                    : 'مخزون متاح';
                 row.append(productCell, level, status);
                 root.appendChild(row);
             });
 
             const notes = [];
-            if (priorities.length > RESTOCK_PREVIEW_LIMIT) {
-                notes.push(`يعرض أعلى ${numberFormat.format(RESTOCK_PREVIEW_LIMIT)} أولويات من أصل ${numberFormat.format(priorities.length)}.`);
+            if (rankedProducts.length > RESTOCK_PREVIEW_LIMIT) {
+                notes.push(`يعرض أعلى ${numberFormat.format(RESTOCK_PREVIEW_LIMIT)} من أصل ${numberFormat.format(rankedProducts.length)} منتجاً.`);
             }
             if (invalidCount) {
                 notes.push(`${numberFormat.format(invalidCount)} منتج بلا كمية صالحة، واستُبعد من الترتيب.`);
