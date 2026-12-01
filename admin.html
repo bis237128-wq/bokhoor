@@ -55,7 +55,8 @@
             padding: 8px 12px;
         }
         .button { font-weight: 800; }
-        .button:hover { border-color: var(--gold); }
+        .button:hover { border-color: var(--gold); transform: translateY(-1px); }
+        .button, .control, .pill { transition: border-color .16s ease, background-color .16s ease, transform .16s ease; }
         .button.primary { background: var(--gold); color: #141006; border-color: var(--gold); }
         .button.danger { color: var(--red); }
         .button:disabled { opacity: .55; cursor: wait; }
@@ -145,6 +146,26 @@
         .activity-item { border: 1px solid rgba(201,168,76,.12); border-radius: 8px; padding: 7px 9px; display: grid; grid-template-columns: 1fr auto; gap: 8px; }
         .activity-item small { color: var(--muted); }
         .activity-item strong, .activity-item .detail { display: block; max-width: 360px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .disclosure { padding: 0; overflow: hidden; }
+        .disclosure-summary { list-style: none; padding: 14px 16px; margin: 0; cursor: pointer; }
+        .disclosure-summary h2 { margin: 0; }
+        .disclosure-summary::-webkit-details-marker { display: none; }
+        .disclosure-summary::after { content: "+"; color: var(--gold); font-size: 19px; font-weight: 800; margin-inline-start: auto; transition: transform .18s ease; }
+        .disclosure[open] > .disclosure-summary { border-bottom: 1px solid var(--line); }
+        .disclosure[open] > .disclosure-summary::after { content: "−"; }
+        .disclosure-content { padding: 12px 16px 16px; }
+        .disclosure[open] .disclosure-content { animation: reveal-panel .18s ease-out; }
+        @keyframes reveal-panel { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+        .stock-adjuster { display: grid; grid-template-columns: minmax(220px, 1fr) minmax(0, 1.5fr); gap: 9px; align-items: end; padding: 10px; margin: 9px 0; background: var(--panel-soft); border: 1px solid var(--line); border-radius: 9px; }
+        .stock-product-picker, .stock-adjust-actions label { display: grid; gap: 4px; color: var(--muted); font-size: 11px; }
+        .stock-product-picker .control { width: 100%; }
+        .stock-adjust-actions { display: flex; flex-wrap: wrap; align-items: end; gap: 6px; }
+        .stock-adjust-actions .stock-input { width: 92px; }
+        .stock-selection-meta { grid-column: 1 / -1; min-height: 18px; color: var(--muted); font-size: 12px; }
+        .stock-select-row { min-height: 32px; padding: 4px 8px; }
+        .orders-tools { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+        .orders-count { color: var(--muted); }
+        .map-state { white-space: nowrap; }
         .map-toolbar { margin-bottom: 8px; }
         #alexandriaMap { height: 480px; background: #121b20; border-radius: 10px; border: 1px solid var(--line); z-index: 1; }
         .map-stats { display: flex; gap: 7px; flex-wrap: wrap; margin: 8px 0; }
@@ -189,6 +210,13 @@
             .kpi { padding: 12px; }
             .kpi-value { font-size: 24px; }
             .activity-layout { grid-template-columns: 1fr; }
+            .stock-adjuster { grid-template-columns: 1fr; }
+            .stock-selection-meta { grid-column: auto; }
+            .stock-adjust-actions { display: grid; grid-template-columns: minmax(70px, 1fr) repeat(4, auto); }
+            .stock-adjust-actions label { grid-column: span 2; }
+            .stock-adjust-actions .stock-input { width: 100%; }
+            .disclosure-summary { padding: 12px; }
+            .disclosure-content { padding: 10px 12px 12px; }
             #alexandriaMap { height: 360px; }
             .toolbar { gap: 7px; }
             .timestamp { width: 100%; }
@@ -278,7 +306,16 @@
                 <div class="section-head">
                     <h2>الطلبات</h2>
                     <span class="source-state" id="ordersDataState" data-state="empty" role="status">بانتظار البيانات</span>
-                    <input class="control search" id="orderSearch" type="search" placeholder="بحث الطلبات" aria-label="بحث في الطلبات">
+                    <div class="orders-tools">
+                        <span class="badge orders-count" id="ordersFilteredCount" aria-live="polite">0 نتيجة</span>
+                        <select class="control" id="ordersLimitSelect" aria-label="عدد الطلبات المعروضة">
+                            <option value="5" selected>أحدث 5</option>
+                            <option value="10">أحدث 10</option>
+                            <option value="25">أحدث 25</option>
+                            <option value="all">الكل</option>
+                        </select>
+                        <input class="control search" id="orderSearch" type="search" placeholder="بحث الطلبات" aria-label="بحث في الطلبات">
+                    </div>
                 </div>
                 <div class="table-wrap">
                     <table>
@@ -286,7 +323,7 @@
                         <tbody id="ordersTableBody"><tr><td class="empty" colspan="7">سجّل الدخول لعرض الطلبات.</td></tr></tbody>
                     </table>
                 </div>
-                <p class="footnote" id="ordersTableNote">أحدث 1,000</p>
+                <p class="footnote" id="ordersTableNote">أحدث الطلبات</p>
             </section>
 
             <section class="grid two-col">
@@ -295,42 +332,64 @@
                         <h2>المخزون</h2>
                         <span class="source-state" id="productsDataState" data-state="empty" role="status">بانتظار البيانات</span>
                         <input class="control search" id="stockSearch" type="search" placeholder="بحث المخزون" aria-label="بحث في المخزون">
+                        <span class="badge" id="stockFilteredCount" aria-live="polite">0 منتج</span>
                     </div>
                     <div class="compact-meta"><span class="badge">كمية موحدة للمنتج</span><span class="badge">تعديل آمن</span></div>
+                    <div class="stock-adjuster">
+                        <label class="stock-product-picker" for="stockProductSelect">المنتج
+                            <select class="control" id="stockProductSelect">
+                                <option value="">اختر منتجاً</option>
+                            </select>
+                        </label>
+                        <div class="stock-adjust-actions">
+                            <label for="stockSetQuantity">كمية جديدة
+                                <input class="control stock-input" id="stockSetQuantity" type="number" min="0" max="2147483647" step="1" value="0">
+                            </label>
+                            <button class="button" id="stockSetButton" type="button" disabled>ضبط</button>
+                            <label for="stockDeltaQuantity">تغيير
+                                <input class="control stock-input" id="stockDeltaQuantity" type="number" min="1" max="2147483647" step="1" value="1">
+                            </label>
+                            <button class="button" id="stockDecreaseButton" type="button" disabled aria-label="إنقاص المخزون">−</button>
+                            <button class="button" id="stockIncreaseButton" type="button" disabled aria-label="زيادة المخزون">+</button>
+                        </div>
+                        <span class="stock-selection-meta" id="stockSelectionMeta" aria-live="polite">اختر منتجاً لعرض الأنواع والمخزون</span>
+                    </div>
                     <p class="status-message" id="stockMessage" role="status" aria-live="polite"></p>
                     <div class="table-wrap">
                         <table>
-                            <thead><tr><th>المنتج / الأنواع</th><th>المخزون</th><th>ضبط الكمية</th><th>تغيير نسبي</th></tr></thead>
-                            <tbody id="stockTableBody"><tr><td class="empty" colspan="4">لا توجد بيانات بعد.</td></tr></tbody>
+                            <thead><tr><th>المنتج / الأنواع</th><th>المخزون</th><th>تحديد</th></tr></thead>
+                            <tbody id="stockTableBody"><tr><td class="empty" colspan="3">لا توجد بيانات بعد.</td></tr></tbody>
                         </table>
                     </div>
                 </article>
-                <article class="panel">
-                    <div class="section-head"><h2>سجل المخزون</h2><span class="source-state" id="stockAuditDataState" data-state="empty" role="status">بانتظار البيانات</span></div>
-                    <div id="stockActivity" class="activity-list"><p class="empty">لا توجد سجلات</p></div>
-                </article>
+                <details class="panel disclosure">
+                    <summary class="section-head disclosure-summary"><h2>سجل المخزون</h2><span class="source-state" id="stockAuditDataState" data-state="empty" role="status">بانتظار البيانات</span></summary>
+                    <div class="disclosure-content"><div id="stockActivity" class="activity-list"><p class="empty">لا توجد سجلات</p></div></div>
+                </details>
             </section>
 
             <section class="grid two-col">
-                <article class="panel">
-                <div class="section-head">
-                    <h2>UltraMsg والبريد</h2>
-                    <span class="source-state" id="dispatchDataState" data-state="empty" role="status">بانتظار البيانات</span>
-                    <span class="badge warn" id="emailFallbackState">Edge Function</span>
-                </div>
-                <p class="status-message" id="notificationMessage" role="status" aria-live="polite"></p>
-                <div class="table-wrap">
-                    <table>
-                        <thead><tr><th>الوقت</th><th>الطلب</th><th>الحالة</th><th>الخطأ</th><th>تنبيه البريد</th></tr></thead>
-                        <tbody id="notificationTableBody"><tr><td class="empty" colspan="5">لا توجد سجلات</td></tr></tbody>
-                    </table>
-                </div>
-                </article>
+                <details class="panel disclosure">
+                    <summary class="section-head disclosure-summary">
+                        <h2>UltraMsg والبريد</h2>
+                        <span class="source-state" id="dispatchDataState" data-state="empty" role="status">بانتظار البيانات</span>
+                        <span class="badge warn" id="emailFallbackState">Edge Function</span>
+                    </summary>
+                    <div class="disclosure-content">
+                        <p class="status-message" id="notificationMessage" role="status" aria-live="polite"></p>
+                        <div class="table-wrap">
+                            <table>
+                                <thead><tr><th>الوقت</th><th>الطلب</th><th>الحالة</th><th>الخطأ</th><th>تنبيه البريد</th></tr></thead>
+                                <tbody id="notificationTableBody"><tr><td class="empty" colspan="5">لا توجد سجلات</td></tr></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </details>
 
-                <article class="panel">
-                    <div class="section-head"><h2>النشاط الأخير</h2><span class="badge">DB</span></div>
-                    <div id="databaseActivity" class="activity-list"><p class="empty">لا توجد سجلات</p></div>
-                </article>
+                <details class="panel disclosure">
+                    <summary class="section-head disclosure-summary"><h2>النشاط الأخير</h2><span class="badge">DB</span></summary>
+                    <div class="disclosure-content"><div id="databaseActivity" class="activity-list"><p class="empty">لا توجد سجلات</p></div></div>
+                </details>
             </section>
 
             <section class="panel map-panel">
@@ -349,7 +408,8 @@
                     <span class="map-stat">طلبات <strong id="mappedOrders">0</strong></span>
                     <span class="map-stat">غير محدد <strong id="unmappedOrders">0</strong></span>
                     <span class="map-stat">زوار محددون <strong id="mappedVisitors">0</strong></span>
-                    <span class="map-stat">زوار بلا موقع <strong id="unmappedVisitors">0</strong></span>
+                    <span class="map-stat" title="يشمل سجلات بلا إحداثيات أو خارج نطاق الإسكندرية">زوار غير محددون <strong id="unmappedVisitors">0</strong></span>
+                    <span class="source-state map-state" id="visitorMapState" data-state="empty" role="status" title="لا تُعرض مواقع الزوار دون إحداثيات مسجلة">لا توجد إحداثيات زوار</span>
                 </div>
                 <div class="legend">
                     <span><i class="legend-dot" style="background:#e8ad42"></i>طلبات</span>
@@ -387,8 +447,13 @@
             orders: [],
             shares: [],
             analytics: [],
+            visitorCoordinates: [],
+            visitorCoordinateSelect: null,
+            visitorCoordinateError: null,
             dispatches: [],
             stockAdjustments: [],
+            selectedStockProductId: null,
+            stockSelectionQuantity: null,
             totalOrders: 0,
             recentOrders: 0,
             totalShares: 0,
@@ -590,11 +655,12 @@
 
         function addAreaMarker(layer, area, count, color, kind) {
             const marker = L.circleMarker([area.lat, area.lng], {
-                radius: Math.min(20, 7 + Math.sqrt(count) * 2),
+                radius: Math.min(28, 8 + Math.sqrt(count) * 3),
                 color,
                 fillColor: color,
-                fillOpacity: 0.75,
-                weight: 2
+                fillOpacity: kind === 'زوار' ? 0.55 : 0.78,
+                weight: kind === 'زوار' ? 1.5 : 2,
+                dashArray: kind === 'زوار' ? '3 3' : null
             });
             const popup = document.createElement('div');
             const title = document.createElement('strong');
@@ -603,7 +669,41 @@
             detail.textContent = `${kind}: ${numberFormat.format(count)}`;
             popup.append(title, detail);
             marker.bindPopup(popup);
+            const tooltip = document.createElement('span');
+            tooltip.textContent = `${area.name} · ${kind}: ${numberFormat.format(count)}`;
+            marker.bindTooltip(tooltip, { direction: 'top', sticky: true });
             marker.addTo(layer);
+        }
+
+        function getVisitorCoordinate(row) {
+            if (!row || typeof row !== 'object') return null;
+            const rawLatitude = row.latitude ?? row.lat;
+            const rawLongitude = row.longitude ?? row.lng ?? row.lon;
+            if (rawLatitude === null || rawLatitude === undefined || rawLatitude === '' ||
+                rawLongitude === null || rawLongitude === undefined || rawLongitude === '') return null;
+            const latitude = Number(rawLatitude);
+            const longitude = Number(rawLongitude);
+            if (!Number.isFinite(latitude) || !Number.isFinite(longitude) ||
+                latitude < -90 || latitude > 90 || longitude < -180 || longitude > 180) return null;
+            if (latitude < 30.96 || latitude > 31.43 || longitude < 29.62 || longitude > 30.18) return null;
+            return { latitude, longitude };
+        }
+
+        function countMappedVisitors(rows) {
+            const groups = new Map();
+            for (const row of rows) {
+                const coordinate = getVisitorCoordinate(row);
+                if (!coordinate) continue;
+                const key = `${coordinate.latitude.toFixed(4)}:${coordinate.longitude.toFixed(4)}`;
+                const current = groups.get(key) || {
+                    area: { name: 'موقع زوار مسجل', lat: coordinate.latitude, lng: coordinate.longitude },
+                    count: 0
+                };
+                current.count += 1;
+                groups.set(key, current);
+            }
+            const areas = [...groups.values()];
+            return { areas, mapped: areas.reduce((sum, item) => sum + item.count, 0) };
         }
 
         function renderMap() {
@@ -617,21 +717,39 @@
             state.orderLayer.clearLayers();
             state.visitorLayer.clearLayers();
             const counts = countMappedOrders(state.orders);
+            const visitorCounts = countMappedVisitors(state.visitorCoordinates);
             setText('mappedOrders', numberFormat.format(counts.mapped));
             setText('unmappedOrders', numberFormat.format(counts.unmapped));
-            setText('mappedVisitors', '0');
-            setText('unmappedVisitors', numberFormat.format(state.totalVisitors));
+            setText('mappedVisitors', numberFormat.format(visitorCounts.mapped));
+            setText('unmappedVisitors', state.totalVisitors === null
+                ? '—'
+                : numberFormat.format(Math.max(0, state.totalVisitors - visitorCounts.mapped)));
+            if (state.visitorCoordinateError) {
+                const issue = classifyQueryError(state.visitorCoordinateError);
+                setSourceState('visitorMapState', issue.kind, issue.label);
+                byId('visitorMapState').title = issue.row;
+            } else if (visitorCounts.mapped) {
+                setSourceState('visitorMapState', 'ready', 'إحداثيات مسجلة');
+                byId('visitorMapState').title = 'مواقع من إحداثيات مسجلة، مجمّعة على الخريطة';
+            } else if (state.visitorCoordinateSelect === false) {
+                setSourceState('visitorMapState', 'schema', 'لا توجد إحداثيات زوار');
+                byId('visitorMapState').title = 'جدول analytics لا يحتوي حقول latitude/longitude أو lat/lng؛ لا تُعرض مواقع تخمينية';
+            } else if (state.totalVisitors > 0) {
+                setSourceState('visitorMapState', 'empty', 'لا توجد إحداثيات زوار');
+                byId('visitorMapState').title = 'لا توجد سجلات زوار بإحداثيات صالحة داخل الإسكندرية';
+            } else if (state.totalVisitors === 0) {
+                setSourceState('visitorMapState', 'empty', 'لا يوجد زوار');
+                byId('visitorMapState').title = 'لا توجد سجلات زوار في الفترة الحالية';
+            } else {
+                setSourceState('visitorMapState', 'error', 'بيانات الزوار غير متاحة');
+                byId('visitorMapState').title = 'تعذر التحقق من بيانات الزوار';
+            }
             const selected = byId('mapLayerSelect').value;
             if (selected === 'orders' || selected === 'all') {
                 counts.areas.forEach(entry => addAreaMarker(state.orderLayer, entry.area, entry.count, '#e8ad42', 'طلبات'));
             }
             if (selected === 'visitors' || selected === 'all') {
-                if (state.totalVisitors > 0) {
-                    showMessage('mapLookupResult', 'موقع الزوار غير مسجل', 'warning');
-                }
-            }
-            if (selected === 'orders' || selected === 'all') {
-                showMessage('mapLookupResult', 'مطابقة الأحياء تقريبية', '');
+                visitorCounts.areas.forEach(entry => addAreaMarker(state.visitorLayer, entry.area, entry.count, '#49b6ff', 'زوار'));
             }
             window.setTimeout(() => state.map && state.map.invalidateSize(), 50);
         }
@@ -753,6 +871,8 @@
             if (state.dataErrors.orders) {
                 const issue = classifyQueryError(state.dataErrors.orders);
                 setSourceState('ordersDataState', issue.kind, issue.label);
+                setText('ordersFilteredCount', '—');
+                setText('ordersTableNote', issue.row);
                 makeEmptyRow(body, 7, issue.row);
                 return;
             }
@@ -764,16 +884,21 @@
             const rows = state.orders.filter(order => !query || [
                 order.order_number, order.customer_name, order.customer_phone, order.customer_address
             ].some(value => escapeSearch(value).includes(query)));
+            setText('ordersFilteredCount', `${numberFormat.format(rows.length)} نتيجة`);
             if (!rows.length) {
                 if (!state.dataErrors.orderCounts) {
                     setSourceState('ordersDataState', state.orders.length ? 'ready' : 'empty', state.orders.length ? 'متاح' : 'فارغ');
                 }
+                setText('ordersTableNote', '0 معروض');
                 makeEmptyRow(body, 7, state.orders.length ? 'لا توجد نتائج' : 'لا توجد طلبات');
                 return;
             }
             if (!state.dataErrors.orderCounts) setSourceState('ordersDataState', 'ready', 'متاح');
             body.replaceChildren();
-            rows.slice(0, 250).forEach(order => {
+            const requestedLimit = byId('ordersLimitSelect').value;
+            const displayLimit = requestedLimit === 'all' ? rows.length : Number(requestedLimit);
+            const visibleRows = rows.slice(0, Number.isFinite(displayLimit) && displayLimit > 0 ? displayLimit : 5);
+            visibleRows.forEach(order => {
                 const row = document.createElement('tr');
                 makeCell(row, dateText(order.created_at));
                 makeCell(row, order.order_number);
@@ -785,25 +910,75 @@
                 makeCell(row, numberFormat.format(safeNumber(order.total_items_count)));
                 body.appendChild(row);
             });
-            setText('ordersTableNote', `${numberFormat.format(Math.min(rows.length, 250))} / ${numberFormat.format(rows.length)}`);
+            const loadedCap = state.orders.length >= DATA_LIMIT ? ` · أحدث ${numberFormat.format(DATA_LIMIT)} محمّلة` : '';
+            setText('ordersTableNote', `${numberFormat.format(visibleRows.length)} معروض من ${numberFormat.format(rows.length)} نتيجة${loadedCap}`);
+        }
+
+        function renderStockSelection() {
+            const productId = byId('stockProductSelect').value;
+            const product = state.products.find(item => String(item.id) === productId);
+            const controls = ['stockSetButton', 'stockDecreaseButton', 'stockIncreaseButton'];
+            controls.forEach(id => { byId(id).disabled = !product || Boolean(state.dataErrors.products) || !state.stockSchemaReady; });
+            if (!product) {
+                setText('stockSelectionMeta', state.dataErrors.products
+                    ? 'تعذر تحميل المنتجات'
+                    : state.stockSchemaReady ? 'اختر منتجاً لعرض الأنواع والمخزون' : 'Migration الإدارة مطلوبة');
+                state.selectedStockProductId = null;
+                state.stockSelectionQuantity = null;
+                return null;
+            }
+            const stock = safeNumber(product.stock_quantity);
+            const variants = Array.isArray(product.variants)
+                ? product.variants.map(item => item && item.name).filter(Boolean)
+                : [];
+            const migrationNote = state.stockSchemaReady ? '' : ' · يتطلب Migration الإدارة';
+            setText('stockSelectionMeta', `${variants.length ? `الأنواع: ${variants.join('، ')} · ` : ''}المتاح: ${numberFormat.format(stock)}${migrationNote}`);
+            if (state.selectedStockProductId !== productId || state.stockSelectionQuantity !== stock) {
+                byId('stockSetQuantity').value = String(stock);
+            }
+            state.selectedStockProductId = productId;
+            state.stockSelectionQuantity = stock;
+            return product;
         }
 
         function renderStock() {
             const body = byId('stockTableBody');
+            const selector = byId('stockProductSelect');
+            const previousSelection = String(state.selectedStockProductId || selector.value || '');
+            selector.replaceChildren();
+            const placeholder = document.createElement('option');
+            placeholder.value = '';
+            placeholder.textContent = 'اختر منتجاً';
+            selector.appendChild(placeholder);
             if (state.dataErrors.products) {
                 const issue = classifyQueryError(state.dataErrors.products);
                 setSourceState('productsDataState', issue.kind, issue.label);
-                makeEmptyRow(body, 4, issue.row);
+                state.selectedStockProductId = null;
+                setText('stockFilteredCount', '—');
+                renderStockSelection();
+                makeEmptyRow(body, 3, issue.row);
                 return;
             }
+            state.products.forEach(product => {
+                const variants = Array.isArray(product.variants)
+                    ? product.variants.map(item => item && item.name).filter(Boolean)
+                    : [];
+                const option = document.createElement('option');
+                option.value = String(product.id);
+                option.textContent = `${String(product.title || 'منتج')} · ${numberFormat.format(safeNumber(product.stock_quantity))} · ${variants.join('، ') || 'بلا أنواع'}`;
+                selector.appendChild(option);
+            });
+            selector.value = state.products.some(item => String(item.id) === previousSelection) ? previousSelection : '';
+            renderStockSelection();
             const query = escapeSearch(byId('stockSearch').value);
             const products = state.products.filter(product => {
                 const variantText = Array.isArray(product.variants) ? product.variants.map(item => item && item.name).join(' ') : '';
                 return !query || escapeSearch(`${product.title} ${variantText}`).includes(query);
             });
+            setText('stockFilteredCount', `${numberFormat.format(products.length)} منتج`);
             if (!products.length) {
                 setSourceState('productsDataState', state.products.length ? 'ready' : 'empty', state.products.length ? 'متاح' : 'فارغ');
-                makeEmptyRow(body, 4, state.products.length ? 'لا توجد نتائج' : 'لا توجد منتجات');
+                makeEmptyRow(body, 3, state.products.length ? 'لا توجد نتائج' : 'لا توجد منتجات');
                 return;
             }
             setSourceState('productsDataState', 'ready', 'متاح');
@@ -824,57 +999,19 @@
                 const stock = safeNumber(product.stock_quantity);
                 const stockCell = makeCell(row, numberFormat.format(stock));
                 if (stock <= LOW_STOCK_THRESHOLD) stockCell.className = stock === 0 ? 'error-text' : 'warning-text';
-                const setCell = document.createElement('td');
-                const setControls = document.createElement('div');
-                setControls.className = 'stock-row-actions';
-                const setInput = document.createElement('input');
-                setInput.className = 'control stock-input';
-                setInput.type = 'number';
-                setInput.min = '0';
-                setInput.max = '2147483647';
-                setInput.step = '1';
-                setInput.value = String(stock);
-                setInput.setAttribute('aria-label', `الكمية الجديدة ${product.title}`);
-                const setButton = document.createElement('button');
-                setButton.className = 'button';
-                setButton.type = 'button';
-                setButton.textContent = 'ضبط';
-                setButton.addEventListener('click', () => submitStockChange(product, 'set', setInput.value));
-                setControls.append(setInput, setButton);
-                setCell.appendChild(setControls);
-                row.appendChild(setCell);
-                const deltaCell = document.createElement('td');
-                const deltaControls = document.createElement('div');
-                deltaControls.className = 'stock-row-actions';
-                const deltaInput = document.createElement('input');
-                deltaInput.className = 'control stock-input';
-                deltaInput.type = 'number';
-                deltaInput.min = '1';
-                deltaInput.max = '2147483647';
-                deltaInput.step = '1';
-                deltaInput.value = '1';
-                deltaInput.setAttribute('aria-label', `مقدار التغيير ${product.title}`);
-                const minusButton = document.createElement('button');
-                minusButton.className = 'button';
-                minusButton.type = 'button';
-                minusButton.textContent = '−';
-                minusButton.setAttribute('aria-label', `إنقاص المخزون ${product.title}`);
-                minusButton.addEventListener('click', () => {
-                    const delta = readStockDelta(deltaInput, -1);
-                    if (delta !== null) submitStockChange(product, 'delta', delta);
+                const selectCell = document.createElement('td');
+                const selectButton = document.createElement('button');
+                selectButton.className = 'button stock-select-row';
+                selectButton.type = 'button';
+                selectButton.textContent = 'اختيار';
+                selectButton.setAttribute('aria-label', `اختيار ${product.title} لتعديل المخزون`);
+                selectButton.addEventListener('click', () => {
+                    selector.value = String(product.id);
+                    renderStockSelection();
+                    byId('stockProductSelect').focus();
                 });
-                const plusButton = document.createElement('button');
-                plusButton.className = 'button';
-                plusButton.type = 'button';
-                plusButton.textContent = '+';
-                plusButton.setAttribute('aria-label', `زيادة المخزون ${product.title}`);
-                plusButton.addEventListener('click', () => {
-                    const delta = readStockDelta(deltaInput, 1);
-                    if (delta !== null) submitStockChange(product, 'delta', delta);
-                });
-                deltaControls.append(deltaInput, minusButton, plusButton);
-                deltaCell.appendChild(deltaControls);
-                row.appendChild(deltaCell);
+                selectCell.appendChild(selectButton);
+                row.appendChild(selectCell);
                 body.appendChild(row);
             });
         }
@@ -1081,6 +1218,36 @@
             renderMap();
         }
 
+        function isMissingCoordinateColumn(error) {
+            const code = String(error && error.code || '');
+            const message = String(error && error.message || '');
+            return ['42703', 'PGRST204', 'PGRST205'].includes(code) ||
+                /column .* does not exist|could not find .* column|schema cache/i.test(message);
+        }
+
+        async function fetchVisitorCoordinates() {
+            if (state.visitorCoordinateSelect === false) return { data: [], error: null };
+            const candidates = state.visitorCoordinateSelect
+                ? [state.visitorCoordinateSelect]
+                : ['latitude,longitude', 'lat,lng'];
+            for (const columns of candidates) {
+                const response = await supabaseClient
+                    .from('analytics')
+                    .select(`created_at,${columns}`)
+                    .order('created_at', { ascending: false })
+                    .limit(DATA_LIMIT);
+                if (!response.error) {
+                    state.visitorCoordinateSelect = columns;
+                    return { data: response.data || [], error: null };
+                }
+                if (!isMissingCoordinateColumn(response.error)) {
+                    return { data: [], error: response.error };
+                }
+            }
+            state.visitorCoordinateSelect = false;
+            return { data: [], error: null };
+        }
+
         async function fetchDispatchRows() {
             const full = await supabaseClient
                 .from('whatsapp_notification_dispatches')
@@ -1133,12 +1300,13 @@
                     supabaseClient.from('analytics').select('created_at', { count: 'exact', head: true }),
                     supabaseClient.from('analytics').select('created_at', { count: 'exact', head: true }).gte('created_at', cutoff),
                     fetchDispatchRows(),
-                    fetchStockAdjustments()
+                    fetchStockAdjustments(),
+                    fetchVisitorCoordinates()
                 ]);
-                const [products, orders, totalOrders, recentOrders, shares, totalShares, sharesInRange, analytics, visitors, visitorsInRange, dispatches, stockAdjustments] = responses;
+                const [products, orders, totalOrders, recentOrders, shares, totalShares, sharesInRange, analytics, visitors, visitorsInRange, dispatches, stockAdjustments, visitorCoordinates] = responses;
                 state.lastResults = {
                     products, orders, totalOrders, recentOrders, shares, totalShares, sharesInRange,
-                    analytics, visitors, visitorsInRange, dispatches, stockAdjustments
+                    analytics, visitors, visitorsInRange, dispatches, stockAdjustments, visitorCoordinates
                 };
                 state.products = products.data || [];
                 state.orders = orders.data || [];
@@ -1148,6 +1316,8 @@
                 state.totalShares = totalShares.error ? null : totalShares.count ?? 0;
                 state.analytics = analytics.data || [];
                 state.totalVisitors = visitors.error ? null : visitors.count ?? 0;
+                state.visitorCoordinates = visitorCoordinates.data || [];
+                state.visitorCoordinateError = visitorCoordinates.error || null;
                 state.dispatches = dispatches.data || [];
                 state.stockAdjustments = stockAdjustments.data || [];
                 state.dataErrors = {
@@ -1166,10 +1336,11 @@
                 if (dispatches.error) auxiliaryErrors.push(['التنبيهات', classifyQueryError(dispatches.error).label]);
                 else if (!state.dispatchSchemaReady) auxiliaryErrors.push(['التنبيهات', 'Migration']);
                 if (stockAdjustments.error) auxiliaryErrors.push(['تدقيق المخزون', classifyQueryError(stockAdjustments.error).label]);
+                if (visitorCoordinates.error) auxiliaryErrors.push(['مواقع الزوار', classifyQueryError(visitorCoordinates.error).label]);
                 for (const [name, error] of [
                     ['products', products.error], ['orders', orders.error], ['orders count', totalOrders.error],
                     ['recent orders count', recentOrders.error], ['notification dispatches', dispatches.error],
-                    ['stock adjustments', stockAdjustments.error]
+                    ['stock adjustments', stockAdjustments.error], ['visitor coordinates', visitorCoordinates.error]
                 ]) {
                     if (error) console.warn(`Dashboard ${name} query failed:`, error);
                 }
@@ -1198,6 +1369,8 @@
                 };
                 state.products = [];
                 state.orders = [];
+                state.visitorCoordinates = [];
+                state.visitorCoordinateError = error;
                 state.dispatches = [];
                 state.stockAdjustments = [];
                 state.totalOrders = null;
@@ -1319,7 +1492,27 @@
         byId('refreshButton').addEventListener('click', refreshDashboard);
         byId('timeframeSelect').addEventListener('change', refreshDashboard);
         byId('orderSearch').addEventListener('input', renderOrders);
+        byId('ordersLimitSelect').addEventListener('change', renderOrders);
         byId('stockSearch').addEventListener('input', renderStock);
+        byId('stockProductSelect').addEventListener('change', () => {
+            renderStockSelection();
+        });
+        byId('stockSetButton').addEventListener('click', () => {
+            const product = state.products.find(item => String(item.id) === byId('stockProductSelect').value);
+            if (product) submitStockChange(product, 'set', byId('stockSetQuantity').value);
+        });
+        byId('stockDecreaseButton').addEventListener('click', () => {
+            const product = state.products.find(item => String(item.id) === byId('stockProductSelect').value);
+            if (!product) return;
+            const delta = readStockDelta(byId('stockDeltaQuantity'), -1);
+            if (delta !== null) submitStockChange(product, 'delta', delta);
+        });
+        byId('stockIncreaseButton').addEventListener('click', () => {
+            const product = state.products.find(item => String(item.id) === byId('stockProductSelect').value);
+            if (!product) return;
+            const delta = readStockDelta(byId('stockDeltaQuantity'), 1);
+            if (delta !== null) submitStockChange(product, 'delta', delta);
+        });
         byId('mapLayerSelect').addEventListener('change', renderMap);
         byId('mapLookupButton').addEventListener('click', renderMapLookup);
         byId('mapAreaSearch').addEventListener('keydown', event => {
