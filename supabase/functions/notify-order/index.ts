@@ -2,7 +2,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const allowedOrigin = Deno.env.get("STORE_ORIGIN") ?? "";
 const ultraMsgEndpoint = "https://api.ultramsg.com/instance195765/messages/chat";
-const customerWelcomeDelayMs = 10_000;
+const customerWelcomeDelayMs = 15_000;
 const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
@@ -284,7 +284,10 @@ Deno.serve(async (request) => {
   if (message.length > 4096) {
     return jsonResponse(422, { error: "Order message exceeds the WhatsApp message limit" });
   }
-  await new Promise((resolve) => setTimeout(resolve, customerWelcomeDelayMs));
+  const remainingWelcomeDelayMs = createdAt + customerWelcomeDelayMs - Date.now();
+  if (remainingWelcomeDelayMs > 0) {
+    await new Promise<void>((resolve) => setTimeout(resolve, remainingWelcomeDelayMs));
+  }
 
   const { data: claimed, error: claimError } = await supabase.rpc(
     "claim_whatsapp_notification",

@@ -43,12 +43,12 @@
     {
       "parameters": {
         "resume": "timeInterval",
-        "amount": 10,
+        "amount": 15,
         "unit": "seconds",
         "options": {}
       },
       "id": "9a371c6e-0871-4a0b-9f11-3523dbe9e6de",
-      "name": "Wait 10 Seconds",
+      "name": "Wait 15 Seconds",
       "type": "n8n-nodes-base.wait",
       "typeVersion": 1.1,
       "position": [
@@ -129,14 +129,14 @@
       "main": [
         [
           {
-            "node": "Wait 10 Seconds",
+            "node": "Wait 15 Seconds",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Wait 10 Seconds": {
+    "Wait 15 Seconds": {
       "main": [
         [
           {
