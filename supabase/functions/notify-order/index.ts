@@ -72,6 +72,99 @@ function isUltraMsgAccepted(value: unknown): boolean {
     (typeof result.id === "string" && result.id.trim().length > 0);
 }
 
+function escapeHtml(value: string): string {
+  const escapedCharacters: Record<string, string> = {
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;",
+  };
+  return value.replace(/[&<>"']/g, (character) => escapedCharacters[character] ?? character);
+}
+
+function getUltraMsgFailureReason(
+  response: Response,
+  value: unknown,
+  responseText: string,
+): string | null {
+  const result = value && typeof value === "object" && !Array.isArray(value)
+    ? value as Record<string, unknown>
+    : {};
+  const nestedResult = result.result && typeof result.result === "object" &&
+      !Array.isArray(result.result)
+    ? result.result as Record<string, unknown>
+    : {};
+  const details = responseText.trim().slice(0, 4_000) || "Empty response";
+  if (!response.ok) return `HTTP ${response.status}: ${details}`;
+
+  const providerError = result.error ?? nestedResult.error;
+  if (providerError) {
+    const errorText = typeof providerError === "string"
+      ? providerError
+      : JSON.stringify(providerError);
+    return `UltraMsg error: ${errorText || details}`;
+  }
+
+  const statuses = [result.status, result.instance_status, nestedResult.status, nestedResult.instance_status]
+    .filter((status): status is string => typeof status === "string")
+    .map((status) => status.trim().toLowerCase().replace(/[\s-]+/g, "_"));
+  const isOffline = result.connected === false || result.online === false ||
+    nestedResult.connected === false || nestedResult.online === false ||
+    statuses.some((status) =>
+      ["offline", "disconnected", "not_connected", "unconnected", "inactive"].includes(status)
+    );
+  if (isOffline) return `UltraMsg is not connected: ${details}`;
+  if (!isUltraMsgAccepted(value)) return `UltraMsg did not confirm delivery: ${details}`;
+  return null;
+}
+
+async function sendUltraMsgFailureAlert(
+  order: { name: string; phone: string; orderNumber: string },
+  errorText: string,
+): Promise<void> {
+  const apiKey = Deno.env.get("RESEND_API_KEY");
+  if (!apiKey) {
+    console.error("Resend alert failed: RESEND_API_KEY is not configured");
+    return;
+  }
+
+  const html = `
+    <h2>تعذر إرسال رسالة واتساب عبر UltraMsg</h2>
+    <p><strong>الاسم:</strong> ${escapeHtml(order.name)}</p>
+    <p><strong>الهاتف:</strong> ${escapeHtml(order.phone)}</p>
+    <p><strong>رقم الطلب:</strong> ${escapeHtml(order.orderNumber || "غير متوفر")}</p>
+    <p><strong>تفاصيل الخطأ:</strong></p>
+    <pre>${escapeHtml(errorText)}</pre>
+  `;
+
+  try {
+    const response = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        "Authorization": `Bearer ${apiKey}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        from: "onboarding@resend.dev",
+        to: Deno.env.get("ADMIN_EMAIL") || "bis.237128@eia.edu.eg",
+        subject: "⚠️ تنبيه: خلل في UltraMsg - متجر بخور الشيخ",
+        html,
+      }),
+      signal: AbortSignal.timeout(15_000),
+    });
+    if (!response.ok) {
+      const responseText = (await response.text()).slice(0, 1_000);
+      console.error("Resend alert failed:", {
+        status: response.status,
+        response: responseText,
+      });
+    }
+  } catch (error) {
+    console.error("Resend alert request failed:", error instanceof Error ? error.message : "unknown error");
+  }
+}
+
 function isWhatsAppBotAccepted(value: unknown): boolean {
   if (!value || typeof value !== "object" || Array.isArray(value)) return false;
   const result = value as Record<string, unknown>;
@@ -204,6 +297,8 @@ Deno.serve(async (request) => {
     return jsonResponse(409, { error: "Duplicate or rate-limited notification" });
   }
 
+  let ultraMsgDeliveryAccepted = false;
+  let ultraMsgFailureAlertSent = false;
   try {
     let response: Response;
     if (whatsappBotEndpoint) {
@@ -237,12 +332,29 @@ Deno.serve(async (request) => {
       });
     }
 
-    const responseData: unknown = await response.json();
+    const responseText = await response.text();
+    let responseData: unknown = null;
+    try {
+      responseData = JSON.parse(responseText);
+    } catch {
+      responseData = null;
+    }
+    const ultraMsgFailureReason = whatsappBotEndpoint
+      ? null
+      : getUltraMsgFailureReason(response, responseData, responseText);
     const accepted = response.ok &&
       (whatsappBotEndpoint
         ? isWhatsAppBotAccepted(responseData)
-        : isUltraMsgAccepted(responseData));
+        : ultraMsgFailureReason === null);
+    ultraMsgDeliveryAccepted = accepted && !whatsappBotEndpoint;
     if (!accepted) {
+      if (ultraMsgFailureReason) {
+        await sendUltraMsgFailureAlert(
+          { name, phone, orderNumber: String(order.order_number ?? "") },
+          ultraMsgFailureReason,
+        );
+        ultraMsgFailureAlertSent = true;
+      }
       const { error: updateError } = await supabase
         .from("whatsapp_notification_dispatches")
         .update({ status: "failed" })
@@ -269,6 +381,13 @@ Deno.serve(async (request) => {
       provider: whatsappBotEndpoint ? "whatsapp-bot" : "ultramsg",
     });
   } catch (error) {
+    if (!whatsappBotEndpoint && !ultraMsgDeliveryAccepted && !ultraMsgFailureAlertSent) {
+      await sendUltraMsgFailureAlert(
+        { name, phone, orderNumber: String(order.order_number ?? "") },
+        error instanceof Error ? error.message : "Unknown UltraMsg request failure",
+      );
+      ultraMsgFailureAlertSent = true;
+    }
     const { error: updateError } = await supabase
       .from("whatsapp_notification_dispatches")
       .update({ status: "failed" })
