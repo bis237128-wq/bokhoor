@@ -72,6 +72,28 @@ function isUltraMsgAccepted(value: unknown): boolean {
     (typeof result.id === "string" && result.id.trim().length > 0);
 }
 
+function isWhatsAppBotAccepted(value: unknown): boolean {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+  const result = value as Record<string, unknown>;
+  return result.ok === true && result.accepted === true &&
+    typeof result.messageId === "string" && result.messageId.trim().length > 0;
+}
+
+function getWhatsAppBotEndpoint(value: string): string {
+  const url = new URL(value);
+  if (
+    (url.protocol !== "https:" && url.hostname !== "localhost" && url.hostname !== "127.0.0.1") ||
+    url.username ||
+    url.password ||
+    url.search ||
+    url.hash
+  ) {
+    throw new Error("WHATSAPP_BOT_URL must be an HTTPS base URL without credentials or query parameters");
+  }
+  url.pathname = `${url.pathname.replace(/\/+$/, "")}/send-welcome`;
+  return url.toString();
+}
+
 Deno.serve(async (request) => {
   const origin = request.headers.get("origin") ?? "";
   if (request.method === "OPTIONS") {
@@ -106,8 +128,21 @@ Deno.serve(async (request) => {
 
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
   const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-  const ultraMsgToken = Deno.env.get("ULTRAMSG_TOKEN");
-  if (!supabaseUrl || !serviceRoleKey || !ultraMsgToken) {
+  const whatsappBotUrl = Deno.env.get("WHATSAPP_BOT_URL")?.trim() ?? "";
+  const whatsappBotApiKey = Deno.env.get("WHATSAPP_BOT_API_KEY")?.trim() ?? "";
+  const ultraMsgToken = Deno.env.get("ULTRAMSG_TOKEN") ?? "";
+  let whatsappBotEndpoint: string | null = null;
+  if (whatsappBotUrl) {
+    if (!whatsappBotApiKey) {
+      return jsonResponse(503, { error: "WhatsApp bot authentication is not configured" });
+    }
+    try {
+      whatsappBotEndpoint = getWhatsAppBotEndpoint(whatsappBotUrl);
+    } catch {
+      return jsonResponse(503, { error: "WhatsApp bot URL is invalid" });
+    }
+  }
+  if (!supabaseUrl || !serviceRoleKey || (!whatsappBotEndpoint && !ultraMsgToken)) {
     return jsonResponse(503, { error: "Notification service is not configured" });
   }
 
@@ -169,29 +204,54 @@ Deno.serve(async (request) => {
     return jsonResponse(409, { error: "Duplicate or rate-limited notification" });
   }
 
-  await new Promise((resolve) => setTimeout(resolve, customerWelcomeDelayMs));
-
   try {
-    const formData = new URLSearchParams({
-      token: ultraMsgToken,
-      to: phone,
-      body: message,
-    });
-    const response = await fetch(ultraMsgEndpoint, {
-      method: "POST",
-      headers: { "Content-Type": "application/x-www-form-urlencoded" },
-      body: formData.toString(),
-      signal: AbortSignal.timeout(30_000),
-    });
+    let response: Response;
+    if (whatsappBotEndpoint) {
+      response = await fetch(whatsappBotEndpoint, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-api-key": whatsappBotApiKey,
+        },
+        body: JSON.stringify({
+          name,
+          phone,
+          order_id: order.order_number,
+          total,
+          items,
+        }),
+        signal: AbortSignal.timeout(30_000),
+      });
+    } else {
+      await new Promise((resolve) => setTimeout(resolve, customerWelcomeDelayMs));
+      const formData = new URLSearchParams({
+        token: ultraMsgToken,
+        to: phone,
+        body: message,
+      });
+      response = await fetch(ultraMsgEndpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: formData.toString(),
+        signal: AbortSignal.timeout(30_000),
+      });
+    }
 
-    const responseData: unknown = response.ok ? await response.json() : null;
-    if (!response.ok || !isUltraMsgAccepted(responseData)) {
+    const responseData: unknown = await response.json();
+    const accepted = response.ok &&
+      (whatsappBotEndpoint
+        ? isWhatsAppBotAccepted(responseData)
+        : isUltraMsgAccepted(responseData));
+    if (!accepted) {
       const { error: updateError } = await supabase
         .from("whatsapp_notification_dispatches")
         .update({ status: "failed" })
         .eq("order_number", orderNumber);
       if (updateError) console.error("Failed to record notification failure:", updateError.message);
-      console.error("UltraMsg rejected notification:", response.status);
+      console.error("WhatsApp provider rejected notification:", {
+        provider: whatsappBotEndpoint ? "whatsapp-bot" : "ultramsg",
+        status: response.status,
+      });
       return jsonResponse(502, { error: "Notification delivery failed" });
     }
 
@@ -204,14 +264,17 @@ Deno.serve(async (request) => {
       return jsonResponse(503, { error: "Unable to record notification status" });
     }
 
-    return jsonResponse(202, { accepted: true });
+    return jsonResponse(202, {
+      accepted: true,
+      provider: whatsappBotEndpoint ? "whatsapp-bot" : "ultramsg",
+    });
   } catch (error) {
     const { error: updateError } = await supabase
       .from("whatsapp_notification_dispatches")
       .update({ status: "failed" })
       .eq("order_number", orderNumber);
     if (updateError) console.error("Failed to record notification failure:", updateError.message);
-    console.error("UltraMsg request failed:", error instanceof Error ? error.message : "unknown error");
+    console.error("WhatsApp notification request failed:", error instanceof Error ? error.message : "unknown error");
     return jsonResponse(502, { error: "Notification delivery failed" });
   }
 });

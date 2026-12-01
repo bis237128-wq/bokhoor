@@ -1,0 +1,6 @@
+.env
+.env.*
+!.env.example
+node_modules
+auth_info_baileys
+npm-debug.log*

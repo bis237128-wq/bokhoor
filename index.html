@@ -1199,9 +1199,9 @@
                 }
 
                 if (notificationFailed) {
-                    setStatus('orderStatus', 'تم حفظ الطلب وفتح تفاصيله، لكن لم نتمكن من تأكيد قبول رسالة الترحيب الآلية. راجع سجل الإرسال قبل إعادة المحاولة.', 'warning');
+                    setStatus('orderStatus', 'تم حفظ الطلب وفتح تفاصيله، لكن تعذر تأكيد قبول الترحيب من خدمة الإرسال. راجع سجلات notify-order والبوت أو UltraMsg قبل إعادة المحاولة.', 'warning');
                 } else {
-                    setStatus('orderStatus', `تم تأكيد الطلب ${createdOrder.order_number} وحفظه وخصم المخزون بنجاح.`, 'success');
+                    setStatus('orderStatus', `تم تأكيد الطلب ${createdOrder.order_number} وحفظه وخصم المخزون؛ وقُبل طلب رسالة الترحيب لدى مزود الإرسال.`, 'success');
                 }
             } catch (error) {
                 console.error('Order submission failed:', error);

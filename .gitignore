@@ -6,3 +6,8 @@
 !/deploy/n8n/.env.example
 /deploy/n8n/backups/
 /supabase/.temp/
+/whatsapp-bot/node_modules/
+/whatsapp-bot/.env
+/whatsapp-bot/.env.*
+!/whatsapp-bot/.env.example
+/whatsapp-bot/auth_info_baileys/
