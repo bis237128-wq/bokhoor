@@ -1,0 +1,1350 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#0a0805">
+    <title>لوحة مراقبة بخور الشيخ</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <style>
+        :root {
+            color-scheme: dark;
+            --bg: #0b1017;
+            --panel: #121b26;
+            --panel-soft: #172331;
+            --line: rgba(163, 183, 205, .14);
+            --gold: #e6b94f;
+            --text: #f2f6fa;
+            --muted: #9cabb9;
+            --green: #5dde9b;
+            --red: #ff7b83;
+            --blue: #5eb8ff;
+            --orange: #ffc46b;
+        }
+
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--text);
+            font-family: "Tajawal", sans-serif;
+            line-height: 1.55;
+        }
+        button, input, select { font: inherit; }
+        button, select { cursor: pointer; }
+        a { color: var(--gold); }
+        .shell { max-width: 1600px; margin: auto; padding: 18px; }
+        .topbar, .section-head, .toolbar, .inline-controls {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .topbar { margin-bottom: 12px; }
+        .brand h1 { margin: 0; color: var(--gold); font-size: clamp(22px, 3vw, 30px); }
+        .toolbar { justify-content: flex-start; }
+        .pill, .button, .control {
+            min-height: 36px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: var(--panel);
+            color: var(--text);
+            padding: 8px 12px;
+        }
+        .button { font-weight: 800; }
+        .button:hover { border-color: var(--gold); }
+        .button.primary { background: var(--gold); color: #141006; border-color: var(--gold); }
+        .button.danger { color: var(--red); }
+        .button:disabled { opacity: .55; cursor: wait; }
+        .check-control { display: inline-flex; gap: 8px; align-items: center; color: var(--muted); }
+        .state-pill { display: inline-flex; align-items: center; gap: 7px; }
+        .state-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--orange); }
+        .state-dot.ok { background: var(--green); }
+        .state-dot.bad { background: var(--red); }
+        .timestamp { color: var(--muted); font-size: 13px; }
+        .panel {
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 12px;
+            box-shadow: 0 8px 22px rgba(0, 0, 0, .16);
+            min-width: 0;
+        }
+        h2 { font-size: 18px; margin: 0 0 10px; color: var(--gold); }
+        h3 { font-size: 16px; margin: 0 0 7px; }
+        .muted, .help { color: var(--muted); }
+        .help { font-size: 13px; }
+        .notice { border-right: 3px solid var(--blue); background: rgba(49, 130, 206, .1); padding: 11px 14px; border-radius: 8px; }
+        .notice.warning { border-color: var(--orange); background: rgba(255, 196, 107, .08); }
+        .notice.error { border-color: var(--red); background: rgba(255, 119, 119, .08); }
+        [hidden] { display: none !important; }
+        .auth-wrap { max-width: 460px; margin: 8vh auto; }
+        .auth-wrap input { width: 100%; margin: 6px 0 14px; }
+        .auth-wrap label { color: var(--muted); }
+        .auth-wrap button { width: 100%; }
+        .grid { display: grid; gap: 12px; }
+        .kpis {
+            grid-template-columns: repeat(8, minmax(0, 1fr));
+            margin-bottom: 12px;
+            gap: 10px;
+        }
+        .kpi {
+            min-width: 0;
+            padding: 13px 14px;
+            margin-bottom: 0;
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-top: 2px solid rgba(230, 185, 79, .65);
+            border-radius: 10px;
+        }
+        .kpi-label { color: var(--muted); font-size: 12px; }
+        .kpi-value { display: block; color: var(--text); font-size: 25px; font-weight: 900; line-height: 1.15; margin-top: 5px; }
+        .kpi-sub { color: var(--muted); font-size: 11px; }
+        .two-col { grid-template-columns: minmax(0, 1.35fr) minmax(280px, .65fr); }
+        .table-wrap { width: 100%; overflow: auto; }
+        table { border-collapse: collapse; width: 100%; min-width: 640px; }
+        th, td { padding: 7px 8px; border-bottom: 1px solid rgba(201, 168, 76, .12); text-align: right; vertical-align: top; }
+        th { color: var(--gold); font-size: 12px; position: sticky; top: 0; background: #17120b; }
+        td { font-size: 13px; }
+        .search { min-width: min(240px, 100%); }
+        .badge { display: inline-block; border: 1px solid var(--line); padding: 2px 7px; border-radius: 20px; font-size: 11px; white-space: nowrap; }
+        .badge.good { color: var(--green); border-color: rgba(100, 216, 138, .4); }
+        .badge.bad { color: var(--red); border-color: rgba(255, 119, 119, .4); }
+        .badge.warn { color: var(--orange); border-color: rgba(255, 196, 107, .4); }
+        .stock-input { width: 86px; min-height: 36px; }
+        .stock-row-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+        .stock-row-actions .button { min-height: 34px; padding: 4px 9px; }
+        .variant-list { color: var(--muted); font-size: 12px; max-width: 280px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .chart-box { min-height: 220px; }
+        .activity-layout { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(250px, .85fr); gap: 14px; align-items: center; }
+        #activityChart { width: 100%; height: auto; max-height: 250px; display: block; }
+        .chart-grid { stroke: rgba(255,255,255,.08); stroke-width: 1; }
+        .chart-bar.orders { fill: var(--gold); }
+        .chart-bar.visitors { fill: var(--blue); }
+        .chart-bar.shares { fill: var(--green); }
+        .chart-bar.missing { fill: rgba(156, 171, 185, .3); }
+        .chart-label { fill: var(--muted); font: 12px Tajawal, sans-serif; }
+        .chart-value { fill: var(--text); font: bold 13px Tajawal, sans-serif; }
+        .chart-axis-label { fill: var(--muted); font: 10px Tajawal, sans-serif; }
+        .activity-summary { min-width: 0; }
+        .summary-total { display: flex; align-items: baseline; justify-content: space-between; padding: 0 2px 8px; color: var(--muted); }
+        .summary-total strong { color: var(--text); font-size: 21px; }
+        .summary-table { min-width: 0; }
+        .summary-table th, .summary-table td { padding: 8px 6px; }
+        .summary-table th:last-child, .summary-table td:last-child { text-align: left; }
+        .distribution-track { display: block; height: 5px; min-width: 54px; margin-top: 4px; background: rgba(255,255,255,.08); border-radius: 5px; overflow: hidden; }
+        .distribution-fill { display: block; height: 100%; border-radius: inherit; }
+        .distribution-fill.orders { background: var(--gold); }
+        .distribution-fill.visitors { background: var(--blue); }
+        .distribution-fill.shares { background: var(--green); }
+        .activity-list { display: grid; gap: 6px; max-height: 340px; overflow: auto; }
+        .activity-item { border: 1px solid rgba(201,168,76,.12); border-radius: 8px; padding: 7px 9px; display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+        .activity-item small { color: var(--muted); }
+        .activity-item strong, .activity-item .detail { display: block; max-width: 360px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .map-toolbar { margin-bottom: 8px; }
+        #alexandriaMap { height: 480px; background: #121b20; border-radius: 10px; border: 1px solid var(--line); z-index: 1; }
+        .map-stats { display: flex; gap: 7px; flex-wrap: wrap; margin: 8px 0; }
+        .map-stat { background: var(--panel-soft); padding: 5px 9px; border-radius: 7px; font-size: 12px; }
+        .legend { display: flex; gap: 12px; flex-wrap: wrap; color: var(--muted); font-size: 12px; }
+        .legend-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-left: 5px; }
+        .map-lookup { display: flex; gap: 7px; flex-wrap: wrap; margin: 8px 0; }
+        .map-lookup .control { flex: 1; min-width: 220px; }
+        .leaflet-popup-content-wrapper, .leaflet-popup-tip { background: #18140d; color: #fff; }
+        .leaflet-control-attribution { direction: ltr; }
+        .footnote { color: var(--muted); font-size: 11px; margin-top: 6px; }
+        .status-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 14px; }
+        .status-item { min-width: 0; padding: 10px 2px; border-bottom: 1px solid var(--line); }
+        .status-item span { display: block; color: var(--muted); font-size: 11px; }
+        .status-item strong { font-size: 14px; }
+        .status-item:nth-last-child(-n + 2) { border-bottom: 0; }
+        .source-state { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 12px; white-space: nowrap; }
+        .source-state::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+        .source-state[data-state="ready"] { color: var(--green); }
+        .source-state[data-state="empty"] { color: var(--muted); }
+        .source-state[data-state="schema"], .source-state[data-state="partial"] { color: var(--orange); }
+        .source-state[data-state="permission"], .source-state[data-state="error"] { color: var(--red); }
+        .compact-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+        .compact-meta .badge { color: var(--muted); }
+        .truncate { max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .error-text { color: var(--red); }
+        .success-text { color: var(--green); }
+        .warning-text { color: var(--orange); }
+        .empty { color: var(--muted); text-align: center; padding: 18px; }
+        .status-message { min-height: 22px; margin: 8px 0; }
+        @media (max-width: 1280px) {
+            .kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+        }
+        @media (max-width: 1000px) {
+            .two-col { grid-template-columns: 1fr; }
+            .activity-layout { grid-template-columns: minmax(0, 1.2fr) minmax(250px, .8fr); }
+        }
+        @media (max-width: 620px) {
+            .shell { padding: 10px; }
+            .panel { padding: 12px; }
+            .kpis { grid-template-columns: 1fr 1fr; gap: 9px; }
+            .kpi { padding: 12px; }
+            .kpi-value { font-size: 24px; }
+            .activity-layout { grid-template-columns: 1fr; }
+            #alexandriaMap { height: 360px; }
+            .toolbar { gap: 7px; }
+            .timestamp { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+    <div class="shell">
+        <section class="panel auth-wrap" id="authGate">
+            <h1 class="brand" style="color:var(--gold);margin:0 0 5px;">دخول المدير</h1>
+            <form id="loginForm">
+                <label for="adminEmail">البريد الإلكتروني</label>
+                <input class="control" id="adminEmail" type="email" autocomplete="username" required>
+                <label for="adminPassword">كلمة المرور</label>
+                <input class="control" id="adminPassword" type="password" autocomplete="current-password" required>
+                <button class="button primary" id="loginButton" type="submit">تسجيل الدخول</button>
+            </form>
+            <p class="status-message" id="authMessage" role="status" aria-live="polite"></p>
+            <div class="compact-meta"><span class="badge">Supabase Auth</span><span class="badge">RLS</span></div>
+        </section>
+
+        <main id="dashboard" hidden>
+            <header class="topbar">
+                <div class="brand">
+                    <h1>لوحة المتجر</h1>
+                </div>
+                <div class="toolbar">
+                    <span class="pill state-pill" id="dbConnectionState"><i class="state-dot" id="dbStateDot"></i><span id="dbStateText">جارٍ الاتصال</span></span>
+                    <label class="muted" for="timeframeSelect">الفترة</label>
+                    <select class="control" id="timeframeSelect">
+                        <option value="7">آخر 7 أيام</option>
+                        <option value="30" selected>آخر 30 يوماً</option>
+                        <option value="90">آخر 90 يوماً</option>
+                    </select>
+                    <label class="check-control"><input id="autoRefreshToggle" type="checkbox"> تلقائي 30ث</label>
+                    <button class="button primary" id="refreshButton" type="button">تحديث</button>
+                    <button class="button danger" id="logoutButton" type="button">خروج</button>
+                    <span class="timestamp" id="lastSync">—</span>
+                </div>
+            </header>
+
+            <p class="status-message" id="dashboardMessage" role="status" aria-live="polite"></p>
+
+            <section class="grid kpis" aria-label="مؤشرات المتجر">
+                <article class="kpi"><span class="kpi-label">الطلبات</span><strong class="kpi-value" id="kpiTotalOrders">—</strong><span class="kpi-sub">كافة السجلات</span></article>
+                <article class="kpi"><span class="kpi-label">الفترة</span><strong class="kpi-value" id="kpiRecentOrders">—</strong><span class="kpi-sub" id="kpiRangeLabel">30 يوماً</span></article>
+                <article class="kpi"><span class="kpi-label">مخزون منخفض</span><strong class="kpi-value" id="kpiLowStock">—</strong><span class="kpi-sub">≤ 5 وحدات</span></article>
+                <article class="kpi"><span class="kpi-label">نفد</span><strong class="kpi-value" id="kpiOutOfStock">—</strong><span class="kpi-sub">صفر وحدات</span></article>
+                <article class="kpi"><span class="kpi-label">زوار فريدون</span><strong class="kpi-value" id="kpiVisitors">—</strong><span class="kpi-sub">analytics</span></article>
+                <article class="kpi"><span class="kpi-label">المشاركات</span><strong class="kpi-value" id="kpiShares">—</strong><span class="kpi-sub">shares</span></article>
+                <article class="kpi"><span class="kpi-label">UltraMsg</span><strong class="kpi-value" id="kpiUltraMsg" style="font-size:18px">—</strong><span class="kpi-sub" id="ultraMsgSub">آخر إرسال</span></article>
+                <article class="kpi"><span class="kpi-label">قاعدة البيانات</span><strong class="kpi-value" id="kpiDbState" style="font-size:18px">—</strong><span class="kpi-sub">حالة الاتصال</span></article>
+            </section>
+
+            <section class="grid two-col">
+                <article class="panel chart-box">
+                    <div class="section-head"><h2>النشاط</h2><span class="badge" id="chartPeriod">30 يوماً</span></div>
+                    <div class="activity-layout">
+                        <svg id="activityChart" viewBox="0 0 760 270" role="img" aria-label="مخطط توزيع النشاط"></svg>
+                        <div class="activity-summary">
+                            <div class="summary-total"><span>إجمالي النشاط</span><strong id="activityTotal">—</strong></div>
+                            <div class="table-wrap">
+                                <table class="summary-table">
+                                    <thead><tr><th>المصدر</th><th>العدد</th><th>النسبة</th></tr></thead>
+                                    <tbody id="activitySummaryBody">
+                                        <tr><td>طلبات</td><td>—</td><td>—</td></tr>
+                                        <tr><td>زوار فريدون</td><td>—</td><td>—</td></tr>
+                                        <tr><td>مشاركات</td><td>—</td><td>—</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+                <article class="panel">
+                    <h2>حالة النظام</h2>
+                    <div class="status-grid">
+                        <div class="status-item"><span>الصفحات</span><strong id="trackingGap">غير مسجلة</strong></div>
+                        <div class="status-item"><span>الأحداث</span><strong>غير مسجلة</strong></div>
+                        <div class="status-item"><span>سجل البريد</span><strong id="schemaNotice">يتحقق</strong></div>
+                        <div class="status-item"><span>المزامنة</span><strong>30 ثانية</strong></div>
+                    </div>
+                </article>
+            </section>
+
+            <section class="panel">
+                <div class="section-head">
+                    <h2>الطلبات</h2>
+                    <span class="source-state" id="ordersDataState" data-state="empty" role="status">بانتظار البيانات</span>
+                    <input class="control search" id="orderSearch" type="search" placeholder="بحث الطلبات" aria-label="بحث في الطلبات">
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>وقت الإنشاء</th><th>رقم الطلب</th><th>العميل</th><th>الهاتف</th><th>العنوان</th><th>الإجمالي</th><th>القطع</th></tr></thead>
+                        <tbody id="ordersTableBody"><tr><td class="empty" colspan="7">سجّل الدخول لعرض الطلبات.</td></tr></tbody>
+                    </table>
+                </div>
+                <p class="footnote" id="ordersTableNote">أحدث 1,000</p>
+            </section>
+
+            <section class="grid two-col">
+                <article class="panel">
+                    <div class="section-head">
+                        <h2>المخزون</h2>
+                        <span class="source-state" id="productsDataState" data-state="empty" role="status">بانتظار البيانات</span>
+                        <input class="control search" id="stockSearch" type="search" placeholder="بحث المخزون" aria-label="بحث في المخزون">
+                    </div>
+                    <div class="compact-meta"><span class="badge">كمية موحدة للمنتج</span><span class="badge">تعديل آمن</span></div>
+                    <p class="status-message" id="stockMessage" role="status" aria-live="polite"></p>
+                    <div class="table-wrap">
+                        <table>
+                            <thead><tr><th>المنتج / الأنواع</th><th>المخزون</th><th>ضبط الكمية</th><th>تغيير نسبي</th></tr></thead>
+                            <tbody id="stockTableBody"><tr><td class="empty" colspan="4">لا توجد بيانات بعد.</td></tr></tbody>
+                        </table>
+                    </div>
+                </article>
+                <article class="panel">
+                    <div class="section-head"><h2>سجل المخزون</h2><span class="source-state" id="stockAuditDataState" data-state="empty" role="status">بانتظار البيانات</span></div>
+                    <div id="stockActivity" class="activity-list"><p class="empty">لا توجد سجلات</p></div>
+                </article>
+            </section>
+
+            <section class="grid two-col">
+                <article class="panel">
+                <div class="section-head">
+                    <h2>UltraMsg والبريد</h2>
+                    <span class="source-state" id="dispatchDataState" data-state="empty" role="status">بانتظار البيانات</span>
+                    <span class="badge warn" id="emailFallbackState">Edge Function</span>
+                </div>
+                <p class="status-message" id="notificationMessage" role="status" aria-live="polite"></p>
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>الوقت</th><th>الطلب</th><th>الحالة</th><th>الخطأ</th><th>تنبيه البريد</th></tr></thead>
+                        <tbody id="notificationTableBody"><tr><td class="empty" colspan="5">لا توجد سجلات</td></tr></tbody>
+                    </table>
+                </div>
+                </article>
+
+                <article class="panel">
+                    <div class="section-head"><h2>النشاط الأخير</h2><span class="badge">DB</span></div>
+                    <div id="databaseActivity" class="activity-list"><p class="empty">لا توجد سجلات</p></div>
+                </article>
+            </section>
+
+            <section class="panel map-panel">
+                <div class="section-head">
+                    <h2>خريطة الإسكندرية</h2>
+                    <div class="inline-controls">
+                        <select id="mapLayerSelect" class="control" aria-label="طبقة الخريطة">
+                            <option value="orders">الطلبات السابقة</option>
+                            <option value="visitors">زوار الموقع</option>
+                            <option value="all">الكل - الإسكندرية</option>
+                        </select>
+                        <span class="badge" id="mapTilesState">جارٍ التحميل</span>
+                    </div>
+                </div>
+                <div class="map-stats">
+                    <span class="map-stat">طلبات <strong id="mappedOrders">0</strong></span>
+                    <span class="map-stat">غير محدد <strong id="unmappedOrders">0</strong></span>
+                    <span class="map-stat">زوار محددون <strong id="mappedVisitors">0</strong></span>
+                    <span class="map-stat">زوار بلا موقع <strong id="unmappedVisitors">0</strong></span>
+                </div>
+                <div class="legend">
+                    <span><i class="legend-dot" style="background:#e8ad42"></i>طلبات</span>
+                    <span><i class="legend-dot" style="background:#49b6ff"></i>زوار</span>
+                    <span class="badge">تقدير حسب الحي</span>
+                </div>
+                <div class="map-lookup">
+                    <input id="mapAreaSearch" class="control" type="search" placeholder="اسم حي أو عنوان" aria-label="بحث عن منطقة">
+                    <button class="button" id="mapLookupButton" type="button">بحث</button>
+                </div>
+                <p class="status-message" id="mapLookupResult" aria-live="polite">مطابقة تقريبية</p>
+                <div id="alexandriaMap" role="application" aria-label="خريطة مناطق الإسكندرية"></div>
+                <div class="compact-meta"><span class="badge">الزوار: لا توجد بيانات منطقة</span><span class="badge">العناوين: تقريبية</span></div>
+            </section>
+
+            <footer class="compact-meta"><span class="badge">RLS: store_admin</span><span class="badge">تحديث: 30ث</span><span class="badge">الصفحات: غير مسجلة</span></footer>
+        </main>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        'use strict';
+        const SUPABASE_URL = 'https://zhppvfabbjffmjgsiaza.supabase.co';
+        const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_k6SigiKq0iAPzvxPwyW8LQ_4bdqEVEq';
+        const REFRESH_INTERVAL_MS = 30_000;
+        const DATA_LIMIT = 1_000;
+        const LOW_STOCK_THRESHOLD = 5;
+        const supabaseClient = window.supabase && window.supabase.createClient
+            ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY)
+            : null;
+
+        const state = {
+            products: [],
+            orders: [],
+            shares: [],
+            analytics: [],
+            dispatches: [],
+            stockAdjustments: [],
+            totalOrders: 0,
+            recentOrders: 0,
+            totalShares: 0,
+            totalVisitors: 0,
+            map: null,
+            orderLayer: null,
+            visitorLayer: null,
+            refreshTimer: null,
+            refreshing: false,
+            dispatchSchemaReady: true,
+            stockSchemaReady: true,
+            dataErrors: {
+                orders: null,
+                orderCounts: null,
+                products: null,
+                dispatches: null,
+                stockAdjustments: null
+            },
+            lastResults: {}
+        };
+
+        const alexandriaAreas = [
+            { name: 'وسط البلد / محطة الرمل', lat: 31.2001, lng: 29.9187, aliases: ['محطة الرمل', 'محطه الرمل', 'وسط البلد', 'المنشية', 'المنشيه', 'رأس التين', 'راس التين'] },
+            { name: 'سيدي جابر', lat: 31.2182, lng: 29.9424, aliases: ['سيدي جابر', 'سيدى جابر', 'محطة سيدي جابر', 'محطه سيدى جابر'] },
+            { name: 'سموحة', lat: 31.2135, lng: 29.9586, aliases: ['سموحة', 'سموحه', 'النزهة', 'النزهه'] },
+            { name: 'الإبراهيمية', lat: 31.2074, lng: 29.9308, aliases: ['الإبراهيمية', 'الابراهيمية', 'ابراهيمية', 'إبراهيمية'] },
+            { name: 'كامب شيزار / الشاطبي', lat: 31.2076, lng: 29.9191, aliases: ['كامب شيزار', 'الشاطبي', 'الشاطبى', 'كلية الهندسة'] },
+            { name: 'كليوباترا / رشدي', lat: 31.2253, lng: 29.9565, aliases: ['كليوباترا', 'رشدي', 'رشدى', 'مصطفى كامل', 'مصطفى كامل'] },
+            { name: 'جليم / زيزينيا', lat: 31.2359, lng: 29.9678, aliases: ['جليم', 'زيزينيا', 'زيزنيا', 'باكوس', 'بكوس'] },
+            { name: 'لوران / سان ستيفانو', lat: 31.2424, lng: 29.9828, aliases: ['لوران', 'سان ستيفانو', 'سان ستيفانو', 'جناكليس'] },
+            { name: 'سيدي بشر / ميامي', lat: 31.2644, lng: 29.9897, aliases: ['سيدي بشر', 'سيدى بشر', 'ميامي', 'ميامى', 'العصافرة', 'المندرة', 'المندره'] },
+            { name: 'المنتزه / المعمورة', lat: 31.2854, lng: 30.0128, aliases: ['المنتزه', 'المعمورة', 'المعموره', 'أبو قير', 'ابو قير', 'ابوقير'] },
+            { name: 'محرم بك', lat: 31.1882, lng: 29.9066, aliases: ['محرم بك', 'محرم بيك', 'كرموز', 'غيط العنب'] },
+            { name: 'الجمرك / بحري', lat: 31.1987, lng: 29.8856, aliases: ['الجمرك', 'بحري', 'بحرى', 'الأنفوشي', 'الانفوشي', 'قلعة قايتباي'] },
+            { name: 'العامرية / العجمي', lat: 31.0959, lng: 29.7636, aliases: ['العامرية', 'العامريه', 'العجمي', 'العجمى', 'الهانوفيل', 'الدخيلة', 'الدخيله', 'البيطاش'] }
+        ];
+        const outsideAlexandriaTerms = ['القاهرة', 'القاهره', 'الجيزة', 'الجيزه', 'طنطا', 'دمنهور', 'كفر الشيخ', 'مطروح', 'المنصورة', 'المنصوره', 'أسيوط', 'اسيوط'];
+        const arabicDate = new Intl.DateTimeFormat('ar-EG', { dateStyle: 'medium', timeStyle: 'short' });
+        const numberFormat = new Intl.NumberFormat('ar-EG');
+        const moneyFormat = new Intl.NumberFormat('ar-EG', { maximumFractionDigits: 2 });
+
+        const byId = id => document.getElementById(id);
+        const setText = (id, value) => { byId(id).textContent = String(value); };
+        const showMessage = (id, message, type) => {
+            const element = byId(id);
+            element.textContent = message || '';
+            element.className = `status-message${type ? ` ${type}-text` : ''}`;
+        };
+        const dateText = value => {
+            const date = value ? new Date(value) : null;
+            return date && Number.isFinite(date.getTime()) ? arabicDate.format(date) : 'غير متاح';
+        };
+        const safeNumber = value => Number.isFinite(Number(value)) ? Number(value) : 0;
+        const escapeSearch = value => String(value ?? '').toLocaleLowerCase('ar-EG').trim();
+
+        function makeCell(row, value, className) {
+            const cell = document.createElement('td');
+            if (className) cell.className = className;
+            cell.textContent = value == null || value === '' ? '—' : String(value);
+            row.appendChild(cell);
+            return cell;
+        }
+
+        function makeEmptyRow(body, columns, message) {
+            body.replaceChildren();
+            const row = document.createElement('tr');
+            const cell = document.createElement('td');
+            cell.className = 'empty';
+            cell.colSpan = columns;
+            cell.textContent = message;
+            row.appendChild(cell);
+            body.appendChild(row);
+        }
+
+        function classifyQueryError(error) {
+            const code = String(error && error.code || '');
+            const status = Number(error && error.status);
+            const message = String(error && error.message || '');
+            if (['42501', 'PGRST301', 'PGRST302'].includes(code) ||
+                status === 401 || status === 403 ||
+                /permission denied|not authorized|invalid jwt/i.test(message)) {
+                return { kind: 'permission', label: 'RLS / دخول', row: 'تحقق من صلاحية المدير' };
+            }
+            if (['42P01', '42703', 'PGRST204', 'PGRST205'].includes(code) ||
+                status === 404 ||
+                /does not exist|schema cache|column .* not found|relation .* not found/i.test(message)) {
+                return { kind: 'schema', label: 'Migration', row: 'طبّق migrations المطلوبة' };
+            }
+            if (!status || status >= 500) {
+                return { kind: 'error', label: 'اتصال', row: 'تعذر الاتصال بقاعدة البيانات' };
+            }
+            return { kind: 'error', label: 'خطأ قراءة', row: 'تعذر تحميل الجدول' };
+        }
+
+        function setSourceState(id, kind, label) {
+            const element = byId(id);
+            element.dataset.state = kind;
+            element.textContent = label;
+        }
+
+        function setDatabaseState(kind, text) {
+            const dot = byId('dbStateDot');
+            dot.className = `state-dot${kind === 'ok' ? ' ok' : kind === 'bad' ? ' bad' : ''}`;
+            setText('dbStateText', text);
+            setText('kpiDbState', text);
+        }
+
+        function normalizeAreaText(value) {
+            return String(value ?? '')
+                .toLocaleLowerCase('ar')
+                .replace(/[أإآ]/g, 'ا')
+                .replace(/ى/g, 'ي')
+                .replace(/ة/g, 'ه')
+                .replace(/[\u064B-\u065F\u0670]/g, '')
+                .replace(/[،,;؛()[\]{}]/g, ' ')
+                .replace(/\s+/g, ' ')
+                .trim();
+        }
+
+        function findAlexandriaArea(address) {
+            const normalized = normalizeAreaText(address);
+            if (!normalized) return null;
+            for (const area of alexandriaAreas) {
+                if (area.aliases.some(alias => normalized.includes(normalizeAreaText(alias)))) return area;
+            }
+            if (normalized.includes('الاسكندريه') || normalized.includes('اسكندريه') || normalized.includes('alexandria')) {
+                return { name: 'الإسكندرية — منطقة غير محددة', lat: 31.2001, lng: 29.9187, aliases: [] };
+            }
+            return null;
+        }
+
+        function countMappedOrders(orders) {
+            const counts = new Map();
+            let unmapped = 0;
+            for (const order of orders) {
+                const area = findAlexandriaArea(order.customer_address);
+                if (!area) {
+                    unmapped += 1;
+                    continue;
+                }
+                const current = counts.get(area.name) || { area, count: 0 };
+                current.count += 1;
+                counts.set(area.name, current);
+            }
+            return { areas: [...counts.values()], mapped: [...counts.values()].reduce((sum, item) => sum + item.count, 0), unmapped };
+        }
+
+        function initMap() {
+            if (state.map || !window.L || !byId('alexandriaMap')) return;
+            state.map = L.map('alexandriaMap', {
+                center: [31.2001, 29.9187],
+                zoom: 11,
+                minZoom: 9,
+                maxZoom: 16,
+                maxBounds: L.latLngBounds([30.96, 29.62], [31.43, 30.18]),
+                maxBoundsViscosity: 0.9,
+                scrollWheelZoom: false
+            });
+            const tileProviders = [
+                {
+                    name: 'Esri',
+                    layer: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+                        maxZoom: 19,
+                        attribution: 'Tiles &copy; Esri'
+                    })
+                },
+                {
+                    name: 'OpenStreetMap',
+                    layer: L.tileLayer('https://tile.openstreetmap.de/{z}/{x}/{y}.png', {
+                        maxZoom: 19,
+                        attribution: '&copy; OpenStreetMap contributors'
+                    })
+                }
+            ];
+            let activeProvider = -1;
+            const activateTileProvider = index => {
+                if (index >= tileProviders.length) {
+                    setText('mapTilesState', 'بلاطات غير متاحة');
+                    return;
+                }
+                tileProviders.forEach(provider => {
+                    if (state.map.hasLayer(provider.layer)) state.map.removeLayer(provider.layer);
+                });
+                activeProvider = index;
+                const provider = tileProviders[index];
+                setText('mapTilesState', `تحميل ${provider.name}`);
+                provider.layer.once('load', () => {
+                    if (activeProvider === index) setText('mapTilesState', provider.name);
+                });
+                provider.layer.once('tileerror', () => {
+                    if (activeProvider === index) activateTileProvider(index + 1);
+                });
+                provider.layer.addTo(state.map);
+            };
+            activateTileProvider(0);
+            state.orderLayer = L.layerGroup().addTo(state.map);
+            state.visitorLayer = L.layerGroup().addTo(state.map);
+        }
+
+        function addAreaMarker(layer, area, count, color, kind) {
+            const marker = L.circleMarker([area.lat, area.lng], {
+                radius: Math.min(20, 7 + Math.sqrt(count) * 2),
+                color,
+                fillColor: color,
+                fillOpacity: 0.75,
+                weight: 2
+            });
+            const popup = document.createElement('div');
+            const title = document.createElement('strong');
+            title.textContent = area.name;
+            const detail = document.createElement('div');
+            detail.textContent = `${kind}: ${numberFormat.format(count)}`;
+            popup.append(title, detail);
+            marker.bindPopup(popup);
+            marker.addTo(layer);
+        }
+
+        function renderMap() {
+            if (!state.map) {
+                initMap();
+                if (!state.map) {
+                    showMessage('mapLookupResult', 'الخريطة غير متاحة', 'error');
+                    return;
+                }
+            }
+            state.orderLayer.clearLayers();
+            state.visitorLayer.clearLayers();
+            const counts = countMappedOrders(state.orders);
+            setText('mappedOrders', numberFormat.format(counts.mapped));
+            setText('unmappedOrders', numberFormat.format(counts.unmapped));
+            setText('mappedVisitors', '0');
+            setText('unmappedVisitors', numberFormat.format(state.totalVisitors));
+            const selected = byId('mapLayerSelect').value;
+            if (selected === 'orders' || selected === 'all') {
+                counts.areas.forEach(entry => addAreaMarker(state.orderLayer, entry.area, entry.count, '#e8ad42', 'طلبات'));
+            }
+            if (selected === 'visitors' || selected === 'all') {
+                if (state.totalVisitors > 0) {
+                    showMessage('mapLookupResult', 'موقع الزوار غير مسجل', 'warning');
+                }
+            }
+            if (selected === 'orders' || selected === 'all') {
+                showMessage('mapLookupResult', 'مطابقة الأحياء تقريبية', '');
+            }
+            window.setTimeout(() => state.map && state.map.invalidateSize(), 50);
+        }
+
+        function renderMapLookup() {
+            const query = normalizeAreaText(byId('mapAreaSearch').value);
+            if (!query) {
+                showMessage('mapLookupResult', 'أدخل اسم حي', 'warning');
+                return;
+            }
+            const area = findAlexandriaArea(query);
+            if (!area) {
+                const matches = state.orders.filter(order => normalizeAreaText(order.customer_address).includes(query)).length;
+                showMessage('mapLookupResult', matches
+                    ? `${numberFormat.format(matches)} مطابقة نصية`
+                    : 'لا توجد مطابقة', 'warning');
+                return;
+            }
+            const matches = state.orders.filter(order => findAlexandriaArea(order.customer_address)?.name === area.name).length;
+            state.map.setView([area.lat, area.lng], 13);
+            showMessage('mapLookupResult', `${area.name} · ${numberFormat.format(matches)} طلب`, '');
+        }
+
+        function appendChartText(svg, x, y, text, className, anchor) {
+            const node = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+            node.setAttribute('x', String(x));
+            node.setAttribute('y', String(y));
+            node.setAttribute('class', className);
+            if (anchor) node.setAttribute('text-anchor', anchor);
+            node.textContent = text;
+            svg.appendChild(node);
+        }
+
+        function renderActivityChart(values) {
+            const svg = byId('activityChart');
+            svg.replaceChildren();
+            const width = 760;
+            const baseline = 205;
+            const top = 38;
+            const chartHeight = baseline - top;
+            const knownValues = values.map(item =>
+                Number.isFinite(item.value) && item.value >= 0 ? item.value : null
+            );
+            const complete = knownValues.every(value => value !== null);
+            const total = complete ? knownValues.reduce((sum, value) => sum + value, 0) : null;
+            const max = Math.max(1, ...knownValues.filter(value => value !== null));
+            const spacing = width / values.length;
+            setText('activityTotal', total === null ? '—' : numberFormat.format(total));
+            const summaryBody = byId('activitySummaryBody');
+            summaryBody.replaceChildren();
+            for (let tick = 0; tick <= 4; tick += 1) {
+                const y = baseline - chartHeight * tick / 4;
+                const grid = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                grid.setAttribute('x1', '48');
+                grid.setAttribute('x2', '744');
+                grid.setAttribute('y1', String(y));
+                grid.setAttribute('y2', String(y));
+                grid.setAttribute('class', 'chart-grid');
+                svg.appendChild(grid);
+                appendChartText(
+                    svg,
+                    42,
+                    y - 4,
+                    numberFormat.format(Math.round(max * tick / 4)),
+                    'chart-axis-label',
+                    'end'
+                );
+            }
+            values.forEach((item, index) => {
+                const value = knownValues[index];
+                const barHeight = value ? Math.max(3, chartHeight * value / max) : 2;
+                const barWidth = Math.min(92, spacing * 0.48);
+                const x = 48 + spacing * index + (spacing - barWidth) / 2;
+                const y = baseline - barHeight;
+                const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+                rect.setAttribute('x', String(x));
+                rect.setAttribute('y', String(y));
+                rect.setAttribute('width', String(barWidth));
+                rect.setAttribute('height', String(barHeight));
+                rect.setAttribute('rx', '6');
+                rect.setAttribute('class', `chart-bar ${value === null ? 'missing' : item.key}`);
+                svg.appendChild(rect);
+                appendChartText(
+                    svg,
+                    x + barWidth / 2,
+                    Math.max(22, y - 8),
+                    value === null ? '—' : numberFormat.format(value),
+                    'chart-value',
+                    'middle'
+                );
+                appendChartText(svg, x + barWidth / 2, 235, item.label, 'chart-label', 'middle');
+
+                const row = document.createElement('tr');
+                makeCell(row, item.label);
+                makeCell(row, value === null ? '—' : numberFormat.format(value));
+                const percentageCell = document.createElement('td');
+                const percentage = total && value !== null
+                    ? Math.round(value / total * 100)
+                    : total === 0 && value !== null
+                        ? 0
+                        : null;
+                percentageCell.textContent = complete ? `${numberFormat.format(percentage)}٪` : '—';
+                if (complete) {
+                    const track = document.createElement('span');
+                    track.className = 'distribution-track';
+                    const fill = document.createElement('span');
+                    fill.className = `distribution-fill ${item.key}`;
+                    fill.style.width = `${percentage}%`;
+                    track.appendChild(fill);
+                    percentageCell.appendChild(track);
+                }
+                row.appendChild(percentageCell);
+                summaryBody.appendChild(row);
+            });
+        }
+
+        function renderOrders() {
+            const body = byId('ordersTableBody');
+            if (state.dataErrors.orders) {
+                const issue = classifyQueryError(state.dataErrors.orders);
+                setSourceState('ordersDataState', issue.kind, issue.label);
+                makeEmptyRow(body, 7, issue.row);
+                return;
+            }
+            if (state.dataErrors.orderCounts) {
+                const issue = classifyQueryError(state.dataErrors.orderCounts);
+                setSourceState('ordersDataState', 'partial', `العداد · ${issue.label}`);
+            }
+            const query = escapeSearch(byId('orderSearch').value);
+            const rows = state.orders.filter(order => !query || [
+                order.order_number, order.customer_name, order.customer_phone, order.customer_address
+            ].some(value => escapeSearch(value).includes(query)));
+            if (!rows.length) {
+                if (!state.dataErrors.orderCounts) {
+                    setSourceState('ordersDataState', state.orders.length ? 'ready' : 'empty', state.orders.length ? 'متاح' : 'فارغ');
+                }
+                makeEmptyRow(body, 7, state.orders.length ? 'لا توجد نتائج' : 'لا توجد طلبات');
+                return;
+            }
+            if (!state.dataErrors.orderCounts) setSourceState('ordersDataState', 'ready', 'متاح');
+            body.replaceChildren();
+            rows.slice(0, 250).forEach(order => {
+                const row = document.createElement('tr');
+                makeCell(row, dateText(order.created_at));
+                makeCell(row, order.order_number);
+                makeCell(row, order.customer_name);
+                makeCell(row, order.customer_phone);
+                const addressCell = makeCell(row, order.customer_address);
+                addressCell.className = 'truncate';
+                makeCell(row, `${moneyFormat.format(safeNumber(order.total_amount))} ج.م`);
+                makeCell(row, numberFormat.format(safeNumber(order.total_items_count)));
+                body.appendChild(row);
+            });
+            setText('ordersTableNote', `${numberFormat.format(Math.min(rows.length, 250))} / ${numberFormat.format(rows.length)}`);
+        }
+
+        function renderStock() {
+            const body = byId('stockTableBody');
+            if (state.dataErrors.products) {
+                const issue = classifyQueryError(state.dataErrors.products);
+                setSourceState('productsDataState', issue.kind, issue.label);
+                makeEmptyRow(body, 4, issue.row);
+                return;
+            }
+            const query = escapeSearch(byId('stockSearch').value);
+            const products = state.products.filter(product => {
+                const variantText = Array.isArray(product.variants) ? product.variants.map(item => item && item.name).join(' ') : '';
+                return !query || escapeSearch(`${product.title} ${variantText}`).includes(query);
+            });
+            if (!products.length) {
+                setSourceState('productsDataState', state.products.length ? 'ready' : 'empty', state.products.length ? 'متاح' : 'فارغ');
+                makeEmptyRow(body, 4, state.products.length ? 'لا توجد نتائج' : 'لا توجد منتجات');
+                return;
+            }
+            setSourceState('productsDataState', 'ready', 'متاح');
+            body.replaceChildren();
+            products.forEach(product => {
+                const row = document.createElement('tr');
+                const info = document.createElement('td');
+                const title = document.createElement('strong');
+                title.textContent = String(product.title || 'منتج');
+                const variants = document.createElement('div');
+                variants.className = 'variant-list';
+                const variantNames = Array.isArray(product.variants)
+                    ? product.variants.map(item => item && item.name).filter(Boolean)
+                    : [];
+                variants.textContent = variantNames.length ? `الأنواع: ${variantNames.join('، ')}` : 'لا توجد أنواع مسجلة';
+                info.append(title, variants);
+                row.appendChild(info);
+                const stock = safeNumber(product.stock_quantity);
+                const stockCell = makeCell(row, numberFormat.format(stock));
+                if (stock <= LOW_STOCK_THRESHOLD) stockCell.className = stock === 0 ? 'error-text' : 'warning-text';
+                const setCell = document.createElement('td');
+                const setControls = document.createElement('div');
+                setControls.className = 'stock-row-actions';
+                const setInput = document.createElement('input');
+                setInput.className = 'control stock-input';
+                setInput.type = 'number';
+                setInput.min = '0';
+                setInput.max = '2147483647';
+                setInput.step = '1';
+                setInput.value = String(stock);
+                setInput.setAttribute('aria-label', `الكمية الجديدة ${product.title}`);
+                const setButton = document.createElement('button');
+                setButton.className = 'button';
+                setButton.type = 'button';
+                setButton.textContent = 'ضبط';
+                setButton.addEventListener('click', () => submitStockChange(product, 'set', setInput.value));
+                setControls.append(setInput, setButton);
+                setCell.appendChild(setControls);
+                row.appendChild(setCell);
+                const deltaCell = document.createElement('td');
+                const deltaControls = document.createElement('div');
+                deltaControls.className = 'stock-row-actions';
+                const deltaInput = document.createElement('input');
+                deltaInput.className = 'control stock-input';
+                deltaInput.type = 'number';
+                deltaInput.min = '1';
+                deltaInput.max = '2147483647';
+                deltaInput.step = '1';
+                deltaInput.value = '1';
+                deltaInput.setAttribute('aria-label', `مقدار التغيير ${product.title}`);
+                const minusButton = document.createElement('button');
+                minusButton.className = 'button';
+                minusButton.type = 'button';
+                minusButton.textContent = '−';
+                minusButton.setAttribute('aria-label', `إنقاص المخزون ${product.title}`);
+                minusButton.addEventListener('click', () => {
+                    const delta = readStockDelta(deltaInput, -1);
+                    if (delta !== null) submitStockChange(product, 'delta', delta);
+                });
+                const plusButton = document.createElement('button');
+                plusButton.className = 'button';
+                plusButton.type = 'button';
+                plusButton.textContent = '+';
+                plusButton.setAttribute('aria-label', `زيادة المخزون ${product.title}`);
+                plusButton.addEventListener('click', () => {
+                    const delta = readStockDelta(deltaInput, 1);
+                    if (delta !== null) submitStockChange(product, 'delta', delta);
+                });
+                deltaControls.append(deltaInput, minusButton, plusButton);
+                deltaCell.appendChild(deltaControls);
+                row.appendChild(deltaCell);
+                body.appendChild(row);
+            });
+        }
+
+        function readStockDelta(input, direction) {
+            const magnitude = Number(input.value);
+            if (!Number.isSafeInteger(magnitude) || magnitude < 1 || magnitude > 2147483647) {
+                showMessage('stockMessage', 'أدخل مقدار تغيير موجباً وصحيحاً قبل استخدام زري الزيادة أو النقصان.', 'error');
+                return null;
+            }
+            return direction * magnitude;
+        }
+
+        function renderStockActivity() {
+            const root = byId('stockActivity');
+            root.replaceChildren();
+            if (state.dataErrors.stockAdjustments) {
+                const issue = classifyQueryError(state.dataErrors.stockAdjustments);
+                setSourceState('stockAuditDataState', issue.kind, issue.label);
+                const message = document.createElement('p');
+                message.className = 'empty';
+                message.textContent = issue.row;
+                root.appendChild(message);
+                return;
+            }
+            if (!state.stockAdjustments.length) setSourceState('stockAuditDataState', 'empty', 'فارغ');
+            else setSourceState('stockAuditDataState', 'ready', 'متاح');
+            if (!state.stockAdjustments.length) {
+                const message = document.createElement('p');
+                message.className = 'empty';
+                message.textContent = 'لا توجد تعديلات';
+                root.appendChild(message);
+                return;
+            }
+            state.stockAdjustments.slice(0, 25).forEach(adjustment => {
+                const item = document.createElement('div');
+                item.className = 'activity-item';
+                const main = document.createElement('div');
+                const title = document.createElement('strong');
+                title.textContent = String(adjustment.product_title || 'منتج محذوف');
+                const detail = document.createElement('div');
+                detail.textContent = `${numberFormat.format(adjustment.previous_quantity)} ← ${numberFormat.format(adjustment.new_quantity)} (${Number(adjustment.delta) > 0 ? '+' : ''}${numberFormat.format(adjustment.delta)})`;
+                const reason = document.createElement('small');
+                reason.className = 'detail';
+                reason.textContent = String(adjustment.reason || 'تعديل مخزون');
+                reason.title = reason.textContent;
+                main.append(title, detail, reason);
+                const time = document.createElement('small');
+                time.textContent = dateText(adjustment.created_at);
+                item.append(main, time);
+                root.appendChild(item);
+            });
+        }
+
+        function renderNotifications() {
+            const body = byId('notificationTableBody');
+            if (state.dataErrors.dispatches) {
+                const issue = classifyQueryError(state.dataErrors.dispatches);
+                setSourceState('dispatchDataState', issue.kind, issue.label);
+                setText('kpiUltraMsg', '—');
+                byId('kpiUltraMsg').className = 'kpi-value';
+                setText('ultraMsgSub', 'تعذر قراءة السجل');
+                setText('emailFallbackState', 'غير متاح');
+                makeEmptyRow(body, 5, issue.row);
+                showMessage('notificationMessage', issue.label, 'warning');
+                return;
+            }
+            const partialSchema = !state.dispatchSchemaReady;
+            if (partialSchema) {
+                setSourceState('dispatchDataState', 'schema', 'Migration');
+            } else if (!state.dispatches.length) {
+                setSourceState('dispatchDataState', 'empty', 'فارغ');
+            } else {
+                setSourceState('dispatchDataState', 'ready', 'متاح');
+            }
+            if (!state.dispatches.length) {
+                setText('kpiUltraMsg', '—');
+                byId('kpiUltraMsg').className = 'kpi-value';
+                setText('ultraMsgSub', 'لا توجد سجلات');
+                setText('emailFallbackState', 'لا يوجد سجل');
+                makeEmptyRow(body, 5, 'لا توجد سجلات');
+            } else {
+                body.replaceChildren();
+                state.dispatches.slice(0, 100).forEach(dispatch => {
+                    const row = document.createElement('tr');
+                    makeCell(row, dateText(dispatch.created_at));
+                    makeCell(row, dispatch.order_number);
+                    const status = makeCell(row, dispatch.status);
+                    status.className = dispatch.status === 'sent' ? 'success-text' : dispatch.status === 'failed' ? 'error-text' : '';
+                    const reasonCell = makeCell(row, dispatch.failure_reason);
+                    reasonCell.className = 'truncate';
+                    reasonCell.title = String(dispatch.failure_reason || '');
+                    const emailStatus = dispatch.email_alert_status
+                        ? `${dispatch.email_alert_status}${dispatch.email_alert_attempted_at ? ` · ${dateText(dispatch.email_alert_attempted_at)}` : ''}`
+                        : '—';
+                    makeCell(row, emailStatus);
+                    body.appendChild(row);
+                });
+                const failed = state.dispatches.filter(item => item.status === 'failed').length;
+                const last = state.dispatches[0];
+                if (failed) {
+                    setText('kpiUltraMsg', `${numberFormat.format(failed)} فشل حديث`);
+                    byId('kpiUltraMsg').className = 'kpi-value error-text';
+                    setText('ultraMsgSub', `السجل · ${last.status}`);
+                } else {
+                    setText('kpiUltraMsg', last.status === 'sent' ? 'آخر إرسال مقبول' : `آخر حالة: ${last.status}`);
+                    byId('kpiUltraMsg').className = 'kpi-value success-text';
+                    setText('ultraMsgSub', `السجل · ${dateText(last.created_at)}`);
+                }
+                const latestAlert = state.dispatches.find(item => item.email_alert_status);
+                if (latestAlert) {
+                    setText('emailFallbackState', `البريد · ${latestAlert.email_alert_status}`);
+                } else {
+                    setText('emailFallbackState', 'لا يوجد سجل');
+                }
+            }
+            showMessage('notificationMessage', partialSchema
+                ? `سجل جزئي · ${numberFormat.format(state.dispatches.length)}`
+                : state.dispatches.length ? `سجلات: ${numberFormat.format(state.dispatches.length)}` : 'لا توجد سجلات إرسال',
+                partialSchema ? 'warning' : '');
+        }
+
+        function renderDatabaseActivity() {
+            const entries = [];
+            state.orders.slice(0, 12).forEach(row => entries.push({
+                when: row.created_at, type: 'طلب مسجل', label: row.order_number, detail: `${row.customer_name} — ${moneyFormat.format(safeNumber(row.total_amount))} ج.م`
+            }));
+            state.shares.slice(0, 10).forEach(row => entries.push({
+                when: row.created_at, type: 'مشاركة مسجلة', label: row.action_type, detail: 'جدول shares'
+            }));
+            state.analytics.slice(0, 10).forEach(row => entries.push({
+                when: row.created_at, type: 'سجل زائر فريد', label: 'analytics', detail: 'لم يُعرض عنوان IP'
+            }));
+            state.stockAdjustments.slice(0, 10).forEach(row => entries.push({
+                when: row.created_at, type: 'تغيير مخزون', label: row.product_title, detail: `${row.previous_quantity} ← ${row.new_quantity}`
+            }));
+            state.dispatches.slice(0, 10).forEach(row => entries.push({
+                when: row.created_at, type: `إشعار ${row.status}`, label: row.order_number, detail: row.failure_reason || 'سجل من whatsapp_notification_dispatches'
+            }));
+            entries.sort((a, b) => new Date(b.when).getTime() - new Date(a.when).getTime());
+            const root = byId('databaseActivity');
+            root.replaceChildren();
+            if (!entries.length) {
+                const empty = document.createElement('p');
+                empty.className = 'empty';
+                empty.textContent = 'لا توجد سجلات';
+                root.appendChild(empty);
+                return;
+            }
+            entries.slice(0, 45).forEach(entry => {
+                const item = document.createElement('div');
+                item.className = 'activity-item';
+                const main = document.createElement('div');
+                const title = document.createElement('strong');
+                title.textContent = `${entry.type}: ${entry.label || ''}`;
+                const detail = document.createElement('small');
+                detail.className = 'detail';
+                detail.textContent = String(entry.detail || '');
+                detail.title = String(entry.detail || '');
+                main.append(title, detail);
+                const time = document.createElement('small');
+                time.textContent = dateText(entry.when);
+                item.append(main, time);
+                root.appendChild(item);
+            });
+        }
+
+        function renderDashboard() {
+            const lowStock = state.products.filter(product => safeNumber(product.stock_quantity) > 0 && safeNumber(product.stock_quantity) <= LOW_STOCK_THRESHOLD).length;
+            const outOfStock = state.products.filter(product => safeNumber(product.stock_quantity) === 0).length;
+            setText('kpiTotalOrders', state.totalOrders === null ? '—' : numberFormat.format(state.totalOrders));
+            setText('kpiRecentOrders', state.recentOrders === null ? '—' : numberFormat.format(state.recentOrders));
+            setText('kpiRangeLabel', `آخر ${byId('timeframeSelect').value} يوماً`);
+            setText('kpiLowStock', state.dataErrors.products ? '—' : numberFormat.format(lowStock));
+            setText('kpiOutOfStock', state.dataErrors.products ? '—' : numberFormat.format(outOfStock));
+            setText('kpiVisitors', state.totalVisitors === null ? '—' : numberFormat.format(state.totalVisitors));
+            setText('kpiShares', state.totalShares === null ? '—' : numberFormat.format(state.totalShares));
+            const now = new Date();
+            setText('lastSync', `آخر مزامنة: ${arabicDate.format(now)}`);
+            setText('chartPeriod', `${byId('timeframeSelect').value} يوماً`);
+            setText('schemaNotice', state.dispatchSchemaReady && state.stockSchemaReady ? 'جاهز' : 'مطلوب');
+            renderActivityChart([
+                { key: 'orders', label: 'طلبات', value: state.recentOrders },
+                {
+                    key: 'visitors',
+                    label: 'زوار فريدون',
+                    value: state.lastResults.visitorsInRange?.error
+                        ? null
+                        : (state.lastResults.visitorsInRange?.count ?? 0)
+                },
+                {
+                    key: 'shares',
+                    label: 'مشاركات',
+                    value: state.lastResults.sharesInRange?.error
+                        ? null
+                        : (state.lastResults.sharesInRange?.count ?? 0)
+                }
+            ]);
+            renderOrders();
+            renderStock();
+            renderStockActivity();
+            renderNotifications();
+            renderDatabaseActivity();
+            renderMap();
+        }
+
+        async function fetchDispatchRows() {
+            const full = await supabaseClient
+                .from('whatsapp_notification_dispatches')
+                .select('order_number,status,created_at,failure_reason,email_alert_status,email_alert_attempted_at')
+                .order('created_at', { ascending: false })
+                .limit(100);
+            if (!full.error) {
+                state.dispatchSchemaReady = true;
+                return full;
+            }
+            state.dispatchSchemaReady = false;
+            const fallback = await supabaseClient
+                .from('whatsapp_notification_dispatches')
+                .select('order_number,status,created_at')
+                .order('created_at', { ascending: false })
+                .limit(100);
+            return fallback;
+        }
+
+        async function fetchStockAdjustments() {
+            const response = await supabaseClient
+                .from('stock_adjustments')
+                .select('id,product_id,product_title,previous_quantity,new_quantity,delta,reason,actor_id,created_at')
+                .order('created_at', { ascending: false })
+                .limit(100);
+            state.stockSchemaReady = !response.error;
+            return response;
+        }
+
+        async function refreshDashboard() {
+            if (!supabaseClient || state.refreshing || byId('dashboard').hidden) return;
+            state.refreshing = true;
+            byId('refreshButton').disabled = true;
+            showMessage('dashboardMessage', 'جارٍ التحديث…', '');
+            setDatabaseState('pending', 'جارٍ المزامنة');
+            const days = Number(byId('timeframeSelect').value) || 30;
+            const cutoff = new Date(Date.now() - days * 86_400_000).toISOString();
+            ['ordersDataState', 'productsDataState', 'dispatchDataState', 'stockAuditDataState']
+                .forEach(id => setSourceState(id, 'loading', 'جارٍ التحميل'));
+            try {
+                const responses = await Promise.all([
+                    supabaseClient.from('products').select('id,title,price,stock_quantity,variants').order('title').limit(DATA_LIMIT),
+                    supabaseClient.from('orders').select('order_number,customer_name,customer_phone,customer_address,total_amount,total_items_count,created_at').order('created_at', { ascending: false }).limit(DATA_LIMIT),
+                    supabaseClient.from('orders').select('order_number', { count: 'exact', head: true }),
+                    supabaseClient.from('orders').select('order_number', { count: 'exact', head: true }).gte('created_at', cutoff),
+                    supabaseClient.from('shares').select('id,action_type,created_at').order('created_at', { ascending: false }).limit(DATA_LIMIT),
+                    supabaseClient.from('shares').select('id', { count: 'exact', head: true }),
+                    supabaseClient.from('shares').select('id', { count: 'exact', head: true }).gte('created_at', cutoff),
+                    supabaseClient.from('analytics').select('created_at').order('created_at', { ascending: false }).limit(DATA_LIMIT),
+                    supabaseClient.from('analytics').select('created_at', { count: 'exact', head: true }),
+                    supabaseClient.from('analytics').select('created_at', { count: 'exact', head: true }).gte('created_at', cutoff),
+                    fetchDispatchRows(),
+                    fetchStockAdjustments()
+                ]);
+                const [products, orders, totalOrders, recentOrders, shares, totalShares, sharesInRange, analytics, visitors, visitorsInRange, dispatches, stockAdjustments] = responses;
+                state.lastResults = {
+                    products, orders, totalOrders, recentOrders, shares, totalShares, sharesInRange,
+                    analytics, visitors, visitorsInRange, dispatches, stockAdjustments
+                };
+                state.products = products.data || [];
+                state.orders = orders.data || [];
+                state.totalOrders = totalOrders.error ? null : totalOrders.count ?? 0;
+                state.recentOrders = recentOrders.error ? null : recentOrders.count ?? 0;
+                state.shares = shares.data || [];
+                state.totalShares = totalShares.error ? null : totalShares.count ?? 0;
+                state.analytics = analytics.data || [];
+                state.totalVisitors = visitors.error ? null : visitors.count ?? 0;
+                state.dispatches = dispatches.data || [];
+                state.stockAdjustments = stockAdjustments.data || [];
+                state.dataErrors = {
+                    orders: orders.error || null,
+                    orderCounts: totalOrders.error || recentOrders.error || null,
+                    products: products.error || null,
+                    dispatches: dispatches.error || null,
+                    stockAdjustments: stockAdjustments.error || null
+                };
+                const primaryErrors = [];
+                if (orders.error || totalOrders.error || recentOrders.error) {
+                    primaryErrors.push(['الطلبات', classifyQueryError(orders.error || totalOrders.error || recentOrders.error).label]);
+                }
+                if (products.error) primaryErrors.push(['المنتجات', classifyQueryError(products.error).label]);
+                const auxiliaryErrors = [];
+                if (dispatches.error) auxiliaryErrors.push(['التنبيهات', classifyQueryError(dispatches.error).label]);
+                else if (!state.dispatchSchemaReady) auxiliaryErrors.push(['التنبيهات', 'Migration']);
+                if (stockAdjustments.error) auxiliaryErrors.push(['تدقيق المخزون', classifyQueryError(stockAdjustments.error).label]);
+                for (const [name, error] of [
+                    ['products', products.error], ['orders', orders.error], ['orders count', totalOrders.error],
+                    ['recent orders count', recentOrders.error], ['notification dispatches', dispatches.error],
+                    ['stock adjustments', stockAdjustments.error]
+                ]) {
+                    if (error) console.warn(`Dashboard ${name} query failed:`, error);
+                }
+                if (primaryErrors.length) {
+                    setDatabaseState('bad', 'بيانات ناقصة');
+                    showMessage('dashboardMessage', [...primaryErrors, ...auxiliaryErrors]
+                        .map(([name, issue]) => `${name}: ${issue}`).join(' · '), 'error');
+                } else if (auxiliaryErrors.length || responses.some(result => result.error)) {
+                    setDatabaseState('pending', 'اتصال جزئي');
+                    showMessage('dashboardMessage', auxiliaryErrors
+                        .map(([name, issue]) => `${name}: ${issue}`).join(' · ') || 'بعض المؤشرات غير متاحة', 'warning');
+                } else {
+                    setDatabaseState('ok', 'متصل');
+                    showMessage('dashboardMessage', '', '');
+                }
+                renderDashboard();
+            } catch (error) {
+                console.error('Dashboard refresh failed:', error);
+                const issue = classifyQueryError(error);
+                state.dataErrors = {
+                    orders: error,
+                    orderCounts: error,
+                    products: error,
+                    dispatches: error,
+                    stockAdjustments: error
+                };
+                state.products = [];
+                state.orders = [];
+                state.dispatches = [];
+                state.stockAdjustments = [];
+                state.totalOrders = null;
+                state.recentOrders = null;
+                state.totalShares = null;
+                state.totalVisitors = null;
+                setSourceState('ordersDataState', issue.kind, issue.label);
+                setSourceState('productsDataState', issue.kind, issue.label);
+                setSourceState('dispatchDataState', issue.kind, issue.label);
+                setSourceState('stockAuditDataState', issue.kind, issue.label);
+                setDatabaseState('bad', 'غير متاح');
+                showMessage('dashboardMessage', issue.row, 'error');
+                renderDashboard();
+            } finally {
+                setText('lastSync', `آخر محاولة مزامنة: ${arabicDate.format(new Date())}`);
+                state.refreshing = false;
+                byId('refreshButton').disabled = false;
+            }
+        }
+
+        async function submitStockChange(product, mode, rawQuantity) {
+            if (!state.stockSchemaReady) {
+                showMessage('stockMessage', 'طبّق migration الإدارة', 'error');
+                return;
+            }
+            const quantity = Number(rawQuantity);
+            if (!Number.isSafeInteger(quantity) || quantity < -2147483648 || quantity > 2147483647 ||
+                (mode === 'set' && quantity < 0) || (mode === 'delta' && quantity === 0)) {
+                showMessage('stockMessage', 'كمية غير صالحة', 'error');
+                return;
+            }
+            if (mode === 'delta' && safeNumber(product.stock_quantity) + quantity < 0) {
+                showMessage('stockMessage', 'لا يمكن أن يصبح سالباً', 'error');
+                return;
+            }
+            const action = mode === 'set'
+                ? `ضبط مخزون "${product.title}" على ${quantity}`
+                : `${quantity > 0 ? 'زيادة' : 'إنقاص'} مخزون "${product.title}" بمقدار ${Math.abs(quantity)}`;
+            if (!window.confirm(`تأكيد التعديل؟\n${action}`)) return;
+            showMessage('stockMessage', 'جارٍ التعديل…', '');
+            try {
+                const { data, error } = await supabaseClient.rpc('admin_adjust_stock', {
+                    p_product_id: product.id,
+                    p_mode: mode,
+                    p_quantity: quantity,
+                    p_reason: 'Dashboard stock adjustment'
+                });
+                if (error) throw error;
+                if (!data || Number(data.new_quantity) < 0) throw new Error('رد غير صالح من قاعدة البيانات');
+                const updatedProduct = state.products.find(item => Number(item.id) === Number(product.id));
+                if (updatedProduct) updatedProduct.stock_quantity = Number(data.new_quantity);
+                renderDashboard();
+                showMessage('stockMessage', `تم التحديث · ${numberFormat.format(data.previous_quantity)} ← ${numberFormat.format(data.new_quantity)}`, 'success');
+                await refreshDashboard();
+            } catch (error) {
+                console.error('Stock adjustment failed:', error);
+                showMessage('stockMessage', 'تعذر التعديل؛ تحقق من الصلاحية', 'error');
+            }
+        }
+
+        async function verifyAdminSession() {
+            if (!supabaseClient) {
+                showMessage('authMessage', 'تعذر تحميل Supabase', 'error');
+                return false;
+            }
+            const { data, error } = await supabaseClient.auth.getSession();
+            if (error) {
+                showMessage('authMessage', 'تعذر فحص الجلسة', 'error');
+                return false;
+            }
+            if (!data.session) return false;
+            const { data: isAdmin, error: roleError } = await supabaseClient.rpc('is_store_admin');
+            if (roleError || isAdmin !== true) {
+                showMessage('authMessage', 'صلاحية المدير مطلوبة', 'error');
+                return false;
+            }
+            return true;
+        }
+
+        async function showDashboard() {
+            byId('authGate').hidden = true;
+            byId('dashboard').hidden = false;
+            initMap();
+            await refreshDashboard();
+            renderMap();
+        }
+
+        byId('loginForm').addEventListener('submit', async event => {
+            event.preventDefault();
+            if (!supabaseClient) {
+                showMessage('authMessage', 'تعذر تحميل Supabase', 'error');
+                return;
+            }
+            const button = byId('loginButton');
+            button.disabled = true;
+            showMessage('authMessage', 'جارٍ الدخول…', '');
+            try {
+                const { data, error } = await supabaseClient.auth.signInWithPassword({
+                    email: byId('adminEmail').value.trim(),
+                    password: byId('adminPassword').value
+                });
+                if (error) throw error;
+                const { data: isAdmin, error: roleError } = await supabaseClient.rpc('is_store_admin');
+                if (roleError || isAdmin !== true || data.user?.app_metadata?.store_admin !== true) {
+                    await supabaseClient.auth.signOut();
+                    throw new Error('الحساب لا يملك صلاحية الإدارة');
+                }
+                byId('adminPassword').value = '';
+                showMessage('authMessage', '', '');
+                await showDashboard();
+            } catch (error) {
+                console.error('Admin sign-in failed:', error);
+                showMessage('authMessage', 'تعذر الدخول', 'error');
+            } finally {
+                button.disabled = false;
+            }
+        });
+
+        byId('refreshButton').addEventListener('click', refreshDashboard);
+        byId('timeframeSelect').addEventListener('change', refreshDashboard);
+        byId('orderSearch').addEventListener('input', renderOrders);
+        byId('stockSearch').addEventListener('input', renderStock);
+        byId('mapLayerSelect').addEventListener('change', renderMap);
+        byId('mapLookupButton').addEventListener('click', renderMapLookup);
+        byId('mapAreaSearch').addEventListener('keydown', event => {
+            if (event.key === 'Enter') renderMapLookup();
+        });
+        byId('autoRefreshToggle').addEventListener('change', event => {
+            if (state.refreshTimer) window.clearInterval(state.refreshTimer);
+            state.refreshTimer = event.target.checked
+                ? window.setInterval(refreshDashboard, REFRESH_INTERVAL_MS)
+                : null;
+        });
+        byId('logoutButton').addEventListener('click', async () => {
+            if (state.refreshTimer) window.clearInterval(state.refreshTimer);
+            state.refreshTimer = null;
+            const { error } = await supabaseClient.auth.signOut();
+            if (error) console.error('Admin sign-out failed:', error);
+            byId('dashboard').hidden = true;
+            byId('authGate').hidden = false;
+            showMessage('authMessage', error ? 'تعذر الخروج' : 'تم الخروج', error ? 'error' : 'success');
+        });
+
+        (async function bootstrap() {
+            const isAdmin = await verifyAdminSession();
+            if (isAdmin) await showDashboard();
+        })();
+    </script>
+</body>
+</html>
