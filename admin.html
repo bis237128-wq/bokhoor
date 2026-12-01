@@ -754,15 +754,15 @@
             return { kind: 'error', label: 'خطأ قراءة', row: 'تعذر تحميل الجدول' };
         }
 
-        function adminActionErrorMessage(error, action, migration, fallback) {
+        function adminActionErrorMessage(error, action, fallback) {
             const issue = classifyQueryError(error);
             if (issue.kind === 'permission') {
-                return 'صلاحية المدير غير مفعّلة في الجلسة؛ تحقّق من store_admin ثم أعد تسجيل الدخول';
+                return 'الجلسة لا تملك صلاحية المدير؛ تحقّق من store_admin ثم أعد تسجيل الدخول';
             }
             if (issue.kind === 'schema') {
                 return issue.label === 'RPC غير متاح'
-                    ? `دالة ${action} غير متاحة؛ تأكد من تطبيق ${migration} ثم حدّث schema cache`
-                    : `مخطط ${action} غير مكتمل؛ راجع ${migration} وschema cache`;
+                    ? `دالة ${action} غير متاحة؛ طبّق تحديث ${action} ثم حدّث مخطط قاعدة البيانات`
+                    : `مخطط ${action} غير مكتمل؛ راجع تحديث ${action} في قاعدة البيانات`;
             }
             if (action === 'السعر' && error && error.code === '22023') {
                 return 'السعر يجب أن يكون أكبر من صفر';
@@ -1286,7 +1286,7 @@
                 const message = document.createElement('p');
                 message.className = 'empty';
                 message.textContent = issue.kind === 'schema'
-                    ? 'سجل المخزون غير متاح؛ تحقق من 20261201210000_admin_dashboard_access_and_audit.sql'
+                    ? 'سجل المخزون غير متاح؛ تحقّق من تحديث الإدارة في قاعدة البيانات'
                     : issue.row;
                 root.appendChild(message);
                 return;
@@ -1648,7 +1648,7 @@
 
         async function submitStockChange(product, mode, rawQuantity) {
             if (!state.stockSchemaReady) {
-                showMessage('stockMessage', 'تحقق من 20261201210000_admin_dashboard_access_and_audit.sql وschema cache', 'error');
+                showMessage('stockMessage', 'تحقّق من تحديث الإدارة ومخطط قاعدة البيانات', 'error');
                 return;
             }
             const quantity = Number(rawQuantity);
@@ -1690,8 +1690,7 @@
                 console.error('Stock adjustment failed:', error);
                 showMessage('stockMessage', adminActionErrorMessage(
                     error,
-                    'تعديل المخزون',
-                    '20261201210000_admin_dashboard_access_and_audit.sql',
+                    'المخزون',
                     'تعذر تعديل المخزون'
                 ), 'error');
             }
@@ -1700,7 +1699,7 @@
         async function submitProductPrice(product) {
             if (!product) return;
             if (!state.priceSchemaReady) {
-                showMessage('priceMessage', 'تحقق من 20261201232920_admin_update_product_price.sql وschema cache', 'error');
+                showMessage('priceMessage', 'تحقّق من تحديث الأسعار ومخطط قاعدة البيانات', 'error');
                 return;
             }
             const price = Number(byId('productPriceInput').value);
@@ -1747,7 +1746,6 @@
                 showMessage('priceMessage', adminActionErrorMessage(
                     error,
                     'السعر',
-                    '20261201232920_admin_update_product_price.sql',
                     'تعذر حفظ السعر'
                 ), 'error');
             } finally {
