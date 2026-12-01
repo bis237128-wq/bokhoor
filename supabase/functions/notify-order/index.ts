@@ -2,7 +2,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const allowedOrigin = Deno.env.get("STORE_ORIGIN") ?? "";
 const ultraMsgEndpoint = "https://api.ultramsg.com/instance195765/messages/chat";
-const customerWelcomeDelayMs = 15_000;
+const customerWelcomeDelayMs = 2_000;
 const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
@@ -68,7 +68,8 @@ function normalizeOrderItems(value: unknown): OrderItem[] | null {
 function isUltraMsgAccepted(value: unknown): boolean {
   if (!value || typeof value !== "object" || Array.isArray(value)) return false;
   const result = value as Record<string, unknown>;
-  return result.sent === true || result.sent === "true";
+  return result.sent === true || result.sent === "true" ||
+    (typeof result.id === "string" && result.id.trim().length > 0);
 }
 
 Deno.serve(async (request) => {

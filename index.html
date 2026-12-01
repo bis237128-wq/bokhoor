@@ -1172,11 +1172,11 @@
                     `💰 الإجمالي الكلي: ${Number(createdOrder.total_amount)} جنيه مصري`;
                 const whatsappUrl = `https://wa.me/201278771472?text=${encodeURIComponent(text)}`;
                 whatsappWindow.location.replace(whatsappUrl);
-                setStatus('orderStatus', `تم حفظ الطلب ${completedOrderNumber} وفتح تفاصيله؛ سيتم إرسال الترحيب بعد نحو 15 ثانية.`, 'success');
+                setStatus('orderStatus', `تم حفظ الطلب ${completedOrderNumber}. تفاصيل الطلب مفتوحة لرقم المتجر، وسيصل الترحيب تلقائيًا إلى رقم العميل بعد نحو ثانيتين.`, 'success');
 
                 let notificationFailed = false;
                 try {
-                    const { error: notificationError } = await supabaseClient.functions.invoke(
+                    const { data: notificationData, error: notificationError } = await supabaseClient.functions.invoke(
                         ORDER_NOTIFICATION_FUNCTION,
                         {
                             body: {
@@ -1189,13 +1189,17 @@
                         notificationFailed = true;
                         console.error('Order was saved but notification dispatch failed:', notificationError);
                     }
+                    if (!notificationError && notificationData?.accepted !== true) {
+                        notificationFailed = true;
+                        console.error('Order was saved but notification dispatch returned an unexpected response:', notificationData);
+                    }
                 } catch (notificationError) {
                     notificationFailed = true;
                     console.error('Order was saved but notification dispatch request failed:', notificationError);
                 }
 
                 if (notificationFailed) {
-                    setStatus('orderStatus', 'تم حفظ الطلب وفتح رسالة تفاصيله، لكن تعذر إرسال رسالة الترحيب الآلية. تحقق من إرسال التفاصيل يدويًا.', 'warning');
+                    setStatus('orderStatus', 'تم حفظ الطلب وفتح تفاصيله، لكن لم نتمكن من تأكيد قبول رسالة الترحيب الآلية. راجع سجل الإرسال قبل إعادة المحاولة.', 'warning');
                 } else {
                     setStatus('orderStatus', `تم تأكيد الطلب ${createdOrder.order_number} وحفظه وخصم المخزون بنجاح.`, 'success');
                 }
