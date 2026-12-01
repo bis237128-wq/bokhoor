@@ -35,7 +35,62 @@
         button, input, select { font: inherit; }
         button, select { cursor: pointer; }
         a { color: var(--gold); }
-        .shell { max-width: 1600px; margin: auto; padding: 18px; }
+        .shell { max-width: 1680px; margin: auto; padding: 0; }
+        .dashboard-layout { display: grid; grid-template-columns: 252px minmax(0, 1fr); min-height: 100vh; }
+        .dashboard-layout[hidden] { display: none; }
+        .sidebar {
+            position: sticky;
+            top: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            height: 100vh;
+            padding: 20px 14px;
+            background: #0e1620;
+            border-left: 1px solid var(--line);
+            z-index: 25;
+        }
+        .sidebar-brand { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+        .sidebar-mark { display: grid; place-items: center; width: 38px; height: 38px; flex: 0 0 38px; border-radius: 12px; color: #141006; background: var(--gold); font-size: 20px; font-weight: 900; }
+        .sidebar-brand-copy { display: grid; min-width: 0; }
+        .sidebar-brand-copy strong { color: var(--text); font-size: 14px; }
+        .sidebar-brand-copy small { color: var(--muted); font-size: 11px; }
+        .sidebar-collapse-button { margin-inline-start: auto; width: 32px; min-height: 32px; padding: 3px; border: 1px solid var(--line); border-radius: 8px; color: var(--muted); background: transparent; }
+        .sidebar-nav { display: grid; gap: 5px; }
+        .sidebar-link {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            min-height: 44px;
+            padding: 5px 8px;
+            border: 1px solid transparent;
+            border-inline-start: 3px solid transparent;
+            border-radius: 9px;
+            color: var(--muted);
+            text-decoration: none;
+            transition: color .16s ease, background-color .16s ease, border-color .16s ease;
+        }
+        .sidebar-link:hover, .sidebar-link:focus-visible { color: var(--text); background: rgba(255,255,255,.04); outline: none; }
+        .sidebar-link[aria-current="location"] { color: var(--text); background: rgba(230,185,79,.1); border-color: rgba(230,185,79,.14); border-inline-start-color: var(--gold); }
+        .nav-icon { display: grid; place-items: center; width: 34px; height: 34px; flex: 0 0 34px; border-radius: 8px; color: var(--muted); background: rgba(255,255,255,.04); }
+        .sidebar-link[aria-current="location"] .nav-icon { color: var(--gold); background: rgba(230,185,79,.12); }
+        .nav-icon svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+        .nav-label { font-size: 13px; font-weight: 700; }
+        .sidebar-footer { margin-top: auto; padding: 10px 8px 0; border-top: 1px solid var(--line); color: var(--muted); font-size: 11px; }
+        .dashboard-main { min-width: 0; padding: 16px 20px 28px; }
+        .dashboard-main > [data-nav-section] { scroll-margin-top: 88px; }
+        .brand-heading { display: flex; align-items: center; gap: 10px; }
+        .mobile-nav-toggle { display: none; }
+        .sidebar-backdrop { display: none; }
+        .dashboard-layout.sidebar-collapsed { grid-template-columns: 76px minmax(0, 1fr); }
+        .sidebar-collapsed .sidebar { padding-inline: 10px; }
+        .sidebar-collapsed .sidebar-brand-copy, .sidebar-collapsed .nav-label, .sidebar-collapsed .sidebar-footer { display: none; }
+        .sidebar-collapsed .sidebar-brand { justify-content: center; }
+        .sidebar-collapsed .sidebar-collapse-button { position: absolute; top: 66px; inset-inline-end: 10px; }
+        .sidebar-collapsed .sidebar-nav { margin-top: 38px; }
+        .sidebar-collapsed .sidebar-link { justify-content: center; padding-inline: 4px; }
+        .sidebar-collapsed .nav-icon { width: 40px; height: 40px; }
+        html { scroll-behavior: smooth; scroll-padding-top: 88px; }
         .topbar, .section-head, .toolbar, .inline-controls {
             display: flex;
             align-items: center;
@@ -43,7 +98,7 @@
             gap: 12px;
             flex-wrap: wrap;
         }
-        .topbar { margin-bottom: 12px; }
+        .topbar { position: sticky; top: 0; z-index: 12; margin: -16px -20px 12px; padding: 12px 20px; background: rgba(11, 16, 23, .94); backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
         .brand h1 { margin: 0; color: var(--gold); font-size: clamp(22px, 3vw, 30px); }
         .toolbar { justify-content: flex-start; }
         .pill, .button, .control {
@@ -66,6 +121,7 @@
         .state-dot.ok { background: var(--green); }
         .state-dot.bad { background: var(--red); }
         .timestamp { color: var(--muted); font-size: 13px; }
+        .filter-indicator { color: var(--muted); }
         .panel {
             background: var(--panel);
             border: 1px solid var(--line);
@@ -161,6 +217,8 @@
         .stock-product-picker .control { width: 100%; }
         .stock-adjust-actions { display: flex; flex-wrap: wrap; align-items: end; gap: 6px; }
         .stock-adjust-actions .stock-input { width: 92px; }
+        .stock-quick-steps { display: flex; align-items: center; gap: 5px; }
+        .stock-quick-steps .button { min-width: 39px; min-height: 34px; padding: 5px 8px; }
         .stock-selection-meta { grid-column: 1 / -1; min-height: 18px; color: var(--muted); font-size: 12px; }
         .stock-select-row { min-height: 32px; padding: 4px 8px; }
         .orders-tools { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
@@ -203,8 +261,35 @@
             .two-col { grid-template-columns: 1fr; }
             .activity-layout { grid-template-columns: minmax(0, 1.2fr) minmax(250px, .8fr); }
         }
+        @media (max-width: 900px) {
+            .dashboard-layout, .dashboard-layout.sidebar-collapsed { display: block; }
+            .sidebar {
+                position: fixed;
+                inset: 0 0 0 auto;
+                width: min(292px, 86vw);
+                height: 100dvh;
+                transform: translateX(105%);
+                transition: transform .2s ease;
+                box-shadow: -16px 0 40px rgba(0,0,0,.32);
+            }
+            .dashboard-layout.drawer-open .sidebar { transform: translateX(0); }
+            .dashboard-layout.sidebar-collapsed .sidebar-brand-copy,
+            .dashboard-layout.sidebar-collapsed .nav-label,
+            .dashboard-layout.sidebar-collapsed .sidebar-footer { display: initial; }
+            .dashboard-layout.sidebar-collapsed .sidebar-brand { justify-content: flex-start; }
+            .dashboard-layout.sidebar-collapsed .sidebar-collapse-button { display: none; }
+            .dashboard-layout.sidebar-collapsed .sidebar-nav { margin-top: 0; }
+            .dashboard-layout.sidebar-collapsed .sidebar-link { justify-content: flex-start; padding-inline: 8px; }
+            .dashboard-layout.sidebar-collapsed .nav-icon { width: 34px; height: 34px; }
+            .sidebar-backdrop:not([hidden]) { display: block; position: fixed; inset: 0; z-index: 24; border: 0; background: rgba(3, 7, 12, .62); }
+            .dashboard-main { padding: 12px 14px 24px; }
+            .topbar { margin: -12px -14px 12px; padding: 10px 14px; }
+            .mobile-nav-toggle { display: inline-flex; min-height: 34px; align-items: center; gap: 7px; padding: 6px 9px; }
+        }
         @media (max-width: 620px) {
-            .shell { padding: 10px; }
+            .shell { padding: 0; }
+            .dashboard-main { padding: 10px 9px 20px; }
+            .topbar { margin: -10px -9px 10px; padding: 9px; }
             .panel { padding: 12px; }
             .kpis { grid-template-columns: 1fr 1fr; gap: 9px; }
             .kpi { padding: 12px; }
@@ -238,12 +323,43 @@
             <div class="compact-meta"><span class="badge">Supabase Auth</span><span class="badge">RLS</span></div>
         </section>
 
-        <main id="dashboard" hidden>
+        <main id="dashboard" class="dashboard-layout" hidden>
+            <aside class="sidebar" id="dashboardSidebar" aria-label="تنقل لوحة الإدارة">
+                <div class="sidebar-brand">
+                    <span class="sidebar-mark" aria-hidden="true">ب</span>
+                    <div class="sidebar-brand-copy"><strong>بخور الشيخ</strong><small>لوحة المتجر</small></div>
+                    <button class="sidebar-collapse-button" id="sidebarCollapseButton" type="button" aria-label="تصغير القائمة" aria-expanded="true" title="تصغير القائمة">‹</button>
+                </div>
+                <nav class="sidebar-nav" id="dashboardNav" aria-label="أقسام اللوحة">
+                    <a class="sidebar-link" href="#overviewSection" data-nav-target="overviewSection" aria-current="location" title="الرئيسية / النشاط">
+                        <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7"/><path d="M5.5 9v12h13V9M9.5 21v-7h5v7"/></svg></span><span class="nav-label">الرئيسية / النشاط</span>
+                    </a>
+                    <a class="sidebar-link" href="#ordersSection" data-nav-target="ordersSection" title="الطلبات">
+                        <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v5h5M9 12h7M9 16h7"/></svg></span><span class="nav-label">الطلبات</span>
+                    </a>
+                    <a class="sidebar-link" href="#inventorySection" data-nav-target="inventorySection" title="المخزون">
+                        <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m3 7 9-4 9 4-9 4z"/><path d="M3 7v10l9 4 9-4V7M12 11v10"/></svg></span><span class="nav-label">المخزون</span>
+                    </a>
+                    <a class="sidebar-link" href="#alertsSection" data-nav-target="alertsSection" title="التنبيهات والنشاط">
+                        <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg></span><span class="nav-label">التنبيهات والنشاط</span>
+                    </a>
+                    <a class="sidebar-link" href="#mapSection" data-nav-target="mapSection" title="خريطة الإسكندرية">
+                        <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg></span><span class="nav-label">خريطة الإسكندرية</span>
+                    </a>
+                </nav>
+                <div class="sidebar-footer">جلسة مدير · RLS</div>
+            </aside>
+            <button class="sidebar-backdrop" id="sidebarBackdrop" type="button" aria-label="إغلاق القائمة" hidden></button>
+            <div class="dashboard-main">
             <header class="topbar">
-                <div class="brand">
-                    <h1>لوحة المتجر</h1>
+                <div class="brand-heading">
+                    <button class="button mobile-nav-toggle" id="mobileNavToggle" type="button" aria-controls="dashboardSidebar" aria-expanded="false">☰ القائمة</button>
+                    <div class="brand">
+                        <h1>لوحة المتجر</h1>
+                    </div>
                 </div>
                 <div class="toolbar">
+                    <span class="badge filter-indicator" id="activeFilterState" aria-live="polite" title="لا توجد فلاتر نشطة">فلاتر 0</span>
                     <span class="pill state-pill" id="dbConnectionState"><i class="state-dot" id="dbStateDot"></i><span id="dbStateText">جارٍ الاتصال</span></span>
                     <label class="muted" for="timeframeSelect">الفترة</label>
                     <select class="control" id="timeframeSelect">
@@ -271,7 +387,7 @@
                 <article class="kpi"><span class="kpi-label">قاعدة البيانات</span><strong class="kpi-value" id="kpiDbState" style="font-size:18px">—</strong><span class="kpi-sub">حالة الاتصال</span></article>
             </section>
 
-            <section class="grid two-col">
+            <section class="grid two-col" id="overviewSection" data-nav-section tabindex="-1">
                 <article class="panel chart-box">
                     <div class="section-head"><h2>النشاط</h2><span class="badge" id="chartPeriod">30 يوماً</span></div>
                     <div class="activity-layout">
@@ -302,7 +418,7 @@
                 </article>
             </section>
 
-            <section class="panel">
+            <section class="panel" id="ordersSection" data-nav-section tabindex="-1">
                 <div class="section-head">
                     <h2>الطلبات</h2>
                     <span class="source-state" id="ordersDataState" data-state="empty" role="status">بانتظار البيانات</span>
@@ -326,7 +442,7 @@
                 <p class="footnote" id="ordersTableNote">أحدث الطلبات</p>
             </section>
 
-            <section class="grid two-col">
+            <section class="grid two-col" id="inventorySection" data-nav-section tabindex="-1">
                 <article class="panel">
                     <div class="section-head">
                         <h2>المخزون</h2>
@@ -352,6 +468,12 @@
                             <button class="button" id="stockDecreaseButton" type="button" disabled aria-label="إنقاص المخزون">−</button>
                             <button class="button" id="stockIncreaseButton" type="button" disabled aria-label="زيادة المخزون">+</button>
                         </div>
+                        <div class="stock-quick-steps" id="stockQuickSteps" role="group" aria-label="تعديل سريع للمخزون">
+                            <button class="button" id="stockStepMinusFive" data-stock-step="-5" type="button" disabled>−5</button>
+                            <button class="button" id="stockStepMinusOne" data-stock-step="-1" type="button" disabled>−1</button>
+                            <button class="button" id="stockStepPlusOne" data-stock-step="1" type="button" disabled>+1</button>
+                            <button class="button" id="stockStepPlusFive" data-stock-step="5" type="button" disabled>+5</button>
+                        </div>
                         <span class="stock-selection-meta" id="stockSelectionMeta" aria-live="polite">اختر منتجاً لعرض الأنواع والمخزون</span>
                     </div>
                     <p class="status-message" id="stockMessage" role="status" aria-live="polite"></p>
@@ -368,7 +490,7 @@
                 </details>
             </section>
 
-            <section class="grid two-col">
+            <section class="grid two-col" id="alertsSection" data-nav-section tabindex="-1">
                 <details class="panel disclosure">
                     <summary class="section-head disclosure-summary">
                         <h2>UltraMsg والبريد</h2>
@@ -392,7 +514,7 @@
                 </details>
             </section>
 
-            <section class="panel map-panel">
+            <section class="panel map-panel" id="mapSection" data-nav-section tabindex="-1">
                 <div class="section-head">
                     <h2>خريطة الإسكندرية</h2>
                     <div class="inline-controls">
@@ -426,6 +548,7 @@
             </section>
 
             <footer class="compact-meta"><span class="badge">RLS: store_admin</span><span class="badge">تحديث: 30ث</span><span class="badge">الصفحات: غير مسجلة</span></footer>
+            </div>
         </main>
     </div>
 
@@ -535,7 +658,7 @@
             if (['42501', 'PGRST301', 'PGRST302'].includes(code) ||
                 status === 401 || status === 403 ||
                 /permission denied|not authorized|invalid jwt/i.test(message)) {
-                return { kind: 'permission', label: 'RLS / دخول', row: 'تحقق من صلاحية المدير' };
+                return { kind: 'permission', label: 'RLS / دخول', row: 'حدّث الجلسة بعد تفعيل store_admin' };
             }
             if (['42P01', '42703', 'PGRST204', 'PGRST205'].includes(code) ||
                 status === 404 ||
@@ -546,6 +669,21 @@
                 return { kind: 'error', label: 'اتصال', row: 'تعذر الاتصال بقاعدة البيانات' };
             }
             return { kind: 'error', label: 'خطأ قراءة', row: 'تعذر تحميل الجدول' };
+        }
+
+        function updateActiveFilterIndicator() {
+            const filters = [];
+            if (byId('orderSearch').value.trim()) filters.push('الطلبات');
+            if (byId('stockSearch').value.trim()) filters.push('المخزون');
+            if (byId('mapAreaSearch').value.trim()) filters.push('المنطقة');
+            if (byId('timeframeSelect').value !== '30') filters.push(`آخر ${byId('timeframeSelect').value} يوماً`);
+            if (byId('ordersLimitSelect').value !== '5') {
+                const limit = byId('ordersLimitSelect').value;
+                filters.push(limit === 'all' ? 'كل الطلبات' : `أحدث ${limit}`);
+            }
+            const badge = byId('activeFilterState');
+            badge.textContent = `فلاتر ${numberFormat.format(filters.length)}`;
+            badge.title = filters.length ? filters.join(' · ') : 'لا توجد فلاتر نشطة';
         }
 
         function setSourceState(id, kind, label) {
@@ -867,6 +1005,7 @@
         }
 
         function renderOrders() {
+            updateActiveFilterIndicator();
             const body = byId('ordersTableBody');
             if (state.dataErrors.orders) {
                 const issue = classifyQueryError(state.dataErrors.orders);
@@ -917,7 +1056,10 @@
         function renderStockSelection() {
             const productId = byId('stockProductSelect').value;
             const product = state.products.find(item => String(item.id) === productId);
-            const controls = ['stockSetButton', 'stockDecreaseButton', 'stockIncreaseButton'];
+            const controls = [
+                'stockSetButton', 'stockDecreaseButton', 'stockIncreaseButton',
+                'stockStepMinusFive', 'stockStepMinusOne', 'stockStepPlusOne', 'stockStepPlusFive'
+            ];
             controls.forEach(id => { byId(id).disabled = !product || Boolean(state.dataErrors.products) || !state.stockSchemaReady; });
             if (!product) {
                 setText('stockSelectionMeta', state.dataErrors.products
@@ -942,6 +1084,7 @@
         }
 
         function renderStock() {
+            updateActiveFilterIndicator();
             const body = byId('stockTableBody');
             const selector = byId('stockProductSelect');
             const previousSelection = String(state.selectedStockProductId || selector.value || '');
@@ -1427,7 +1570,13 @@
                 await refreshDashboard();
             } catch (error) {
                 console.error('Stock adjustment failed:', error);
-                showMessage('stockMessage', 'تعذر التعديل؛ تحقق من الصلاحية', 'error');
+                const issue = classifyQueryError(error);
+                const message = issue.kind === 'permission'
+                    ? 'فعّل store_admin ثم أعد تسجيل الدخول'
+                    : issue.kind === 'schema'
+                        ? 'Migration الإدارة مطلوبة'
+                        : 'تعذر تعديل المخزون';
+                showMessage('stockMessage', message, 'error');
             }
         }
 
@@ -1443,8 +1592,18 @@
             }
             if (!data.session) return false;
             const { data: isAdmin, error: roleError } = await supabaseClient.rpc('is_store_admin');
-            if (roleError || isAdmin !== true) {
-                showMessage('authMessage', 'صلاحية المدير مطلوبة', 'error');
+            if (roleError) {
+                const issue = classifyQueryError(roleError);
+                const message = issue.kind === 'permission'
+                    ? 'حدّث الجلسة بعد تفعيل store_admin'
+                    : issue.kind === 'schema'
+                        ? 'Migration الإدارة مطلوبة'
+                        : 'تعذر التحقق من صلاحية المدير';
+                showMessage('authMessage', message, 'error');
+                return false;
+            }
+            if (isAdmin !== true) {
+                showMessage('authMessage', 'فعّل store_admin ثم أعد تسجيل الدخول', 'error');
                 return false;
             }
             return true;
@@ -1453,9 +1612,46 @@
         async function showDashboard() {
             byId('authGate').hidden = true;
             byId('dashboard').hidden = false;
+            setActiveSidebarLink('overviewSection');
+            updateActiveFilterIndicator();
             initMap();
             await refreshDashboard();
             renderMap();
+        }
+
+        function setActiveSidebarLink(sectionId) {
+            byId('dashboardNav').querySelectorAll('[data-nav-target]').forEach(link => {
+                if (link.dataset.navTarget === sectionId) link.setAttribute('aria-current', 'location');
+                else link.removeAttribute('aria-current');
+            });
+        }
+
+        function setMobileNavigationOpen(open, restoreFocus) {
+            byId('dashboard').classList.toggle('drawer-open', open);
+            byId('sidebarBackdrop').hidden = !open;
+            byId('mobileNavToggle').setAttribute('aria-expanded', String(open));
+            if (open) {
+                byId('dashboardNav').querySelector('[data-nav-target]').focus();
+            } else if (restoreFocus && window.matchMedia('(max-width: 900px)').matches) {
+                byId('mobileNavToggle').focus();
+            }
+        }
+
+        function getActiveSearchInput() {
+            const activeLink = byId('dashboardNav').querySelector('[aria-current="location"]');
+            const section = activeLink && byId(activeLink.dataset.navTarget);
+            return section && section.querySelector('input[type="search"]') || byId('orderSearch');
+        }
+
+        function clearSearchInput(input) {
+            if (!input || !input.value) return;
+            input.value = '';
+            if (input.id === 'mapAreaSearch') {
+                showMessage('mapLookupResult', 'مطابقة تقريبية', '');
+                updateActiveFilterIndicator();
+            } else {
+                input.dispatchEvent(new Event('input', { bubbles: true }));
+            }
         }
 
         byId('loginForm').addEventListener('submit', async event => {
@@ -1466,6 +1662,7 @@
             }
             const button = byId('loginButton');
             button.disabled = true;
+            let claimFailure = false;
             showMessage('authMessage', 'جارٍ الدخول…', '');
             try {
                 const { data, error } = await supabaseClient.auth.signInWithPassword({
@@ -1474,8 +1671,19 @@
                 });
                 if (error) throw error;
                 const { data: isAdmin, error: roleError } = await supabaseClient.rpc('is_store_admin');
-                if (roleError || isAdmin !== true || data.user?.app_metadata?.store_admin !== true) {
+                if (roleError) {
                     await supabaseClient.auth.signOut();
+                    const issue = classifyQueryError(roleError);
+                    showMessage('authMessage', issue.kind === 'permission'
+                        ? 'حدّث الجلسة بعد تفعيل store_admin'
+                        : issue.kind === 'schema'
+                            ? 'Migration الإدارة مطلوبة'
+                            : 'تعذر التحقق من صلاحية المدير', 'error');
+                    return;
+                }
+                if (isAdmin !== true || data.user?.app_metadata?.store_admin !== true) {
+                    await supabaseClient.auth.signOut();
+                    claimFailure = true;
                     throw new Error('الحساب لا يملك صلاحية الإدارة');
                 }
                 byId('adminPassword').value = '';
@@ -1483,17 +1691,81 @@
                 await showDashboard();
             } catch (error) {
                 console.error('Admin sign-in failed:', error);
-                showMessage('authMessage', 'تعذر الدخول', 'error');
+                showMessage('authMessage', claimFailure
+                    ? 'تحقق من app_metadata.store_admin ثم أعد تسجيل الدخول'
+                    : 'تعذر الدخول', 'error');
             } finally {
                 button.disabled = false;
             }
         });
 
+        byId('sidebarCollapseButton').addEventListener('click', event => {
+            const collapsed = byId('dashboard').classList.toggle('sidebar-collapsed');
+            event.currentTarget.setAttribute('aria-expanded', String(!collapsed));
+            event.currentTarget.setAttribute('aria-label', collapsed ? 'توسيع القائمة' : 'تصغير القائمة');
+            event.currentTarget.title = collapsed ? 'توسيع القائمة' : 'تصغير القائمة';
+            event.currentTarget.textContent = collapsed ? '›' : '‹';
+        });
+        byId('mobileNavToggle').addEventListener('click', () => {
+            setMobileNavigationOpen(!byId('dashboard').classList.contains('drawer-open'));
+        });
+        byId('sidebarBackdrop').addEventListener('click', () => setMobileNavigationOpen(false, true));
+        byId('dashboardNav').addEventListener('click', event => {
+            const link = event.target.closest('a[data-nav-target]');
+            if (!link) return;
+            const section = byId(link.dataset.navTarget);
+            if (!section) return;
+            event.preventDefault();
+            setActiveSidebarLink(section.id);
+            section.focus({ preventScroll: true });
+            section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            if (byId('dashboard').classList.contains('drawer-open')) setMobileNavigationOpen(false);
+        });
+        if ('IntersectionObserver' in window) {
+            const sectionObserver = new IntersectionObserver(entries => {
+                const visible = entries
+                    .filter(entry => entry.isIntersecting)
+                    .sort((left, right) => right.intersectionRatio - left.intersectionRatio);
+                if (visible.length) setActiveSidebarLink(visible[0].target.id);
+            }, { rootMargin: '-15% 0px -70% 0px', threshold: [0.05, 0.2, 0.45] });
+            byId('dashboard').querySelectorAll('[data-nav-section]').forEach(section => sectionObserver.observe(section));
+        }
+        document.addEventListener('keydown', event => {
+            if (byId('dashboard').hidden) return;
+            const target = event.target;
+            if (event.key === 'Escape' && byId('dashboard').classList.contains('drawer-open')) {
+                setMobileNavigationOpen(false, true);
+                return;
+            }
+            if (event.key === '/' && !(target && typeof target.closest === 'function' &&
+                target.closest('input, textarea, select, [contenteditable="true"]'))) {
+                const search = getActiveSearchInput();
+                if (search) {
+                    event.preventDefault();
+                    search.focus();
+                    search.select();
+                }
+                return;
+            }
+            if (event.key === 'Escape') {
+                const focusedSearch = target && target.matches && target.matches('input[type="search"]')
+                    ? target
+                    : null;
+                const search = focusedSearch || [byId('orderSearch'), byId('stockSearch'), byId('mapAreaSearch')]
+                    .find(input => input.value) || getActiveSearchInput();
+                clearSearchInput(search);
+            }
+        });
+
         byId('refreshButton').addEventListener('click', refreshDashboard);
-        byId('timeframeSelect').addEventListener('change', refreshDashboard);
+        byId('timeframeSelect').addEventListener('change', () => {
+            updateActiveFilterIndicator();
+            refreshDashboard();
+        });
         byId('orderSearch').addEventListener('input', renderOrders);
         byId('ordersLimitSelect').addEventListener('change', renderOrders);
         byId('stockSearch').addEventListener('input', renderStock);
+        byId('mapAreaSearch').addEventListener('input', updateActiveFilterIndicator);
         byId('stockProductSelect').addEventListener('change', () => {
             renderStockSelection();
         });
@@ -1512,6 +1784,12 @@
             if (!product) return;
             const delta = readStockDelta(byId('stockDeltaQuantity'), 1);
             if (delta !== null) submitStockChange(product, 'delta', delta);
+        });
+        byId('stockQuickSteps').addEventListener('click', event => {
+            const button = event.target.closest('[data-stock-step]');
+            if (!button) return;
+            const product = state.products.find(item => String(item.id) === byId('stockProductSelect').value);
+            if (product) submitStockChange(product, 'delta', Number(button.dataset.stockStep));
         });
         byId('mapLayerSelect').addEventListener('change', renderMap);
         byId('mapLookupButton').addEventListener('click', renderMapLookup);
