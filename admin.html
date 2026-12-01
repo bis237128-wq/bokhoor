@@ -242,6 +242,10 @@
         .stock-product-picker .control { width: 100%; }
         .stock-adjust-actions { display: flex; flex-wrap: wrap; align-items: end; gap: 6px; }
         .stock-adjust-actions .stock-input { width: 92px; }
+        .price-editor { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: end; gap: 8px; padding-top: 9px; border-top: 1px solid var(--line); }
+        .price-editor label { display: grid; min-width: 190px; gap: 4px; color: var(--muted); font-size: 11px; }
+        .price-editor .control { width: 190px; }
+        .price-editor .status-message { flex: 1 1 180px; min-height: 18px; margin: 0; }
         .stock-quick-steps { display: flex; align-items: center; gap: 5px; }
         .stock-quick-steps .button { min-width: 39px; min-height: 34px; padding: 5px 8px; }
         .stock-selection-meta { grid-column: 1 / -1; min-height: 18px; color: var(--muted); font-size: 12px; }
@@ -325,6 +329,8 @@
             .activity-layout { grid-template-columns: 1fr; }
             .stock-adjuster { grid-template-columns: 1fr; }
             .stock-selection-meta { grid-column: auto; }
+            .price-editor { grid-column: auto; align-items: stretch; }
+            .price-editor label, .price-editor .control { width: 100%; }
             .stock-adjust-actions { display: grid; grid-template-columns: minmax(70px, 1fr) repeat(4, auto); }
             .stock-adjust-actions label { grid-column: span 2; }
             .stock-adjust-actions .stock-input { width: 100%; }
@@ -509,13 +515,20 @@
                             <button class="button" id="stockStepPlusOne" data-stock-step="1" type="button" disabled>+1</button>
                             <button class="button" id="stockStepPlusFive" data-stock-step="5" type="button" disabled>+5</button>
                         </div>
+                        <div class="price-editor">
+                            <label for="productPriceInput">سعر المنتج (ج.م)
+                                <input class="control" id="productPriceInput" type="number" min="0.01" step="any" inputmode="decimal" disabled>
+                            </label>
+                            <button class="button primary" id="saveProductPriceButton" type="button" disabled>حفظ السعر</button>
+                            <p class="status-message" id="priceMessage" role="status" aria-live="polite"></p>
+                        </div>
                         <span class="stock-selection-meta" id="stockSelectionMeta" aria-live="polite">اختر منتجاً لعرض الأنواع والمخزون</span>
                     </div>
                     <p class="status-message" id="stockMessage" role="status" aria-live="polite"></p>
                     <div class="table-wrap">
                         <table>
-                            <thead><tr><th>المنتج / الأنواع</th><th>المخزون</th><th>تحديد</th></tr></thead>
-                            <tbody id="stockTableBody"><tr><td class="empty" colspan="3">لا توجد بيانات بعد.</td></tr></tbody>
+                            <thead><tr><th>المنتج / الأنواع</th><th>السعر</th><th>المخزون</th><th>تحديد</th></tr></thead>
+                            <tbody id="stockTableBody"><tr><td class="empty" colspan="4">لا توجد بيانات بعد.</td></tr></tbody>
                         </table>
                     </div>
                 </article>
@@ -619,6 +632,7 @@
             stockAdjustments: [],
             selectedStockProductId: null,
             stockSelectionQuantity: null,
+            stockSelectionPrice: null,
             totalOrders: 0,
             recentOrders: 0,
             totalShares: 0,
@@ -630,6 +644,7 @@
             refreshing: false,
             dispatchSchemaReady: true,
             stockSchemaReady: true,
+            priceSchemaReady: true,
             dataErrors: {
                 orders: null,
                 orderCounts: null,
@@ -724,10 +739,14 @@
                 /permission denied|not authorized|invalid jwt/i.test(message)) {
                 return { kind: 'permission', label: 'RLS / دخول', row: 'حدّث الجلسة بعد تفعيل store_admin' };
             }
+            if (['42883', 'PGRST202'].includes(code) ||
+                /could not find the function|function .* does not exist|function .* not found/i.test(message)) {
+                return { kind: 'schema', label: 'RPC غير متاح', row: 'طبّق Migration الإدارة أو حدّث schema cache' };
+            }
             if (['42P01', '42703', 'PGRST204', 'PGRST205'].includes(code) ||
                 status === 404 ||
                 /does not exist|schema cache|column .* not found|relation .* not found/i.test(message)) {
-                return { kind: 'schema', label: 'Migration', row: 'طبّق migrations المطلوبة' };
+                return { kind: 'schema', label: 'Migration', row: 'تحقق من Migration الإدارة وschema cache' };
             }
             if (!status || status >= 500) {
                 return { kind: 'error', label: 'اتصال', row: 'تعذر الاتصال بقاعدة البيانات' };
@@ -1120,20 +1139,25 @@
         function renderStockSelection() {
             const productId = byId('stockProductSelect').value;
             const product = state.products.find(item => String(item.id) === productId);
-            const controls = [
+            const stockControls = [
                 'stockSetButton', 'stockDecreaseButton', 'stockIncreaseButton',
                 'stockStepMinusFive', 'stockStepMinusOne', 'stockStepPlusOne', 'stockStepPlusFive'
             ];
-            controls.forEach(id => { byId(id).disabled = !product || Boolean(state.dataErrors.products) || !state.stockSchemaReady; });
+            stockControls.forEach(id => { byId(id).disabled = !product || Boolean(state.dataErrors.products) || !state.stockSchemaReady; });
+            byId('productPriceInput').disabled = !product || Boolean(state.dataErrors.products);
+            byId('saveProductPriceButton').disabled = !product || Boolean(state.dataErrors.products) || !state.priceSchemaReady;
             if (!product) {
                 setText('stockSelectionMeta', state.dataErrors.products
                     ? 'تعذر تحميل المنتجات'
                     : state.stockSchemaReady ? 'اختر منتجاً لعرض الأنواع والمخزون' : 'Migration الإدارة مطلوبة');
                 state.selectedStockProductId = null;
                 state.stockSelectionQuantity = null;
+                state.stockSelectionPrice = null;
+                byId('productPriceInput').value = '';
                 return null;
             }
             const stock = safeNumber(product.stock_quantity);
+            const price = safeNumber(product.price);
             const variants = Array.isArray(product.variants)
                 ? product.variants.map(item => item && item.name).filter(Boolean)
                 : [];
@@ -1142,8 +1166,12 @@
             if (state.selectedStockProductId !== productId || state.stockSelectionQuantity !== stock) {
                 byId('stockSetQuantity').value = String(stock);
             }
+            if (state.selectedStockProductId !== productId || state.stockSelectionPrice !== price) {
+                byId('productPriceInput').value = String(product.price ?? '');
+            }
             state.selectedStockProductId = productId;
             state.stockSelectionQuantity = stock;
+            state.stockSelectionPrice = price;
             return product;
         }
 
@@ -1163,7 +1191,7 @@
                 state.selectedStockProductId = null;
                 setText('stockFilteredCount', '—');
                 renderStockSelection();
-                makeEmptyRow(body, 3, issue.row);
+                makeEmptyRow(body, 4, issue.row);
                 return;
             }
             state.products.forEach(product => {
@@ -1172,7 +1200,7 @@
                     : [];
                 const option = document.createElement('option');
                 option.value = String(product.id);
-                option.textContent = `${String(product.title || 'منتج')} · ${numberFormat.format(safeNumber(product.stock_quantity))} · ${variants.join('، ') || 'بلا أنواع'}`;
+                option.textContent = `${String(product.title || 'منتج')} · ${moneyFormat.format(safeNumber(product.price))} ج.م · ${numberFormat.format(safeNumber(product.stock_quantity))} · ${variants.join('، ') || 'بلا أنواع'}`;
                 selector.appendChild(option);
             });
             selector.value = state.products.some(item => String(item.id) === previousSelection) ? previousSelection : '';
@@ -1185,7 +1213,7 @@
             setText('stockFilteredCount', `${numberFormat.format(products.length)} منتج`);
             if (!products.length) {
                 setSourceState('productsDataState', state.products.length ? 'ready' : 'empty', state.products.length ? 'متاح' : 'فارغ');
-                makeEmptyRow(body, 3, state.products.length ? 'لا توجد نتائج' : 'لا توجد منتجات');
+                makeEmptyRow(body, 4, state.products.length ? 'لا توجد نتائج' : 'لا توجد منتجات');
                 return;
             }
             setSourceState('productsDataState', 'ready', 'متاح');
@@ -1203,6 +1231,7 @@
                 variants.textContent = variantNames.length ? `الأنواع: ${variantNames.join('، ')}` : 'لا توجد أنواع مسجلة';
                 info.append(title, variants);
                 row.appendChild(info);
+                makeCell(row, `${moneyFormat.format(safeNumber(product.price))} ج.م`);
                 const stock = safeNumber(product.stock_quantity);
                 const stockCell = makeCell(row, numberFormat.format(stock));
                 if (stock <= LOW_STOCK_THRESHOLD) stockCell.className = stock === 0 ? 'error-text' : 'warning-text';
@@ -1211,7 +1240,7 @@
                 selectButton.className = 'button stock-select-row';
                 selectButton.type = 'button';
                 selectButton.textContent = 'اختيار';
-                selectButton.setAttribute('aria-label', `اختيار ${product.title} لتعديل المخزون`);
+                selectButton.setAttribute('aria-label', `اختيار ${product.title} لتعديل السعر والمخزون`);
                 selectButton.addEventListener('click', () => {
                     selector.value = String(product.id);
                     renderStockSelection();
@@ -1480,12 +1509,13 @@
                 .select('id,product_id,product_title,previous_quantity,new_quantity,delta,reason,actor_id,created_at')
                 .order('created_at', { ascending: false })
                 .limit(100);
-            state.stockSchemaReady = !response.error;
+            state.stockSchemaReady = !response.error || classifyQueryError(response.error).kind !== 'schema';
             return response;
         }
 
         async function refreshDashboard() {
             if (!supabaseClient || state.refreshing || byId('dashboard').hidden) return;
+            state.priceSchemaReady = true;
             state.refreshing = true;
             byId('refreshButton').disabled = true;
             showMessage('dashboardMessage', 'جارٍ التحديث…', '');
@@ -1600,7 +1630,7 @@
 
         async function submitStockChange(product, mode, rawQuantity) {
             if (!state.stockSchemaReady) {
-                showMessage('stockMessage', 'طبّق migration الإدارة', 'error');
+                showMessage('stockMessage', 'Migration الإدارة مطلوبة أو schema cache قديم', 'error');
                 return;
             }
             const quantity = Number(rawQuantity);
@@ -1626,21 +1656,87 @@
                     p_reason: 'Dashboard stock adjustment'
                 });
                 if (error) throw error;
-                if (!data || Number(data.new_quantity) < 0) throw new Error('رد غير صالح من قاعدة البيانات');
+                const newQuantity = Number(data && data.new_quantity);
+                if (!Number.isSafeInteger(newQuantity) || newQuantity < 0) throw new Error('رد غير صالح من قاعدة البيانات');
                 const updatedProduct = state.products.find(item => Number(item.id) === Number(product.id));
-                if (updatedProduct) updatedProduct.stock_quantity = Number(data.new_quantity);
+                if (updatedProduct) updatedProduct.stock_quantity = newQuantity;
+                state.stockSelectionQuantity = newQuantity;
                 renderDashboard();
-                showMessage('stockMessage', `تم التحديث · ${numberFormat.format(data.previous_quantity)} ← ${numberFormat.format(data.new_quantity)}`, 'success');
                 await refreshDashboard();
+                if (state.dataErrors.products) {
+                    showMessage('stockMessage', 'تم حفظ المخزون؛ تعذر تحديث قائمة المنتجات', 'warning');
+                } else {
+                    showMessage('stockMessage', `تم التحديث · ${numberFormat.format(data.previous_quantity)} ← ${numberFormat.format(newQuantity)}`, 'success');
+                }
             } catch (error) {
                 console.error('Stock adjustment failed:', error);
                 const issue = classifyQueryError(error);
                 const message = issue.kind === 'permission'
                     ? 'فعّل store_admin ثم أعد تسجيل الدخول'
                     : issue.kind === 'schema'
-                        ? 'Migration الإدارة مطلوبة'
+                        ? issue.row
                         : 'تعذر تعديل المخزون';
                 showMessage('stockMessage', message, 'error');
+            }
+        }
+
+        async function submitProductPrice(product) {
+            if (!product) return;
+            if (!state.priceSchemaReady) {
+                showMessage('priceMessage', 'RPC السعر غير متاح؛ طبّق Migration أو حدّث schema cache', 'error');
+                return;
+            }
+            const price = Number(byId('productPriceInput').value);
+            if (!Number.isFinite(price) || price <= 0) {
+                showMessage('priceMessage', 'أدخل سعراً أكبر من صفر.', 'error');
+                return;
+            }
+            if (price === safeNumber(product.price)) {
+                showMessage('priceMessage', 'السعر لم يتغير.', 'warning');
+                return;
+            }
+            if (!window.confirm(`تأكيد تحديث سعر "${product.title}" إلى ${moneyFormat.format(price)} ج.م؟`)) return;
+
+            byId('saveProductPriceButton').disabled = true;
+            showMessage('priceMessage', 'جارٍ حفظ السعر…', '');
+            try {
+                const { data, error } = await supabaseClient.rpc('admin_update_product_price', {
+                    p_product_id: product.id,
+                    p_price: price
+                });
+                if (error) throw error;
+                const savedPrice = Number(data && data.new_price);
+                if (!Number.isFinite(savedPrice) || savedPrice <= 0) {
+                    throw new Error('رد غير صالح من قاعدة البيانات');
+                }
+
+                const updatedProduct = state.products.find(item => Number(item.id) === Number(product.id));
+                if (updatedProduct) updatedProduct.price = savedPrice;
+                state.stockSelectionPrice = savedPrice;
+                renderDashboard();
+                await refreshDashboard();
+                if (state.dataErrors.products) {
+                    showMessage('priceMessage', 'تم حفظ السعر؛ تعذر تحديث قائمة المنتجات', 'warning');
+                } else {
+                    showMessage('priceMessage', `تم حفظ السعر · ${moneyFormat.format(savedPrice)} ج.م`, 'success');
+                }
+            } catch (error) {
+                console.error('Product price update failed:', error);
+                const issue = classifyQueryError(error);
+                if (issue.kind === 'schema') {
+                    state.priceSchemaReady = false;
+                    renderStockSelection();
+                }
+                const message = issue.kind === 'permission'
+                    ? 'فعّل store_admin ثم أعد تسجيل الدخول'
+                    : issue.kind === 'schema'
+                        ? issue.row
+                        : error && error.code === '22023'
+                            ? 'السعر يجب أن يكون أكبر من صفر'
+                            : 'تعذر حفظ السعر';
+                showMessage('priceMessage', message, 'error');
+            } finally {
+                renderStockSelection();
             }
         }
 
@@ -1910,7 +2006,12 @@
         byId('stockSearch').addEventListener('input', renderStock);
         byId('mapAreaSearch').addEventListener('input', updateActiveFilterIndicator);
         byId('stockProductSelect').addEventListener('change', () => {
+            showMessage('priceMessage', '', '');
             renderStockSelection();
+        });
+        byId('saveProductPriceButton').addEventListener('click', () => {
+            const product = state.products.find(item => String(item.id) === byId('stockProductSelect').value);
+            if (product) submitProductPrice(product);
         });
         byId('stockSetButton').addEventListener('click', () => {
             const product = state.products.find(item => String(item.id) === byId('stockProductSelect').value);
