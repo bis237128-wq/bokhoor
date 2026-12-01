@@ -223,32 +223,32 @@
         .stock-row-actions { display: flex; gap: 6px; flex-wrap: wrap; }
         .stock-row-actions .button { min-height: 34px; padding: 4px 9px; }
         .variant-list { color: var(--muted); font-size: 12px; max-width: 280px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        .chart-box { min-height: 0; }
-        .activity-layout { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(270px, .92fr); gap: 14px; align-items: stretch; }
-        .activity-insights { min-width: 0; display: grid; align-content: start; gap: 10px; padding: 13px; background: linear-gradient(145deg, #182533, #121c27); border: 1px solid rgba(163, 183, 205, .14); border-radius: 10px; }
-        .activity-insights-head, .activity-summary-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-        .activity-insights-head h3, .activity-summary-head h3 { margin: 0; font-size: 15px; }
-        .activity-insights-note { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.5; }
-        .activity-rates { display: grid; gap: 9px; }
-        .activity-rate { --rate-accent: var(--gold); min-width: 0; padding: 10px 11px; background: rgba(255, 255, 255, .018); border: 1px solid rgba(163, 183, 205, .1); border-radius: 9px; }
-        .activity-rate[data-rate-kind="shares"] { --rate-accent: var(--green); }
-        .activity-rate-header { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
-        .activity-rate-label { min-width: 0; color: #d7e0e8; font-size: 12px; font-weight: 700; }
-        .activity-rate-value { flex: 0 0 auto; color: var(--rate-accent); font-size: clamp(18px, 2vw, 23px); font-weight: 900; font-variant-numeric: tabular-nums; direction: ltr; unicode-bidi: isolate; }
-        .activity-rate-track { display: block; height: 7px; margin: 8px 0 6px; overflow: hidden; background: rgba(255, 255, 255, .08); border-radius: 6px; }
-        .activity-rate-fill { display: block; width: 0; height: 100%; background: var(--rate-accent); border-radius: inherit; transition: width .3s ease; }
-        .activity-rate-context { color: var(--muted); font-size: 10px; }
-        .activity-rate-scale { display: flex; justify-content: space-between; gap: 8px; color: var(--muted); font-size: 10px; }
-        .activity-summary { min-width: 0; display: grid; align-content: start; gap: 8px; }
-        .activity-summary-caption { color: var(--muted); font-size: 10px; }
-        .summary-table { width: 100%; min-width: 0; table-layout: fixed; }
-        .summary-table th, .summary-table td { padding: 9px 7px; }
-        .summary-table tbody tr + tr td { border-top: 1px solid rgba(163, 183, 205, .08); }
-        .summary-table th:first-child { width: 42%; }
-        .summary-table th:nth-child(2) { width: 23%; text-align: center; }
-        .summary-table th:last-child, .summary-table td:last-child { width: 35%; text-align: center; }
-        .numeric-cell { text-align: center; }
-        .numeric-value { display: inline-block; direction: ltr; unicode-bidi: isolate; white-space: nowrap; }
+        .activity-operations { min-height: 0; }
+        .restock-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin: 2px 0 12px; }
+        .restock-head h3 { margin: 0 0 3px; font-size: 15px; }
+        .restock-subtitle { color: var(--muted); font-size: 11px; }
+        .restock-subtitle bdi, .restock-more { font-variant-numeric: tabular-nums; }
+        .restock-list { display: grid; gap: 8px; }
+        .restock-item { --stock-accent: var(--orange); min-width: 0; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(150px, .8fr) auto; align-items: center; gap: 12px; padding: 10px 12px; background: linear-gradient(145deg, #182533, #121c27); border: 1px solid rgba(163, 183, 205, .13); border-inline-start: 3px solid var(--stock-accent); border-radius: 9px; transition: border-color .16s ease, background-color .16s ease; }
+        .restock-item[data-stock-state="out"] { --stock-accent: var(--red); }
+        .restock-item:hover { border-color: color-mix(in srgb, var(--stock-accent) 48%, var(--line)); }
+        .restock-product { min-width: 0; display: grid; grid-template-columns: 30px minmax(0, 1fr); align-items: center; gap: 9px; }
+        .restock-rank { width: 30px; height: 30px; display: grid; place-items: center; color: var(--stock-accent); background: color-mix(in srgb, var(--stock-accent) 10%, transparent); border-radius: 8px; font-size: 12px; font-weight: 800; font-variant-numeric: tabular-nums; direction: ltr; }
+        .restock-product-info { min-width: 0; }
+        .restock-title { display: block; overflow: hidden; color: var(--text); font-size: 13px; font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
+        .restock-variants { display: block; overflow: hidden; color: var(--muted); font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+        .restock-level { min-width: 0; }
+        .restock-level-label { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 5px; color: var(--muted); font-size: 10px; }
+        .restock-quantity { color: var(--text); font-size: 11px; font-weight: 700; font-variant-numeric: tabular-nums; direction: ltr; unicode-bidi: isolate; white-space: nowrap; }
+        .restock-track { display: block; height: 7px; overflow: hidden; background: rgba(255, 255, 255, .08); border-radius: 6px; }
+        .restock-fill { display: block; height: 100%; background: var(--stock-accent); border-radius: inherit; transition: width .25s ease; }
+        .restock-status { justify-self: start; }
+        .restock-status.bad { color: var(--red); border-color: rgba(255, 119, 119, .4); }
+        .restock-status.warn { color: var(--orange); border-color: rgba(255, 196, 107, .4); }
+        .restock-empty { display: grid; gap: 4px; place-content: center; min-height: 120px; padding: 18px; color: var(--muted); text-align: center; background: rgba(255, 255, 255, .015); border: 1px dashed rgba(163, 183, 205, .18); border-radius: 9px; }
+        .restock-empty strong { color: var(--text); font-size: 14px; }
+        .restock-footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; }
+        .restock-more { min-width: 0; flex: 1 1 auto; color: var(--muted); font-size: 10px; line-height: 1.45; }
         .activity-list { display: grid; gap: 6px; max-height: 340px; overflow: auto; }
         .activity-item { border: 1px solid rgba(201,168,76,.12); border-radius: 8px; padding: 7px 9px; display: grid; grid-template-columns: 1fr auto; gap: 8px; }
         .activity-item small { color: var(--muted); }
@@ -323,7 +323,6 @@
         }
         @media (max-width: 1000px) {
             .two-col { grid-template-columns: 1fr; }
-            .activity-layout { grid-template-columns: minmax(0, 1.2fr) minmax(250px, .8fr); }
         }
         @media (max-width: 900px) {
             .dashboard-layout, .dashboard-layout.sidebar-collapsed { display: block; }
@@ -362,7 +361,12 @@
             .kpi { min-height: 112px; padding: 12px; }
             .kpi-value { font-size: 24px; }
             .dashboard-footer { grid-template-columns: 1fr; gap: 3px; }
-            .activity-layout { grid-template-columns: 1fr; }
+            .restock-head { align-items: center; }
+            .restock-item { grid-template-columns: minmax(0, 1fr) auto; gap: 8px 10px; padding: 9px; }
+            .restock-product { grid-column: 1; grid-row: 1; }
+            .restock-status { grid-column: 2; grid-row: 1; }
+            .restock-level { grid-column: 1 / -1; grid-row: 2; }
+            .restock-footer { align-items: flex-start; }
             .stock-adjuster { grid-template-columns: 1fr; }
             .stock-selection-meta { grid-column: auto; }
             .price-editor { grid-column: auto; align-items: stretch; }
@@ -378,9 +382,9 @@
         }
         @media (prefers-reduced-motion: reduce) {
             html { scroll-behavior: auto; }
-            .sidebar-link, .button, .kpi, tbody tr, .sidebar-link::before, .kpi::before, .button::before,
-            .dashboard-main [data-nav-section].view-enter, .value-updated, .activity-rate-fill { animation: none !important; transition: none !important; }
-            .sidebar-link:hover, .button:hover:not(:disabled), .kpi:hover, tbody tr:hover { transform: none !important; }
+            .sidebar-link, .button, .kpi, .restock-item, tbody tr, .sidebar-link::before, .kpi::before, .button::before,
+            .dashboard-main [data-nav-section].view-enter, .value-updated, .restock-fill { animation: none !important; transition: none !important; }
+            .sidebar-link:hover, .button:hover:not(:disabled), .kpi:hover, .restock-item:hover, tbody tr:hover { transform: none !important; }
         }
     </style>
 </head>
@@ -465,32 +469,16 @@
             </section>
 
             <section class="grid two-col" id="overviewSection" data-nav-section tabindex="-1">
-                <article class="panel chart-box">
-                    <div class="section-head"><h2>النشاط</h2><span class="badge" id="chartPeriod">30 يوماً</span></div>
-                    <div class="activity-layout">
-                        <section class="activity-insights" aria-label="مقارنة الطلبات والمشاركات بالزوار">
-                            <div class="activity-insights-head"><h3>معدلات مقارنة</h3><span class="badge">الفترة نفسها</span></div>
-                            <p class="activity-insights-note">العدد ÷ الزوار الفريدين. مقارنة إجمالية؛ لا تربط السجلات كل طلب بزائر بعينه.</p>
-                            <div class="activity-rates" id="activityRates" aria-live="polite">
-                                <article class="activity-rate" data-rate-kind="orders"><div class="activity-rate-header"><strong class="activity-rate-label">الطلبات إلى الزوار</strong><bdi class="activity-rate-value" dir="ltr">—</bdi></div><div class="activity-rate-track"><span class="activity-rate-fill"></span></div><div class="activity-rate-context">عدد الطلبات ÷ الزوار الفريدين</div></article>
-                                <article class="activity-rate" data-rate-kind="shares"><div class="activity-rate-header"><strong class="activity-rate-label">المشاركات إلى الزوار</strong><bdi class="activity-rate-value" dir="ltr">—</bdi></div><div class="activity-rate-track"><span class="activity-rate-fill"></span></div><div class="activity-rate-context">عدد المشاركات ÷ الزوار الفريدين</div></article>
-                            </div>
-                            <div class="activity-rate-scale"><span>القيمة المكتوبة هي المعدل الفعلي</span><span>الشريط نسبةً للأعلى</span></div>
-                        </section>
-                        <div class="activity-summary">
-                            <div class="activity-summary-head"><h3>ملخص المصدر</h3></div>
-                            <span class="activity-summary-caption">الحصة من مجموع الأعداد الثلاثة</span>
-                            <div class="table-wrap">
-                                <table class="summary-table">
-                                    <thead><tr><th>المصدر</th><th>العدد</th><th>الحصة</th></tr></thead>
-                                    <tbody id="activitySummaryBody">
-                                        <tr><td>طلبات</td><td>—</td><td>—</td></tr>
-                                        <tr><td>زوار فريدون</td><td>—</td><td>—</td></tr>
-                                        <tr><td>مشاركات</td><td>—</td><td>—</td></tr>
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
+                <article class="panel activity-operations">
+                    <div class="section-head"><h2>النشاط</h2><span class="badge">لقطة المخزون الحالي</span></div>
+                    <div class="restock-head">
+                        <div><h3>أولوية إعادة التوريد</h3><span class="restock-subtitle">الأقل مخزوناً أولاً · حد التنبيه <bdi id="restockThresholdLabel" dir="ltr">5</bdi> وحدات</span></div>
+                        <span class="source-state" id="restockDataState" data-state="empty" role="status">بانتظار البيانات</span>
+                    </div>
+                    <div class="restock-list" id="restockPriorityList"></div>
+                    <div class="restock-footer">
+                        <span class="restock-more" id="restockMore" hidden></span>
+                        <a class="button" href="#stock">إدارة المخزون</a>
                     </div>
                 </article>
                 <article class="panel">
@@ -658,6 +646,7 @@
         const REFRESH_INTERVAL_MS = 30_000;
         const DATA_LIMIT = 1_000;
         const LOW_STOCK_THRESHOLD = 5;
+        const RESTOCK_PREVIEW_LIMIT = 6;
         const DASHBOARD_VIEW_HASHES = Object.freeze({
             overviewSection: 'home',
             ordersSection: 'orders',
@@ -724,8 +713,7 @@
         const outsideAlexandriaTerms = ['القاهرة', 'القاهره', 'الجيزة', 'الجيزه', 'طنطا', 'دمنهور', 'كفر الشيخ', 'مطروح', 'المنصورة', 'المنصوره', 'أسيوط', 'اسيوط'];
         const arabicDate = new Intl.DateTimeFormat('ar-EG', { dateStyle: 'medium', timeStyle: 'short' });
         const numberFormat = new Intl.NumberFormat('ar-EG');
-        const percentageFormat = new Intl.NumberFormat('ar-EG', { maximumFractionDigits: 1 });
-        const rateFormat = new Intl.NumberFormat('ar-EG', { minimumFractionDigits: 1, maximumFractionDigits: 2 });
+        const ltrNumberFormat = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 });
         const moneyFormat = new Intl.NumberFormat('ar-EG', { maximumFractionDigits: 2 });
 
         const byId = id => document.getElementById(id);
@@ -1079,92 +1067,135 @@
             showMessage('mapLookupResult', `${area.name} · ${numberFormat.format(matches)} طلب`, '');
         }
 
-        function renderActivityComparison(values) {
-            const knownValues = values.map(item =>
-                Number.isFinite(item.value) && item.value >= 0 ? item.value : null
-            );
-            const complete = knownValues.every(value => value !== null);
-            const total = complete ? knownValues.reduce((sum, value) => sum + value, 0) : null;
-            const visitors = knownValues[1];
-            const comparisons = [
-                { key: 'orders', index: 0, label: 'الطلبات إلى الزوار', context: 'عدد الطلبات ÷ الزوار الفريدين' },
-                { key: 'shares', index: 2, label: 'المشاركات إلى الزوار', context: 'عدد المشاركات ÷ الزوار الفريدين' }
-            ].map(item => {
-                const numerator = knownValues[item.index];
-                const rate = numerator !== null && visitors !== null && visitors > 0
-                    ? numerator / visitors * 100
-                    : null;
-                return { ...item, numerator, rate };
-            });
-            const maxRate = Math.max(0, ...comparisons.map(item => item.rate ?? 0));
-            const ratesRoot = byId('activityRates');
-            ratesRoot.replaceChildren();
-            comparisons.forEach(item => {
-                const card = document.createElement('article');
-                card.className = 'activity-rate';
-                card.dataset.rateKind = item.key;
+        function renderRestockPriority() {
+            const root = byId('restockPriorityList');
+            const more = byId('restockMore');
+            root.replaceChildren();
+            more.hidden = true;
+            setText('restockThresholdLabel', numberFormat.format(LOW_STOCK_THRESHOLD));
 
-                const header = document.createElement('div');
-                header.className = 'activity-rate-header';
-                const label = document.createElement('strong');
-                label.className = 'activity-rate-label';
-                label.textContent = item.label;
-                const value = document.createElement('bdi');
-                value.className = 'activity-rate-value';
-                value.dir = 'ltr';
-                value.textContent = item.rate === null ? '—' : `${rateFormat.format(item.rate)}%`;
-                header.append(label, value);
+            const addNotice = (titleText, detailText) => {
+                const notice = document.createElement('div');
+                notice.className = 'restock-empty';
+                const title = document.createElement('strong');
+                title.textContent = titleText;
+                const detail = document.createElement('span');
+                detail.textContent = detailText;
+                notice.append(title, detail);
+                root.appendChild(notice);
+            };
 
+            if (state.dataErrors.products) {
+                const issue = classifyQueryError(state.dataErrors.products);
+                setSourceState('restockDataState', issue.kind, issue.label);
+                addNotice(issue.label, issue.row);
+                return;
+            }
+            if (!state.products.length) {
+                setSourceState('restockDataState', 'empty', 'لا توجد منتجات');
+                addNotice('لا توجد بيانات منتجات', 'ستظهر أولوية التجديد بعد تحميل المخزون.');
+                return;
+            }
+
+            const productStocks = state.products.map(product => ({
+                product,
+                stock: Number(product.stock_quantity),
+                valid: product.stock_quantity !== null &&
+                    product.stock_quantity !== '' &&
+                    Number.isFinite(Number(product.stock_quantity)) &&
+                    Number(product.stock_quantity) >= 0
+            }));
+            const validProducts = productStocks.filter(item => item.valid);
+            const invalidCount = productStocks.length - validProducts.length;
+            const priorities = validProducts
+                .filter(item => item.stock <= LOW_STOCK_THRESHOLD)
+                .sort((left, right) =>
+                    left.stock - right.stock ||
+                    String(left.product.title || '').localeCompare(String(right.product.title || ''), 'ar-EG')
+                );
+
+            if (!priorities.length) {
+                if (invalidCount) {
+                    setSourceState('restockDataState', 'partial', 'كميات غير مكتملة');
+                    addNotice('تعذر ترتيب بعض المنتجات', `${numberFormat.format(invalidCount)} منتج بلا كمية صالحة.`);
+                } else {
+                    setSourceState('restockDataState', 'ready', 'المخزون مستقر');
+                    addNotice('لا توجد منتجات عند حد التجديد', `كل الكميات المسجلة أعلى من ${numberFormat.format(LOW_STOCK_THRESHOLD)} وحدات.`);
+                }
+                return;
+            }
+
+            setSourceState('restockDataState', 'partial', invalidCount ? 'بيانات جزئية' : 'أولوية تجديد');
+            priorities.slice(0, RESTOCK_PREVIEW_LIMIT).forEach((item, index) => {
+                const { product, stock } = item;
+                const row = document.createElement('article');
+                row.className = 'restock-item';
+                row.dataset.stockState = stock === 0 ? 'out' : 'low';
+
+                const productCell = document.createElement('div');
+                productCell.className = 'restock-product';
+                const rank = document.createElement('span');
+                rank.className = 'restock-rank';
+                rank.textContent = numberFormat.format(index + 1);
+                const productInfo = document.createElement('div');
+                productInfo.className = 'restock-product-info';
+                const title = document.createElement('strong');
+                title.className = 'restock-title';
+                title.textContent = String(product.title || 'منتج دون اسم');
+                title.title = title.textContent;
+                const variants = Array.isArray(product.variants)
+                    ? product.variants.map(variant => variant && variant.name).filter(Boolean)
+                    : [];
+                const variantLabel = document.createElement('span');
+                variantLabel.className = 'restock-variants';
+                variantLabel.textContent = variants.length ? variants.join('، ') : 'منتج موحد';
+                variantLabel.title = variantLabel.textContent;
+                productInfo.append(title, variantLabel);
+                productCell.append(rank, productInfo);
+
+                const level = document.createElement('div');
+                level.className = 'restock-level';
+                const levelLabel = document.createElement('div');
+                levelLabel.className = 'restock-level-label';
+                const levelName = document.createElement('span');
+                levelName.textContent = 'المتاح / حد التنبيه';
+                const quantity = document.createElement('bdi');
+                quantity.className = 'restock-quantity';
+                quantity.dir = 'ltr';
+                quantity.textContent = `${ltrNumberFormat.format(stock)} / ${ltrNumberFormat.format(LOW_STOCK_THRESHOLD)}`;
+                levelLabel.append(levelName, quantity);
                 const track = document.createElement('span');
-                track.className = 'activity-rate-track';
+                track.className = 'restock-track';
+                track.title = `${numberFormat.format(stock)} من ${numberFormat.format(LOW_STOCK_THRESHOLD)} وحدات`;
                 track.setAttribute('aria-hidden', 'true');
                 const fill = document.createElement('span');
-                fill.className = 'activity-rate-fill';
-                fill.style.width = item.rate === null || maxRate === 0
-                    ? '0%'
-                    : `${item.rate / maxRate * 100}%`;
+                fill.className = 'restock-fill';
+                fill.style.width = `${Math.max(0, Math.min(stock / LOW_STOCK_THRESHOLD * 100, 100))}%`;
                 track.appendChild(fill);
+                level.append(levelLabel, track);
 
-                const context = document.createElement('div');
-                context.className = 'activity-rate-context';
-                context.textContent = visitors === null || item.numerator === null
-                    ? 'بيانات الفترة غير مكتملة'
-                    : visitors === 0
-                        ? 'لا يوجد زوار في الفترة لاحتساب المعدل'
-                        : item.context;
-                card.title = item.rate === null
-                    ? context.textContent
-                    : `الحساب: ${numberFormat.format(item.numerator)} ÷ ${numberFormat.format(visitors)} × 100 = ${rateFormat.format(item.rate)}%`;
-                card.append(header, track, context);
-                ratesRoot.appendChild(card);
+                const status = document.createElement('span');
+                status.className = `badge restock-status ${stock === 0 ? 'bad' : 'warn'}`;
+                status.textContent = stock === 0
+                    ? 'نفد'
+                    : stock === LOW_STOCK_THRESHOLD
+                        ? 'بلغ الحد'
+                        : 'منخفض';
+                row.append(productCell, level, status);
+                root.appendChild(row);
             });
 
-            const summaryBody = byId('activitySummaryBody');
-            summaryBody.replaceChildren();
-            values.forEach((item, index) => {
-                const value = knownValues[index];
-                const row = document.createElement('tr');
-                makeCell(row, item.label);
-                makeCell(row, value === null ? '—' : numberFormat.format(value), 'numeric-cell');
-                const percentageCell = document.createElement('td');
-                percentageCell.className = 'numeric-cell';
-                const percentage = complete && total > 0
-                    ? value / total * 100
-                    : complete
-                        ? 0
-                        : null;
-                if (percentage === null) {
-                    percentageCell.textContent = '—';
-                } else {
-                    const percentageValue = document.createElement('bdi');
-                    percentageValue.className = 'numeric-value';
-                    percentageValue.dir = 'ltr';
-                    percentageValue.textContent = `${percentageFormat.format(percentage)}%`;
-                    percentageCell.appendChild(percentageValue);
-                }
-                row.appendChild(percentageCell);
-                summaryBody.appendChild(row);
-            });
+            const notes = [];
+            if (priorities.length > RESTOCK_PREVIEW_LIMIT) {
+                notes.push(`يعرض أعلى ${numberFormat.format(RESTOCK_PREVIEW_LIMIT)} أولويات من أصل ${numberFormat.format(priorities.length)}.`);
+            }
+            if (invalidCount) {
+                notes.push(`${numberFormat.format(invalidCount)} منتج بلا كمية صالحة، واستُبعد من الترتيب.`);
+            }
+            if (notes.length) {
+                more.hidden = false;
+                more.textContent = notes.join(' ');
+            }
         }
 
         function renderOrders() {
@@ -1509,40 +1540,28 @@
         function renderDashboard() {
             const lowStock = state.products.filter(product => safeNumber(product.stock_quantity) > 0 && safeNumber(product.stock_quantity) <= LOW_STOCK_THRESHOLD).length;
             const outOfStock = state.products.filter(product => safeNumber(product.stock_quantity) === 0).length;
-            const activityValues = [
-                { key: 'orders', label: 'طلبات', value: state.recentOrders },
-                {
-                    key: 'visitors',
-                    label: 'زوار فريدون',
-                    value: state.lastResults.visitorsInRange?.error
-                        ? null
-                        : (state.lastResults.visitorsInRange?.count ?? 0)
-                },
-                {
-                    key: 'shares',
-                    label: 'مشاركات',
-                    value: state.lastResults.sharesInRange?.error
-                        ? null
-                        : (state.lastResults.sharesInRange?.count ?? 0)
-                }
-            ];
+            const visitorsInRange = state.lastResults.visitorsInRange?.error
+                ? null
+                : (state.lastResults.visitorsInRange?.count ?? 0);
+            const sharesInRange = state.lastResults.sharesInRange?.error
+                ? null
+                : (state.lastResults.sharesInRange?.count ?? 0);
             const periodLabel = `آخر ${byId('timeframeSelect').value} يوماً`;
             setText('kpiTotalOrders', state.totalOrders === null ? '—' : numberFormat.format(state.totalOrders));
             setText('kpiRecentOrders', state.recentOrders === null ? '—' : numberFormat.format(state.recentOrders));
             setText('kpiRangeLabel', periodLabel);
             setText('kpiLowStock', state.dataErrors.products ? '—' : numberFormat.format(lowStock));
             setText('kpiOutOfStock', state.dataErrors.products ? '—' : numberFormat.format(outOfStock));
-            setText('kpiVisitors', activityValues[1].value === null ? '—' : numberFormat.format(activityValues[1].value));
-            setText('kpiShares', activityValues[2].value === null ? '—' : numberFormat.format(activityValues[2].value));
+            setText('kpiVisitors', visitorsInRange === null ? '—' : numberFormat.format(visitorsInRange));
+            setText('kpiShares', sharesInRange === null ? '—' : numberFormat.format(sharesInRange));
             setText('kpiVisitorsSub', periodLabel);
             setText('kpiSharesSub', periodLabel);
             const now = new Date();
             setText('lastSync', `آخر مزامنة: ${arabicDate.format(now)}`);
-            setText('chartPeriod', periodLabel);
             const schemaReady = state.dispatchSchemaReady && state.stockSchemaReady;
             setText('schemaNotice', schemaReady ? 'جاهز' : 'مطلوب');
             byId('schemaNotice').closest('.status-item').dataset.state = schemaReady ? 'ready' : 'warning';
-            renderActivityComparison(activityValues);
+            renderRestockPriority();
             renderOrders();
             renderStock();
             renderStockActivity();
