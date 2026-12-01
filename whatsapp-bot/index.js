@@ -35,6 +35,10 @@ export function normalizePhone(value) {
   return /^[1-9]\d{7,14}$/.test(normalized) ? normalized : null;
 }
 
+export function shouldDisplayQr(value = process.env.SHOW_WHATSAPP_QR) {
+  return String(value ?? "true").toLowerCase() !== "false";
+}
+
 function getEncryptionKey(value) {
   if (!/^[\da-f]{64}$/i.test(value ?? "")) {
     throw new Error("SESSION_ENCRYPTION_KEY must be exactly 64 hexadecimal characters");
@@ -288,8 +292,12 @@ async function connectWhatsApp() {
         logger.info("WhatsApp connection is ready");
       } else if (update.qr) {
         connectionStatus = "qr_ready";
-        logger.info("Scan the WhatsApp QR code shown below");
-        qrcode.generate(update.qr, { small: true });
+        if (shouldDisplayQr()) {
+          logger.info("Scan the WhatsApp QR code shown below");
+          qrcode.generate(update.qr, { small: true });
+        } else {
+          logger.info("WhatsApp QR output is disabled");
+        }
       } else if (update.connection === "connecting") {
         connectionStatus = "connecting";
       } else if (update.connection === "close") {

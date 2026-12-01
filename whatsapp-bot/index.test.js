@@ -5,6 +5,7 @@ import {
   encryptAuthState,
   formatWelcomeMessage,
   normalizePhone,
+  shouldDisplayQr,
 } from "./index.js";
 
 const encryptionKey = Buffer.alloc(32, 7);
@@ -14,6 +15,11 @@ test("normalizes Egyptian numbers and accepts international E.164 numbers", () =
   assert.equal(normalizePhone("+20 101 234 5678"), "201012345678");
   assert.equal(normalizePhone("+971 50 123 4567"), "971501234567");
   assert.equal(normalizePhone("123"), null);
+});
+
+test("can suppress QR output for the local startup script", () => {
+  assert.equal(shouldDisplayQr("false"), false);
+  assert.equal(shouldDisplayQr("true"), true);
 });
 
 test("encrypted session state round-trips Buffers and rejects tampering", () => {
