@@ -14,7 +14,6 @@ import { createClient } from "@supabase/supabase-js";
 import pino from "pino";
 import qrcode from "qrcode-terminal";
 
-const welcomeDelayMs = 2_000;
 const authSessionId = "primary";
 
 export function normalizePhone(value) {
@@ -365,7 +364,6 @@ function createApp(apiKey) {
       });
     }
 
-    await new Promise((resolvePromise) => setTimeout(resolvePromise, welcomeDelayMs));
     if (connectionStatus !== "connected" || !activeSocket) {
       return response.status(503).json({ ok: false, error: "WhatsApp disconnected before sending" });
     }

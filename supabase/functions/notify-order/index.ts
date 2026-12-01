@@ -2,7 +2,6 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const allowedOrigin = Deno.env.get("STORE_ORIGIN") ?? "";
 const ultraMsgEndpoint = "https://api.ultramsg.com/instance195765/messages/chat";
-const customerWelcomeDelayMs = 2_000;
 const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
@@ -318,7 +317,6 @@ Deno.serve(async (request) => {
         signal: AbortSignal.timeout(30_000),
       });
     } else {
-      await new Promise((resolve) => setTimeout(resolve, customerWelcomeDelayMs));
       const formData = new URLSearchParams({
         token: ultraMsgToken,
         to: phone,
