@@ -239,6 +239,7 @@
         .restock-title { display: block; overflow: hidden; color: var(--text); font-size: 13px; font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
         .restock-variants { display: block; overflow: hidden; color: var(--muted); font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
         .restock-price { display: block; color: var(--blue); font-size: 10px; font-variant-numeric: tabular-nums; }
+        .restock-demand-count { font-variant-numeric: tabular-nums; }
         .restock-level { min-width: 0; }
         .restock-level-label { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 5px; color: var(--muted); font-size: 10px; }
         .restock-quantity { color: var(--text); font-size: 11px; font-weight: 700; font-variant-numeric: tabular-nums; direction: ltr; unicode-bidi: isolate; white-space: nowrap; }
@@ -663,6 +664,8 @@
         const state = {
             products: [],
             orders: [],
+            orderItems: [],
+            orderItemsError: null,
             shares: [],
             analytics: [],
             visitorCoordinates: [],
@@ -1117,42 +1120,88 @@
                     String(left.product.title || '').localeCompare(String(right.product.title || ''), 'ar-EG')
                 );
             const usingRestockPriorities = priorities.length > 0;
-            const rankedProducts = usingRestockPriorities
-                ? priorities
-                : validProducts.slice().sort((left, right) =>
-                    right.stock - left.stock ||
-                    String(left.product.title || '').localeCompare(String(right.product.title || ''), 'ar-EG')
-                );
-
-            if (!rankedProducts.length) {
-                setSourceState('restockDataState', invalidCount ? 'partial' : 'empty', invalidCount ? 'كميات غير مكتملة' : 'لا توجد كميات');
-                addNotice(
-                    invalidCount ? 'تعذر ترتيب المخزون' : 'لا توجد كميات مسجلة',
-                    invalidCount
-                        ? `${numberFormat.format(invalidCount)} منتج بلا كمية صالحة.`
-                        : 'تظهر مقارنة المنتجات بعد تسجيل كمياتها.'
-                );
-                return;
+            let rankedProducts;
+            let displayMode = 'demand';
+            let demandStats = null;
+            if (usingRestockPriorities) {
+                displayMode = 'restock';
+                rankedProducts = priorities;
+            } else {
+                if (state.orderItemsError) {
+                    const issue = classifyQueryError(state.orderItemsError);
+                    setText('restockTitle', 'الأكثر طلباً');
+                    setText('restockSubtitle', 'يتطلب بيانات أصناف الطلبات');
+                    setSourceState('restockDataState', issue.kind, issue.label);
+                    addNotice(issue.label, issue.row);
+                    return;
+                }
+                if (!state.orderItems.length) {
+                    const hasOrders = state.orders.length > 0 || state.totalOrders > 0;
+                    setText('restockTitle', 'الأكثر طلباً');
+                    setText('restockSubtitle', 'ترتيب حسب عدد الطلبات المحتوية على المنتج');
+                    setSourceState('restockDataState', 'empty', hasOrders ? 'لا توجد تفاصيل أصناف' : 'لا توجد طلبات');
+                    addNotice(
+                        hasOrders ? 'لا تتوفر أصناف للترتيب' : 'لا توجد طلبات محمّلة',
+                        'لن نعرض ترتيباً أو أعداداً افتراضية دون بيانات أصناف.'
+                    );
+                    return;
+                }
+                demandStats = countOrdersByProduct(state.products, state.orderItems);
+                rankedProducts = validProducts
+                    .map(item => ({ ...item, orderCount: demandStats.counts.get(String(item.product.id)) || 0 }))
+                    .filter(item => item.orderCount > 0)
+                    .sort((left, right) =>
+                        right.orderCount - left.orderCount ||
+                        right.stock - left.stock ||
+                        String(left.product.title || '').localeCompare(String(right.product.title || ''), 'ar-EG')
+                    );
+                if (!rankedProducts.length) {
+                    setText('restockTitle', 'الأكثر طلباً');
+                    setText('restockSubtitle', 'ترتيب حسب عدد الطلبات المحتوية على المنتج');
+                    if (demandStats.matchedOrders && invalidCount) {
+                        setSourceState('restockDataState', 'partial', 'كميات غير مكتملة');
+                        addNotice(
+                            'تعذر ترتيب كميات المنتجات المطلوبة',
+                            `${numberFormat.format(invalidCount)} منتج بلا كمية صالحة؛ لم يُعرض ترتيب مخمّن.`
+                        );
+                    } else {
+                        setSourceState('restockDataState', 'empty', 'لا توجد مطابقة');
+                        addNotice(
+                            'لا توجد أصناف مطابقة للمنتجات الحالية',
+                            'لم يُعرض ترتيب مخمّن؛ تحقق من معرّفات المنتجات والأنواع في تفاصيل الطلبات.'
+                        );
+                    }
+                    return;
+                }
             }
 
-            const maxStock = Math.max(...rankedProducts.map(item => item.stock));
-            setText('restockTitle', usingRestockPriorities ? 'أولوية إعادة التوريد' : 'الأعلى مخزوناً');
+            const maxValue = displayMode === 'restock'
+                ? LOW_STOCK_THRESHOLD
+                : Math.max(...rankedProducts.map(item => item.orderCount));
+            const loadedOrderCount = state.orderItems.length;
+            const matchedOrderCount = demandStats ? demandStats.matchedOrders : 0;
+            const incompleteOrderCount = demandStats
+                ? Math.max(0, loadedOrderCount - matchedOrderCount)
+                : 0;
+            setText('restockTitle', displayMode === 'restock' ? 'أولوية إعادة التوريد' : 'الأكثر طلباً');
             setText(
                 'restockSubtitle',
-                usingRestockPriorities
+                displayMode === 'restock'
                     ? `الأقل مخزوناً أولاً · حد التنبيه ${numberFormat.format(LOW_STOCK_THRESHOLD)} وحدات`
-                    : `ترتيب تنازلي حسب الكمية · مقارنة الأسعار الحالية`
+                    : `عدد الطلبات المحتوية على المنتج · ضمن ${numberFormat.format(loadedOrderCount)} طلب محمّل`
             );
             setSourceState(
                 'restockDataState',
-                invalidCount ? 'partial' : 'ready',
-                invalidCount ? 'بيانات جزئية' : usingRestockPriorities ? 'أولوية تجديد' : 'المخزون مستقر'
+                invalidCount || incompleteOrderCount ? 'partial' : 'ready',
+                displayMode === 'restock'
+                    ? invalidCount ? 'بيانات جزئية' : 'أولوية تجديد'
+                    : invalidCount || incompleteOrderCount ? 'بيانات جزئية' : 'الأكثر طلباً'
             );
             rankedProducts.slice(0, RESTOCK_PREVIEW_LIMIT).forEach((item, index) => {
-                const { product, stock } = item;
+                const { product, stock, orderCount = 0 } = item;
                 const row = document.createElement('article');
                 row.className = 'restock-item';
-                row.dataset.stockState = usingRestockPriorities
+                row.dataset.stockState = displayMode === 'restock'
                     ? stock === 0 ? 'out' : 'low'
                     : 'healthy';
 
@@ -1181,7 +1230,9 @@
                     product.price !== '' &&
                     Number.isFinite(priceValue) &&
                     priceValue >= 0;
-                price.textContent = `السعر: ${validPrice ? `${moneyFormat.format(priceValue)} ج.م` : 'غير متاح'}`;
+                price.textContent = displayMode === 'demand'
+                    ? `المتاح: ${numberFormat.format(stock)} · السعر: ${validPrice ? `${moneyFormat.format(priceValue)} ج.م` : 'غير متاح'}`
+                    : `السعر: ${validPrice ? `${moneyFormat.format(priceValue)} ج.م` : 'غير متاح'}`;
                 productInfo.append(title, variantLabel, price);
                 productCell.append(rank, productInfo);
 
@@ -1190,36 +1241,38 @@
                 const levelLabel = document.createElement('div');
                 levelLabel.className = 'restock-level-label';
                 const levelName = document.createElement('span');
-                levelName.textContent = usingRestockPriorities ? 'المتاح / حد التنبيه' : 'الكمية المتاحة';
+                levelName.textContent = displayMode === 'restock'
+                    ? 'المتاح / حد التنبيه'
+                    : 'الطلبات / أعلى عدد';
                 const quantity = document.createElement('bdi');
-                quantity.className = 'restock-quantity';
+                quantity.className = `restock-quantity${displayMode === 'demand' ? ' restock-demand-count' : ''}`;
                 quantity.dir = 'ltr';
-                quantity.textContent = usingRestockPriorities
+                quantity.textContent = displayMode === 'restock'
                     ? `${ltrNumberFormat.format(stock)} / ${ltrNumberFormat.format(LOW_STOCK_THRESHOLD)}`
-                    : ltrNumberFormat.format(stock);
+                    : `${ltrNumberFormat.format(orderCount)} / ${ltrNumberFormat.format(maxValue)}`;
                 levelLabel.append(levelName, quantity);
                 const track = document.createElement('span');
                 track.className = 'restock-track';
-                track.title = usingRestockPriorities
+                track.title = displayMode === 'restock'
                     ? `${numberFormat.format(stock)} من ${numberFormat.format(LOW_STOCK_THRESHOLD)} وحدات`
-                    : `${numberFormat.format(stock)} وحدة · الأعلى ${numberFormat.format(maxStock)}`;
+                    : `${numberFormat.format(orderCount)} طلب احتوى المنتج · الأعلى ${numberFormat.format(maxValue)}`;
                 track.setAttribute('aria-hidden', 'true');
                 const fill = document.createElement('span');
                 fill.className = 'restock-fill';
-                const scaleMaximum = usingRestockPriorities ? LOW_STOCK_THRESHOLD : maxStock;
-                fill.style.width = `${Math.max(0, Math.min(stock / scaleMaximum * 100, 100))}%`;
+                const fillValue = displayMode === 'restock' ? stock : orderCount;
+                fill.style.width = `${Math.max(0, Math.min(fillValue / maxValue * 100, 100))}%`;
                 track.appendChild(fill);
                 level.append(levelLabel, track);
 
                 const status = document.createElement('span');
-                status.className = `badge restock-status ${usingRestockPriorities ? stock === 0 ? 'bad' : 'warn' : 'good'}`;
-                status.textContent = usingRestockPriorities
+                status.className = `badge restock-status ${displayMode === 'restock' ? stock === 0 ? 'bad' : 'warn' : 'good'}`;
+                status.textContent = displayMode === 'restock'
                     ? stock === 0
                         ? 'نفد'
                         : stock === LOW_STOCK_THRESHOLD
                             ? 'بلغ الحد'
                             : 'منخفض'
-                    : 'مخزون متاح';
+                    : `${numberFormat.format(orderCount)} طلب`;
                 row.append(productCell, level, status);
                 root.appendChild(row);
             });
@@ -1231,10 +1284,71 @@
             if (invalidCount) {
                 notes.push(`${numberFormat.format(invalidCount)} منتج بلا كمية صالحة، واستُبعد من الترتيب.`);
             }
+            if (displayMode === 'demand' && incompleteOrderCount) {
+                notes.push(`مطابقة الأصناف متاحة لـ ${numberFormat.format(matchedOrderCount)} من ${numberFormat.format(loadedOrderCount)} طلب محمّل.`);
+            }
             if (notes.length) {
                 more.hidden = false;
                 more.textContent = notes.join(' ');
             }
+        }
+
+        function normalizeOrderProductText(value) {
+            return String(value ?? '').normalize('NFC').trim().replace(/\s+/g, ' ');
+        }
+
+        function orderItemMatchesProductVariant(product, item) {
+            const orderVariant = normalizeOrderProductText(item.variant);
+            if (!orderVariant) return false;
+            const variants = Array.isArray(product.variants)
+                ? product.variants
+                    .map(variant => variant && normalizeOrderProductText(variant.name))
+                    .filter(Boolean)
+                : [];
+            return variants.length
+                ? variants.includes(orderVariant)
+                : orderVariant === 'النوع الأساسي';
+        }
+
+        function countOrdersByProduct(products, orderRows) {
+            const productsById = new Map(products.map(product => [String(product.id), product]));
+            const productsByName = new Map();
+            products.forEach(product => {
+                const name = normalizeOrderProductText(product.title);
+                if (!name) return;
+                const matches = productsByName.get(name) || [];
+                matches.push(product);
+                productsByName.set(name, matches);
+            });
+
+            const counts = new Map();
+            let matchedOrders = 0;
+            orderRows.forEach(order => {
+                if (!Array.isArray(order.items)) return;
+                const productsInOrder = new Set();
+                order.items.forEach(item => {
+                    if (!item || typeof item !== 'object' || Array.isArray(item)) return;
+                    let product = null;
+                    const hasProductId = item.product_id !== null &&
+                        item.product_id !== undefined &&
+                        String(item.product_id).trim() !== '';
+                    if (hasProductId) {
+                        product = productsById.get(String(item.product_id)) || null;
+                    } else {
+                        const nameMatches = productsByName.get(normalizeOrderProductText(item.name)) || [];
+                        const variantMatches = nameMatches.filter(candidate =>
+                            orderItemMatchesProductVariant(candidate, item)
+                        );
+                        if (variantMatches.length === 1) product = variantMatches[0];
+                    }
+                    if (!product || !orderItemMatchesProductVariant(product, item)) return;
+                    productsInOrder.add(String(product.id));
+                });
+                if (!productsInOrder.size) return;
+                matchedOrders += 1;
+                productsInOrder.forEach(productId => counts.set(productId, (counts.get(productId) || 0) + 1));
+            });
+            return { counts, matchedOrders };
         }
 
         function renderOrders() {
@@ -1683,6 +1797,7 @@
                 const responses = await Promise.all([
                     supabaseClient.from('products').select('id,title,price,stock_quantity,variants').order('title').limit(DATA_LIMIT),
                     supabaseClient.from('orders').select('order_number,customer_name,customer_phone,customer_address,total_amount,total_items_count,created_at').order('created_at', { ascending: false }).limit(DATA_LIMIT),
+                    supabaseClient.from('orders').select('order_number,items').order('created_at', { ascending: false }).limit(DATA_LIMIT),
                     supabaseClient.from('orders').select('order_number', { count: 'exact', head: true }),
                     supabaseClient.from('orders').select('order_number', { count: 'exact', head: true }).gte('created_at', cutoff),
                     supabaseClient.from('shares').select('id,action_type,created_at').order('created_at', { ascending: false }).limit(DATA_LIMIT),
@@ -1695,13 +1810,15 @@
                     fetchStockAdjustments(),
                     fetchVisitorCoordinates()
                 ]);
-                const [products, orders, totalOrders, recentOrders, shares, totalShares, sharesInRange, analytics, visitors, visitorsInRange, dispatches, stockAdjustments, visitorCoordinates] = responses;
+                const [products, orders, orderItems, totalOrders, recentOrders, shares, totalShares, sharesInRange, analytics, visitors, visitorsInRange, dispatches, stockAdjustments, visitorCoordinates] = responses;
                 state.lastResults = {
-                    products, orders, totalOrders, recentOrders, shares, totalShares, sharesInRange,
+                    products, orders, orderItems, totalOrders, recentOrders, shares, totalShares, sharesInRange,
                     analytics, visitors, visitorsInRange, dispatches, stockAdjustments, visitorCoordinates
                 };
                 state.products = products.data || [];
                 state.orders = orders.data || [];
+                state.orderItems = orderItems.data || [];
+                state.orderItemsError = orderItems.error || null;
                 state.totalOrders = totalOrders.error ? null : totalOrders.count ?? 0;
                 state.recentOrders = recentOrders.error ? null : recentOrders.count ?? 0;
                 state.shares = shares.data || [];
@@ -1761,6 +1878,8 @@
                 };
                 state.products = [];
                 state.orders = [];
+                state.orderItems = [];
+                state.orderItemsError = error;
                 state.visitorCoordinates = [];
                 state.visitorCoordinateError = error;
                 state.dispatches = [];
