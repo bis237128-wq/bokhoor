@@ -161,28 +161,50 @@
         .auth-wrap button { width: 100%; }
         .grid { display: grid; gap: 12px; }
         .kpis {
-            grid-template-columns: repeat(8, minmax(0, 1fr));
+            grid-template-columns: repeat(4, minmax(0, 1fr));
             margin-bottom: 12px;
-            gap: 10px;
+            gap: 12px;
         }
         .kpi {
+            --kpi-accent: var(--gold);
             position: relative;
             overflow: hidden;
             min-width: 0;
-            padding: 13px 14px;
-            margin-bottom: 0;
-            background: var(--panel);
-            border: 1px solid var(--line);
-            border-top: 2px solid rgba(230, 185, 79, .65);
-            border-radius: 10px;
+            min-height: 122px;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 5px;
+            padding: 15px 16px;
+            background: linear-gradient(145deg, #1a2938, #131e2a 76%);
+            border: 1px solid rgba(163, 183, 205, .18);
+            border-inline-start: 3px solid var(--kpi-accent);
+            border-radius: 12px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, .18);
             transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
         }
-        .kpi:hover { transform: translateY(-3px); border-color: rgba(230,185,79,.5); box-shadow: 0 12px 26px rgba(0,0,0,.24), 0 0 22px rgba(230,185,79,.1); }
+        .kpi[data-tone="blue"] { --kpi-accent: var(--blue); }
+        .kpi[data-tone="green"] { --kpi-accent: var(--green); }
+        .kpi[data-tone="orange"] { --kpi-accent: var(--orange); }
+        .kpi[data-tone="red"] { --kpi-accent: var(--red); }
+        .kpi[data-tone="status"][data-state="ok"] { --kpi-accent: var(--green); }
+        .kpi[data-tone="status"][data-state="bad"] { --kpi-accent: var(--red); }
+        .kpi[data-tone="status"][data-state="pending"] { --kpi-accent: var(--orange); }
+        .kpi[data-tone="status"][data-state="empty"] { --kpi-accent: var(--muted); }
+        .kpi::after { content: ""; position: absolute; top: 15px; inset-inline-end: 15px; width: 7px; height: 7px; border-radius: 50%; background: var(--kpi-accent); box-shadow: 0 0 12px color-mix(in srgb, var(--kpi-accent) 48%, transparent); }
+        .kpi:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--kpi-accent) 55%, var(--line)); box-shadow: 0 12px 26px rgba(0,0,0,.24), 0 0 22px color-mix(in srgb, var(--kpi-accent) 14%, transparent); }
         .kpi-value.value-updated, .orders-count.value-updated, #stockFilteredCount.value-updated, .filter-indicator.value-updated { animation: value-pulse .62s ease-out; }
         @keyframes value-pulse { 40% { text-shadow: 0 0 13px rgba(230,185,79,.7); color: var(--gold); } }
-        .kpi-label { color: var(--muted); font-size: 12px; }
-        .kpi-value { display: block; color: var(--text); font-size: 25px; font-weight: 900; line-height: 1.15; margin-top: 5px; }
-        .kpi-sub { color: var(--muted); font-size: 11px; }
+        .kpi-label { color: #b7c5d2; font-size: 12px; font-weight: 700; padding-inline-end: 16px; }
+        .kpi-value { display: block; color: var(--text); font-size: clamp(24px, 2.4vw, 32px); font-weight: 900; line-height: 1.12; margin-top: 2px; }
+        .kpi-value.numeric, .numeric-cell, .numeric-value { font-variant-numeric: tabular-nums; }
+        .kpi-value.numeric { direction: ltr; unicode-bidi: isolate; text-align: right; }
+        .kpi-state-value { max-width: 100%; font-size: clamp(15px, 1.35vw, 19px); line-height: 1.35; overflow-wrap: anywhere; }
+        .kpi-sub { color: var(--muted); font-size: 11px; line-height: 1.35; }
+        .kpi[data-tone="status"][data-state="ok"] .kpi-state-value { color: var(--green); }
+        .kpi[data-tone="status"][data-state="bad"] .kpi-state-value { color: var(--red); }
+        .kpi[data-tone="status"][data-state="pending"] .kpi-state-value { color: var(--orange); }
+        .kpi[data-tone="status"][data-state="empty"] .kpi-state-value { color: var(--muted); }
         .two-col { grid-template-columns: minmax(0, 1.35fr) minmax(280px, .65fr); }
         .table-wrap { width: 100%; overflow: auto; }
         table { border-collapse: collapse; width: 100%; min-width: 640px; }
@@ -210,14 +232,19 @@
         .chart-bar.shares { fill: var(--green); }
         .chart-bar.missing { fill: rgba(156, 171, 185, .3); }
         .chart-label { fill: var(--muted); font: 12px Tajawal, sans-serif; }
-        .chart-value { fill: var(--text); font: bold 13px Tajawal, sans-serif; }
-        .chart-axis-label { fill: var(--muted); font: 10px Tajawal, sans-serif; }
+        .chart-value { fill: var(--text); font: bold 13px Tajawal, sans-serif; font-variant-numeric: tabular-nums; direction: ltr; unicode-bidi: isolate; }
+        .chart-axis-label { fill: var(--muted); font: 10px Tajawal, sans-serif; font-variant-numeric: tabular-nums; direction: ltr; unicode-bidi: isolate; }
         .activity-summary { min-width: 0; }
-        .summary-total { display: flex; align-items: baseline; justify-content: space-between; padding: 0 2px 8px; color: var(--muted); }
-        .summary-total strong { color: var(--text); font-size: 21px; }
-        .summary-table { min-width: 0; }
-        .summary-table th, .summary-table td { padding: 8px 6px; }
-        .summary-table th:last-child, .summary-table td:last-child { text-align: left; }
+        .summary-total { display: flex; align-items: baseline; justify-content: space-between; padding: 0 2px 9px; color: var(--muted); border-bottom: 1px solid var(--line); }
+        .summary-total strong { color: var(--text); font-size: 22px; font-variant-numeric: tabular-nums; direction: ltr; unicode-bidi: isolate; }
+        .summary-table { width: 100%; min-width: 0; table-layout: fixed; }
+        .summary-table th, .summary-table td { padding: 9px 7px; }
+        .summary-table tbody tr + tr td { border-top: 1px solid rgba(163, 183, 205, .08); }
+        .summary-table th:first-child { width: 43%; }
+        .summary-table th:nth-child(2) { width: 22%; text-align: center; }
+        .summary-table th:last-child, .summary-table td:last-child { width: 35%; text-align: center; }
+        .numeric-cell { text-align: center; }
+        .numeric-value { display: inline-block; direction: ltr; unicode-bidi: isolate; white-space: nowrap; }
         .distribution-track { display: block; height: 5px; min-width: 54px; margin-top: 4px; background: rgba(255,255,255,.08); border-radius: 5px; overflow: hidden; }
         .distribution-fill { display: block; height: 100%; border-radius: inherit; }
         .distribution-fill.orders { background: var(--gold); }
@@ -264,11 +291,13 @@
         .leaflet-popup-content-wrapper, .leaflet-popup-tip { background: #18140d; color: #fff; }
         .leaflet-control-attribution { direction: ltr; }
         .footnote { color: var(--muted); font-size: 11px; margin-top: 6px; }
-        .status-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 14px; }
-        .status-item { min-width: 0; padding: 10px 2px; border-bottom: 1px solid var(--line); }
+        .status-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+        .status-item { min-width: 0; display: grid; align-content: center; gap: 3px; min-height: 64px; padding: 9px 11px; background: linear-gradient(145deg, #182533, #141f2b); border: 1px solid rgba(163, 183, 205, .12); border-radius: 9px; }
         .status-item span { display: block; color: var(--muted); font-size: 11px; }
-        .status-item strong { font-size: 14px; }
-        .status-item:nth-last-child(-n + 2) { border-bottom: 0; }
+        .status-item strong { font-size: 14px; font-variant-numeric: tabular-nums; }
+        .status-item[data-state="ready"] strong { color: var(--green); }
+        .status-item[data-state="warning"] strong { color: var(--orange); }
+        .status-item[data-state="error"] strong { color: var(--red); }
         .source-state { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 12px; white-space: nowrap; }
         .source-state::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
         .source-state[data-state="ready"] { color: var(--green); }
@@ -277,6 +306,13 @@
         .source-state[data-state="permission"], .source-state[data-state="error"] { color: var(--red); }
         .compact-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
         .compact-meta .badge { color: var(--muted); }
+        .dashboard-footer { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 12px; padding: 9px 12px; background: linear-gradient(145deg, #172331, #111a24); border: 1px solid var(--line); border-radius: 10px; }
+        .footer-item { min-width: 0; display: flex; align-items: center; gap: 7px; padding: 2px 5px; color: var(--muted); font-size: 11px; }
+        .footer-item strong { color: var(--text); font-size: 11px; font-weight: 700; }
+        .footer-dot { width: 7px; height: 7px; flex: 0 0 7px; border-radius: 50%; background: var(--muted); }
+        .footer-item[data-state="ready"] .footer-dot { background: var(--green); box-shadow: 0 0 8px rgba(93, 222, 155, .35); }
+        .footer-item[data-state="pending"] .footer-dot { background: var(--orange); }
+        .footer-item[data-state="neutral"] .footer-dot { background: var(--blue); }
         .truncate { max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .error-text { color: var(--red); }
         .success-text { color: var(--green); }
@@ -324,8 +360,9 @@
             .topbar { margin: -10px -9px 10px; padding: 9px; }
             .panel { padding: 12px; }
             .kpis { grid-template-columns: 1fr 1fr; gap: 9px; }
-            .kpi { padding: 12px; }
+            .kpi { min-height: 112px; padding: 12px; }
             .kpi-value { font-size: 24px; }
+            .dashboard-footer { grid-template-columns: 1fr; gap: 3px; }
             .activity-layout { grid-template-columns: 1fr; }
             .stock-adjuster { grid-template-columns: 1fr; }
             .stock-selection-meta { grid-column: auto; }
@@ -418,14 +455,14 @@
             <p class="status-message" id="dashboardMessage" role="status" aria-live="polite"></p>
 
             <section class="grid kpis" aria-label="مؤشرات المتجر" data-dashboard-view="overviewSection">
-                <article class="kpi"><span class="kpi-label">الطلبات</span><strong class="kpi-value" id="kpiTotalOrders">—</strong><span class="kpi-sub">كافة السجلات</span></article>
-                <article class="kpi"><span class="kpi-label">الفترة</span><strong class="kpi-value" id="kpiRecentOrders">—</strong><span class="kpi-sub" id="kpiRangeLabel">30 يوماً</span></article>
-                <article class="kpi"><span class="kpi-label">مخزون منخفض</span><strong class="kpi-value" id="kpiLowStock">—</strong><span class="kpi-sub">≤ 5 وحدات</span></article>
-                <article class="kpi"><span class="kpi-label">نفد</span><strong class="kpi-value" id="kpiOutOfStock">—</strong><span class="kpi-sub">صفر وحدات</span></article>
-                <article class="kpi"><span class="kpi-label">زوار فريدون</span><strong class="kpi-value" id="kpiVisitors">—</strong><span class="kpi-sub">analytics</span></article>
-                <article class="kpi"><span class="kpi-label">المشاركات</span><strong class="kpi-value" id="kpiShares">—</strong><span class="kpi-sub">shares</span></article>
-                <article class="kpi"><span class="kpi-label">UltraMsg</span><strong class="kpi-value" id="kpiUltraMsg" style="font-size:18px">—</strong><span class="kpi-sub" id="ultraMsgSub">آخر إرسال</span></article>
-                <article class="kpi"><span class="kpi-label">قاعدة البيانات</span><strong class="kpi-value" id="kpiDbState" style="font-size:18px">—</strong><span class="kpi-sub">حالة الاتصال</span></article>
+                <article class="kpi" data-tone="gold"><span class="kpi-label">إجمالي الطلبات</span><strong class="kpi-value numeric" id="kpiTotalOrders">—</strong><span class="kpi-sub">كافة السجلات</span></article>
+                <article class="kpi" data-tone="gold"><span class="kpi-label">الطلبات في الفترة</span><strong class="kpi-value numeric" id="kpiRecentOrders">—</strong><span class="kpi-sub" id="kpiRangeLabel">آخر 30 يوماً</span></article>
+                <article class="kpi" data-tone="orange"><span class="kpi-label">مخزون منخفض</span><strong class="kpi-value numeric" id="kpiLowStock">—</strong><span class="kpi-sub">≤ 5 وحدات · حالة حالية</span></article>
+                <article class="kpi" data-tone="red"><span class="kpi-label">نفد المخزون</span><strong class="kpi-value numeric" id="kpiOutOfStock">—</strong><span class="kpi-sub">صفر وحدات · حالة حالية</span></article>
+                <article class="kpi" data-tone="blue"><span class="kpi-label">زوار فريدون</span><strong class="kpi-value numeric" id="kpiVisitors">—</strong><span class="kpi-sub" id="kpiVisitorsSub">آخر 30 يوماً</span></article>
+                <article class="kpi" data-tone="green"><span class="kpi-label">المشاركات</span><strong class="kpi-value numeric" id="kpiShares">—</strong><span class="kpi-sub" id="kpiSharesSub">آخر 30 يوماً</span></article>
+                <article class="kpi" id="kpiUltraCard" data-tone="status" data-state="pending"><span class="kpi-label">UltraMsg</span><strong class="kpi-value kpi-state-value" id="kpiUltraMsg">—</strong><span class="kpi-sub" id="ultraMsgSub">آخر إرسال</span></article>
+                <article class="kpi" id="kpiDatabaseCard" data-tone="status" data-state="pending"><span class="kpi-label">قاعدة البيانات</span><strong class="kpi-value kpi-state-value" id="kpiDbState">—</strong><span class="kpi-sub">حالة الاتصال</span></article>
             </section>
 
             <section class="grid two-col" id="overviewSection" data-nav-section tabindex="-1">
@@ -451,10 +488,10 @@
                 <article class="panel">
                     <h2>حالة النظام</h2>
                     <div class="status-grid">
-                        <div class="status-item"><span>الصفحات</span><strong id="trackingGap">غير مسجلة</strong></div>
-                        <div class="status-item"><span>الأحداث</span><strong>غير مسجلة</strong></div>
-                        <div class="status-item"><span>سجل البريد</span><strong id="schemaNotice">يتحقق</strong></div>
-                        <div class="status-item"><span>المزامنة</span><strong>30 ثانية</strong></div>
+                        <div class="status-item" data-state="warning"><span>الصفحات</span><strong id="trackingGap">غير مسجلة</strong></div>
+                        <div class="status-item" data-state="warning"><span>الأحداث</span><strong>غير مسجلة</strong></div>
+                        <div class="status-item" data-state="warning"><span>مخطط الإدارة</span><strong id="schemaNotice">يتحقق</strong></div>
+                        <div class="status-item" data-state="neutral"><span>المزامنة</span><strong>كل 30 ثانية عند التفعيل</strong></div>
                     </div>
                 </article>
             </section>
@@ -595,7 +632,11 @@
                 <div class="compact-meta"><span class="badge">الزوار: لا توجد بيانات منطقة</span><span class="badge">العناوين: تقريبية</span></div>
             </section>
 
-            <footer class="compact-meta"><span class="badge">RLS: store_admin</span><span class="badge">تحديث: 30ث</span><span class="badge">الصفحات: غير مسجلة</span></footer>
+            <footer class="dashboard-footer" aria-label="ملخص حالة لوحة الإدارة">
+                <span class="footer-item" data-state="ready"><i class="footer-dot" aria-hidden="true"></i><bdi dir="ltr">RLS</bdi><strong>store_admin</strong></span>
+                <span class="footer-item" id="footerRefreshStatus" data-state="neutral"><i class="footer-dot" aria-hidden="true"></i>المزامنة <strong id="footerRefreshState">يدوي</strong></span>
+                <span class="footer-item" data-state="pending"><i class="footer-dot" aria-hidden="true"></i>الصفحات <strong>غير مسجلة</strong></span>
+            </footer>
             </div>
         </main>
     </div>
@@ -675,6 +716,7 @@
         const outsideAlexandriaTerms = ['القاهرة', 'القاهره', 'الجيزة', 'الجيزه', 'طنطا', 'دمنهور', 'كفر الشيخ', 'مطروح', 'المنصورة', 'المنصوره', 'أسيوط', 'اسيوط'];
         const arabicDate = new Intl.DateTimeFormat('ar-EG', { dateStyle: 'medium', timeStyle: 'short' });
         const numberFormat = new Intl.NumberFormat('ar-EG');
+        const percentageFormat = new Intl.NumberFormat('ar-EG', { maximumFractionDigits: 1 });
         const moneyFormat = new Intl.NumberFormat('ar-EG', { maximumFractionDigits: 2 });
 
         const byId = id => document.getElementById(id);
@@ -808,6 +850,12 @@
             dot.className = `state-dot${kind === 'ok' ? ' ok' : kind === 'bad' ? ' bad' : ''}`;
             setText('dbStateText', text);
             setText('kpiDbState', text);
+            byId('kpiDatabaseCard').dataset.state = kind === 'ok' ? 'ok' : kind === 'bad' ? 'bad' : 'pending';
+        }
+
+        function setFooterRefreshStatus(enabled) {
+            setText('footerRefreshState', enabled ? 'تلقائي · 30ث' : 'يدوي');
+            byId('footerRefreshStatus').dataset.state = enabled ? 'ready' : 'neutral';
         }
 
         function normalizeAreaText(value) {
@@ -1044,7 +1092,8 @@
             );
             const complete = knownValues.every(value => value !== null);
             const total = complete ? knownValues.reduce((sum, value) => sum + value, 0) : null;
-            const max = Math.max(1, ...knownValues.filter(value => value !== null));
+            const maxValue = Math.max(0, ...knownValues.filter(value => value !== null));
+            const max = Math.max(1, Math.ceil(maxValue / 4)) * 4;
             const spacing = width / values.length;
             setText('activityTotal', total === null ? '—' : numberFormat.format(total));
             const summaryBody = byId('activitySummaryBody');
@@ -1062,7 +1111,7 @@
                     svg,
                     42,
                     y - 4,
-                    numberFormat.format(Math.round(max * tick / 4)),
+                    numberFormat.format(max * tick / 4),
                     'chart-axis-label',
                     'end'
                 );
@@ -1093,14 +1142,23 @@
 
                 const row = document.createElement('tr');
                 makeCell(row, item.label);
-                makeCell(row, value === null ? '—' : numberFormat.format(value));
+                makeCell(row, value === null ? '—' : numberFormat.format(value), 'numeric-cell');
                 const percentageCell = document.createElement('td');
-                const percentage = total && value !== null
-                    ? Math.round(value / total * 100)
-                    : total === 0 && value !== null
+                percentageCell.className = 'numeric-cell';
+                const percentage = complete && total > 0
+                    ? value / total * 100
+                    : complete
                         ? 0
                         : null;
-                percentageCell.textContent = complete ? `${numberFormat.format(percentage)}٪` : '—';
+                if (percentage === null) {
+                    percentageCell.textContent = '—';
+                } else {
+                    const percentageValue = document.createElement('bdi');
+                    percentageValue.className = 'numeric-value';
+                    percentageValue.dir = 'ltr';
+                    percentageValue.textContent = `${percentageFormat.format(percentage)}%`;
+                    percentageCell.appendChild(percentageValue);
+                }
                 if (complete) {
                     const track = document.createElement('span');
                     track.className = 'distribution-track';
@@ -1334,11 +1392,17 @@
 
         function renderNotifications() {
             const body = byId('notificationTableBody');
+            const ultraCard = byId('kpiUltraCard');
+            const ultraValue = byId('kpiUltraMsg');
+            const setUltraState = kind => {
+                ultraCard.dataset.state = kind;
+                ultraValue.classList.remove('error-text', 'success-text', 'warning-text');
+            };
             if (state.dataErrors.dispatches) {
                 const issue = classifyQueryError(state.dataErrors.dispatches);
                 setSourceState('dispatchDataState', issue.kind, issue.label);
+                setUltraState('bad');
                 setText('kpiUltraMsg', '—');
-                byId('kpiUltraMsg').className = 'kpi-value';
                 setText('ultraMsgSub', 'تعذر قراءة السجل');
                 setText('emailFallbackState', 'غير متاح');
                 makeEmptyRow(body, 5, issue.row);
@@ -1354,8 +1418,8 @@
                 setSourceState('dispatchDataState', 'ready', 'متاح');
             }
             if (!state.dispatches.length) {
+                setUltraState(partialSchema ? 'pending' : 'empty');
                 setText('kpiUltraMsg', '—');
-                byId('kpiUltraMsg').className = 'kpi-value';
                 setText('ultraMsgSub', 'لا توجد سجلات');
                 setText('emailFallbackState', 'لا يوجد سجل');
                 makeEmptyRow(body, 5, 'لا توجد سجلات');
@@ -1380,11 +1444,14 @@
                 const last = state.dispatches[0];
                 if (failed) {
                     setText('kpiUltraMsg', `${numberFormat.format(failed)} فشل حديث`);
-                    byId('kpiUltraMsg').className = 'kpi-value error-text';
+                    setUltraState('bad');
+                    ultraValue.classList.add('error-text');
                     setText('ultraMsgSub', `السجل · ${last.status}`);
                 } else {
                     setText('kpiUltraMsg', last.status === 'sent' ? 'آخر إرسال مقبول' : `آخر حالة: ${last.status}`);
-                    byId('kpiUltraMsg').className = 'kpi-value success-text';
+                    const lastStatusOk = last.status === 'sent';
+                    setUltraState(lastStatusOk ? 'ok' : 'pending');
+                    ultraValue.classList.add(lastStatusOk ? 'success-text' : 'warning-text');
                     setText('ultraMsgSub', `السجل · ${dateText(last.created_at)}`);
                 }
                 const latestAlert = state.dispatches.find(item => item.email_alert_status);
@@ -1448,18 +1515,7 @@
         function renderDashboard() {
             const lowStock = state.products.filter(product => safeNumber(product.stock_quantity) > 0 && safeNumber(product.stock_quantity) <= LOW_STOCK_THRESHOLD).length;
             const outOfStock = state.products.filter(product => safeNumber(product.stock_quantity) === 0).length;
-            setText('kpiTotalOrders', state.totalOrders === null ? '—' : numberFormat.format(state.totalOrders));
-            setText('kpiRecentOrders', state.recentOrders === null ? '—' : numberFormat.format(state.recentOrders));
-            setText('kpiRangeLabel', `آخر ${byId('timeframeSelect').value} يوماً`);
-            setText('kpiLowStock', state.dataErrors.products ? '—' : numberFormat.format(lowStock));
-            setText('kpiOutOfStock', state.dataErrors.products ? '—' : numberFormat.format(outOfStock));
-            setText('kpiVisitors', state.totalVisitors === null ? '—' : numberFormat.format(state.totalVisitors));
-            setText('kpiShares', state.totalShares === null ? '—' : numberFormat.format(state.totalShares));
-            const now = new Date();
-            setText('lastSync', `آخر مزامنة: ${arabicDate.format(now)}`);
-            setText('chartPeriod', `${byId('timeframeSelect').value} يوماً`);
-            setText('schemaNotice', state.dispatchSchemaReady && state.stockSchemaReady ? 'جاهز' : 'مطلوب');
-            renderActivityChart([
+            const activityValues = [
                 { key: 'orders', label: 'طلبات', value: state.recentOrders },
                 {
                     key: 'visitors',
@@ -1475,7 +1531,24 @@
                         ? null
                         : (state.lastResults.sharesInRange?.count ?? 0)
                 }
-            ]);
+            ];
+            const periodLabel = `آخر ${byId('timeframeSelect').value} يوماً`;
+            setText('kpiTotalOrders', state.totalOrders === null ? '—' : numberFormat.format(state.totalOrders));
+            setText('kpiRecentOrders', state.recentOrders === null ? '—' : numberFormat.format(state.recentOrders));
+            setText('kpiRangeLabel', periodLabel);
+            setText('kpiLowStock', state.dataErrors.products ? '—' : numberFormat.format(lowStock));
+            setText('kpiOutOfStock', state.dataErrors.products ? '—' : numberFormat.format(outOfStock));
+            setText('kpiVisitors', activityValues[1].value === null ? '—' : numberFormat.format(activityValues[1].value));
+            setText('kpiShares', activityValues[2].value === null ? '—' : numberFormat.format(activityValues[2].value));
+            setText('kpiVisitorsSub', periodLabel);
+            setText('kpiSharesSub', periodLabel);
+            const now = new Date();
+            setText('lastSync', `آخر مزامنة: ${arabicDate.format(now)}`);
+            setText('chartPeriod', periodLabel);
+            const schemaReady = state.dispatchSchemaReady && state.stockSchemaReady;
+            setText('schemaNotice', schemaReady ? 'جاهز' : 'مطلوب');
+            byId('schemaNotice').closest('.status-item').dataset.state = schemaReady ? 'ready' : 'warning';
+            renderActivityChart(activityValues);
             renderOrders();
             renderStock();
             renderStockActivity();
@@ -2070,6 +2143,7 @@
             state.refreshTimer = event.target.checked
                 ? window.setInterval(refreshDashboard, REFRESH_INTERVAL_MS)
                 : null;
+            setFooterRefreshStatus(event.target.checked);
         });
         byId('logoutButton').addEventListener('click', async () => {
             if (state.refreshTimer) window.clearInterval(state.refreshTimer);
