@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<!DOCTYPE html> 
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
@@ -16,8 +16,6 @@
             --text-white: #ffffff;
             --text-muted: #a1998e;
             --whatsapp-green: #25D366;
-            --danger-red: #ff4d4d;
-            --info-blue: #3182ce;
         }
 
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Tajawal', sans-serif; }
@@ -49,11 +47,10 @@
             border-radius: 50%;
             display: flex; align-items: center; justify-content: center;
             color: #000; font-weight: 900; font-size: 22px;
-            cursor: pointer;
             user-select: none;
         }
 
-        .brand-title-box { cursor: pointer; user-select: none; }
+        .brand-title-box { user-select: none; }
         .brand-title-box h1 { font-size: 22px; font-weight: 800; color: var(--primary-gold); }
         .brand-title-box p { font-size: 11px; color: var(--text-muted); }
 
@@ -155,21 +152,6 @@
             background: rgba(0,0,0,0.85); display: none; justify-content: center; align-items: center; z-index: 2000; padding: 20px;
         }
         .modal-card { background: var(--card-bg); border: 1px solid var(--primary-gold); border-radius: 16px; width: 100%; max-width: 650px; padding: 30px; position: relative; max-height: 90vh; overflow-y: auto; }
-        .close-btn { position: absolute; top: 15px; left: 15px; color: var(--text-muted); cursor: pointer; font-size: 20px; }
-
-        .admin-stat-card {
-            background: rgba(201, 168, 76, 0.1);
-            border: 1px solid var(--primary-gold);
-            border-radius: 12px;
-            padding: 15px 20px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin-bottom: 15px;
-        }
-        .admin-stat-card .stat-info span { font-size: 12px; color: var(--text-muted); display: block; }
-        .admin-stat-card .stat-info strong { font-size: 26px; color: var(--primary-gold); font-weight: 900; }
-        .admin-stat-card i { font-size: 30px; color: var(--primary-gold); }
 
         .image-modal {
             display: none; position: fixed; z-index: 3000; top: 0; left: 0;
@@ -179,13 +161,6 @@
         .image-modal img { max-width: 90%; max-height: 85%; border-radius: 8px; box-shadow: 0 0 25px rgba(212, 175, 55, 0.4); }
         .image-modal .close-img-btn { position: absolute; top: 20px; left: 30px; color: #fff; font-size: 40px; font-weight: bold; cursor: pointer; }
 
-        .admin-item-box { background: #0a0805; padding: 12px; border-radius: 8px; margin-bottom: 10px; border: 1px solid var(--card-border); }
-        .admin-item-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-        .admin-item-title { font-size: 15px; font-weight: bold; color: var(--primary-gold); }
-        .admin-variants-sublist { font-size: 12px; color: var(--text-muted); margin-right: 10px; margin-bottom: 8px; border-right: 2px solid var(--primary-gold); padding-right: 8px; }
-        .admin-actions-btns { display: flex; gap: 8px; }
-        .admin-del-btn { background: var(--danger-red); color: #fff; border: none; padding: 5px 12px; border-radius: 6px; cursor: pointer; font-size: 12px; font-weight: bold; }
-        .admin-edit-btn { background: var(--info-blue); color: #fff; border: none; padding: 5px 12px; border-radius: 6px; cursor: pointer; font-size: 12px; font-weight: bold; }
         .loading-text { text-align: center; color: var(--primary-gold); font-size: 14px; margin: 10px 0; }
         .status-message { margin: 10px 0 18px; font-size: 14px; }
         .status-message[hidden] { display: none; }
@@ -193,6 +168,11 @@
         .status-message.success { color: #8be0a4; }
         .status-message.warning { color: #ffd27a; }
         .order-status { margin-top: 12px; text-align: center; }
+        .verification-card { max-width: 480px; }
+        .verification-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+        .verification-actions .submit-btn { flex: 1 1 200px; }
+        .verification-secondary-btn { background: #1a1610; color: var(--primary-gold); border: 1px solid var(--card-border); padding: 12px 16px; border-radius: 10px; font-weight: 700; cursor: pointer; }
+        .verification-secondary-btn:disabled { opacity: 0.6; cursor: not-allowed; }
 
         @media (max-width: 640px) {
             header { flex-wrap: wrap; gap: 12px; padding: 12px 16px; }
@@ -217,8 +197,8 @@
 
     <header>
         <div class="brand-container">
-            <div class="brand-logo-circle" ondblclick="openAdminModal()" title="بخور الشيخ">ب</div>
-            <div class="brand-title-box" ondblclick="openAdminModal()">
+            <div class="brand-logo-circle" title="بخور الشيخ">ب</div>
+            <div class="brand-title-box">
                 <h1>بخور الشيخ</h1>
                 <p>عطور وبخور فاخر بلمسة أصلية</p>
             </div>
@@ -226,7 +206,6 @@
         <div class="nav-links-right">
             <a class="nav-link" onclick="scrollToSection('productsSection')">المنتجات</a>
             <a class="nav-link" onclick="scrollToSection('reviewsSection')">آراء العملاء</a>
-            <a class="nav-link" href="admin.html">لوحة الإدارة</a>
             <button class="share-site-btn" onclick="copySiteLink()"><i class="fa-solid fa-share-nodes"></i> مشاركة الموقع</button>
         </div>
     </header>
@@ -267,85 +246,26 @@
                 <i class="fa-brands fa-whatsapp" style="font-size:22px;"></i> تأكيد الطلب المباشر عبر الواتساب
             </button>
             <p class="status-message order-status" id="orderStatus" role="status" aria-live="polite" hidden></p>
+            <button class="verification-secondary-btn" id="resumePhoneVerificationBtn" type="button" hidden>متابعة التحقق من الهاتف</button>
         </div>
     </div>
 
-    <!-- Admin Panel Modal -->
-    <div class="modal-overlay" id="adminModal">
-        <div class="modal-card">
-            <i class="fa-solid fa-xmark close-btn" onclick="closeAdminModal()"></i>
-            
-            <div id="adminLoginForm">
-                <div class="form-group" style="margin-bottom:12px;">
-                    <label for="adminEmail">Email</label>
-                    <input type="email" id="adminEmail" autocomplete="username" required>
+    <div class="modal-overlay" id="phoneVerificationModal" role="dialog" aria-modal="true" aria-labelledby="phoneVerificationTitle" aria-describedby="phoneVerificationStatus">
+        <div class="modal-card verification-card">
+            <h3 id="phoneVerificationTitle" style="color:var(--primary-gold); text-align:center;">تأكيد رقم الهاتف</h3>
+            <p id="phoneVerificationPrompt" class="status-message" style="text-align:center;">أدخل الرمز المرسل إلى رقم الهاتف المسجل للطلب.</p>
+            <form id="phoneVerificationForm">
+                <div class="form-group">
+                    <label for="phoneVerificationCode">رمز التحقق</label>
+                    <input id="phoneVerificationCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9٠-٩۰-۹]{6}" required>
                 </div>
-                <h3 style="color:var(--primary-gold); margin-bottom:15px; text-align:center;">دخول لوحة تحكم المالك</h3>
-                <div class="form-group" style="margin-bottom:20px;">
-                    <label>كلمة المرور</label>
-                    <input type="password" id="adminPass" placeholder="أدخل كلمة المرور">
+                <p id="phoneVerificationStatus" class="status-message" role="status" aria-live="polite"></p>
+                <div class="verification-actions">
+                    <button class="submit-btn" id="verifyPhoneCodeBtn" type="submit">تحقق وأرسل الترحيب</button>
+                    <button class="verification-secondary-btn" id="resendPhoneCodeBtn" type="button">إعادة إرسال الرمز</button>
+                    <button class="verification-secondary-btn" id="closePhoneVerificationBtn" type="button">إغلاق</button>
                 </div>
-                <button class="submit-btn" style="background:var(--primary-gold); color:#000;" onclick="adminLogin()">دخول</button>
-                <p id="adminAuthError" role="alert" style="color:var(--danger-red); margin-bottom:12px;"></p>
-            </div>
-
-            <div id="adminControls" style="display:none;">
-                <h3 style="color:var(--primary-gold); margin-bottom:15px;">لوحة التحكم (قاعدة بيانات سحابية)</h3>
-                
-                <div class="admin-stat-card">
-                    <div class="stat-info">
-                        <span>إجمالي الزوار الفريدين (Unique IPs)</span>
-                        <strong id="adminVisitorCount">0</strong>
-                    </div>
-                    <i class="fa-solid fa-users"></i>
-                </div>
-
-                <div class="admin-stat-card" style="background: rgba(37, 211, 102, 0.1); border-color: var(--whatsapp-green);">
-                    <div class="stat-info">
-                        <span>إجمالي مرات مشاركة / نسخ رابط الموقع</span>
-                        <strong id="adminShareCount" style="color: var(--whatsapp-green);">0</strong>
-                    </div>
-                    <i class="fa-solid fa-share-nodes" style="color: var(--whatsapp-green);"></i>
-                </div>
-
-                <h4 id="prodFormHeader" style="color:#fff; font-size:13px; margin-bottom:8px;">إضافة منتج رئيسي جديد:</h4>
-                <div class="form-group" style="margin-bottom:10px;"><input type="text" id="newProdName" placeholder="اسم المنتج الرئيسي"></div>
-                <div class="form-group" style="margin-bottom:10px;"><input type="number" id="newProdPrice" placeholder="السعر بـ ج.م"></div>
-                <div class="form-group" style="margin-bottom:10px;"><input type="number" id="newProdStock" placeholder="كمية المخزون المتاحة (افتراضي 50)"></div>
-                <div class="form-group" style="margin-bottom:15px;"><label>رابط صورة المنتج (URL مباشر):</label><input type="url" id="newProdImgUrl" placeholder="https://..."></div>
-
-                <button class="submit-btn" id="saveProdBtn" style="background:var(--primary-gold); color:#000; margin-bottom:20px;" onclick="saveProductAction()">إضافة المنتج سحابياً</button>
-                <button class="submit-btn" id="cancelEditBtn" style="background:#444; color:#fff; margin-bottom:20px; display:none;" onclick="resetProductForm()">إلغاء التعديل</button>
-                
-                <hr style="border-color:var(--card-border); margin-bottom:20px;">
-
-                <h4 style="color:#fff; font-size:13px; margin-bottom:8px;">إضافة نوع أو نكهة جديدة لمنتج:</h4>
-                <div class="form-group" style="margin-bottom:10px;">
-                    <label>اختر المنتج المستهدف:</label>
-                    <select id="targetProductSelect"></select>
-                </div>
-                <div class="form-group" style="margin-bottom:10px;"><input type="text" id="newVariantName" placeholder="اسم النوع أو النكهة"></div>
-                <div class="form-group" style="margin-bottom:10px;"><input type="text" id="newVariantDesc" placeholder="وصف أو تفاصيل النوع"></div>
-                <div class="form-group" style="margin-bottom:15px;"><label>رابط صورة النوع (URL مباشر):</label><input type="url" id="newVariantImgUrl" placeholder="https://..."></div>
-
-                <button class="submit-btn" style="background:var(--primary-gold); color:#000; margin-bottom:20px;" onclick="addNewVariantToProduct()">حفظ وإضافة النكهة سحابياً</button>
-
-                <hr style="border-color:var(--card-border); margin-bottom:20px;">
-
-                <h4 style="color:#fff; font-size:13px; margin-bottom:10px;">إدارة المخزون والمنتجات (مع تفاصيل النكهات):</h4>
-                <div id="adminProductList" style="margin-bottom:20px; max-height:220px; overflow-y:auto;"></div>
-
-                <hr style="border-color:var(--card-border); margin-bottom:20px;">
-
-                <h4 style="color:#fff; font-size:13px; margin-bottom:10px;">إضافة صورة رأي عميل:</h4>
-                <div class="form-group" style="margin-bottom:15px;"><input type="url" id="newRevImgUrl" placeholder="رابط صورة الرأي URL مباشر"></div>
-                <button class="submit-btn" style="background:var(--primary-gold); color:#000; margin-bottom:15px;" onclick="addNewReview()">إضافة صورة الرأي سحابياً</button>
-                
-                <h4 style="color:#fff; font-size:13px; margin-bottom:10px;">إدارة وحذف آراء العملاء:</h4>
-                <div id="adminReviewList" style="margin-bottom:20px; max-height:150px; overflow-y:auto;"></div>
-
-                <button class="submit-btn" style="background:#333; color:#fff; margin-top:10px;" onclick="adminLogout()">تسجيل الخروج</button>
-            </div>
+            </form>
         </div>
     </div>
 
@@ -392,8 +312,8 @@
         let reviews = [];
         let variantQuantities = {};
         let selectedVariantIndexes = {};
-        let editingProductId = null;
         let catalogReady = false;
+        let pendingPhoneVerification = null;
         const orderIdempotencyStorageKey = 'bokhoor.order.idempotency-key';
         const orderIdempotencyKeyPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
@@ -496,6 +416,146 @@
             element.hidden = !message;
         }
 
+        function setPhoneVerificationStatus(message, type) {
+            const element = document.getElementById('phoneVerificationStatus');
+            element.textContent = message || '';
+            element.className = `status-message${type ? ` ${type}` : ''}`;
+        }
+
+        async function readNotificationFunctionError(error) {
+            const response = error && error.context;
+            if (response && typeof response.clone === 'function') {
+                try {
+                    return await response.clone().json();
+                } catch (parseError) {
+                    console.warn('Unable to read notification error response:', parseError);
+                }
+            }
+            return null;
+        }
+
+        function normalizeClientVerificationCode(value) {
+            const digits = String(value || '')
+                .replace(/[٠-٩]/g, digit => String('٠١٢٣٤٥٦٧٨٩'.indexOf(digit)))
+                .replace(/[۰-۹]/g, digit => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(digit)));
+            return /^[0-9]{6}$/.test(digits) ? digits : null;
+        }
+
+        async function requestPhoneVerificationCode() {
+            if (!pendingPhoneVerification) return;
+            const resendButton = document.getElementById('resendPhoneCodeBtn');
+            resendButton.disabled = true;
+            setPhoneVerificationStatus('جارٍ إرسال رمز التحقق…', 'warning');
+            try {
+                const { data, error } = await supabaseClient.functions.invoke(ORDER_NOTIFICATION_FUNCTION, {
+                    body: {
+                        action: 'request_verification',
+                        order_number: pendingPhoneVerification.orderNumber,
+                        notification_token: pendingPhoneVerification.notificationToken
+                    }
+                });
+                if (error) {
+                    const response = await readNotificationFunctionError(error);
+                    setPhoneVerificationStatus(
+                        response?.message || 'تعذر إرسال رمز التحقق. حاول مجدداً بعد قليل.',
+                        'error'
+                    );
+                    return;
+                }
+                if (data?.verification_required !== true) {
+                    setPhoneVerificationStatus(data?.message || 'تعذر بدء التحقق.', 'error');
+                    return;
+                }
+                setPhoneVerificationStatus(data.message, 'success');
+            } catch (error) {
+                console.error('Phone verification request failed:', error);
+                setPhoneVerificationStatus('تعذر إرسال رمز التحقق. حاول مجدداً بعد قليل.', 'error');
+            } finally {
+                resendButton.disabled = false;
+            }
+        }
+
+        async function submitPhoneVerificationCode(event) {
+            event.preventDefault();
+            if (!pendingPhoneVerification) return;
+
+            const codeInput = document.getElementById('phoneVerificationCode');
+            const verificationCode = normalizeClientVerificationCode(codeInput.value);
+            if (!verificationCode) {
+                setPhoneVerificationStatus('أدخل رمز التحقق المكوّن من 6 أرقام.', 'error');
+                codeInput.focus();
+                return;
+            }
+
+            const submitButton = document.getElementById('verifyPhoneCodeBtn');
+            submitButton.disabled = true;
+            setPhoneVerificationStatus('جارٍ التحقق وإرسال الترحيب…', 'warning');
+            try {
+                const { data, error } = await supabaseClient.functions.invoke(ORDER_NOTIFICATION_FUNCTION, {
+                    body: {
+                        action: 'verify',
+                        order_number: pendingPhoneVerification.orderNumber,
+                        notification_token: pendingPhoneVerification.notificationToken,
+                        verification_code: verificationCode
+                    }
+                });
+                if (error) {
+                    const response = await readNotificationFunctionError(error);
+                    if (response?.error === 'notification_delivery_failed') {
+                        completePhoneVerification(
+                            response.message || 'تم التحقق، لكن تعذر إرسال الترحيب. تواصل مع المتجر.',
+                            'warning'
+                        );
+                        return;
+                    }
+                    setPhoneVerificationStatus(
+                        response?.message || 'تعذر التحقق من الرمز. حاول مجدداً.',
+                        'error'
+                    );
+                    return;
+                }
+                if (data?.accepted !== true) {
+                    setPhoneVerificationStatus(data?.message || 'لم يكتمل إرسال الترحيب.', 'error');
+                    return;
+                }
+                completePhoneVerification('تم التحقق من رقم الهاتف وإرسال رسالة الترحيب.');
+            } catch (error) {
+                console.error('Phone verification failed:', error);
+                setPhoneVerificationStatus('تعذر التحقق الآن. حاول مجدداً.', 'error');
+            } finally {
+                submitButton.disabled = false;
+            }
+        }
+
+        function completePhoneVerification(message, type = 'success') {
+            const verifiedOrderNumber = pendingPhoneVerification?.orderNumber || '';
+            pendingPhoneVerification = null;
+            document.getElementById('phoneVerificationModal').style.display = 'none';
+            document.getElementById('resumePhoneVerificationBtn').hidden = true;
+            document.getElementById('submitOrderBtn').disabled = !catalogReady || products.length === 0;
+            setStatus('orderStatus', `${message}${verifiedOrderNumber ? ` رقم الطلب: ${verifiedOrderNumber}.` : ''}`, type);
+        }
+
+        async function showPhoneVerification(orderNumber, notificationToken) {
+            pendingPhoneVerification = { orderNumber, notificationToken };
+            document.getElementById('phoneVerificationCode').value = '';
+            document.getElementById('resumePhoneVerificationBtn').hidden = false;
+            document.getElementById('phoneVerificationModal').style.display = 'flex';
+            setPhoneVerificationStatus('', '');
+            await requestPhoneVerificationCode();
+            document.getElementById('phoneVerificationCode').focus();
+        }
+
+        function resumePhoneVerification() {
+            if (!pendingPhoneVerification) return;
+            document.getElementById('phoneVerificationModal').style.display = 'flex';
+            document.getElementById('phoneVerificationCode').focus();
+        }
+
+        function closePhoneVerification() {
+            document.getElementById('phoneVerificationModal').style.display = 'none';
+        }
+
         function getOrderCreationFailureMessage(error) {
             const message = error && typeof error.message === 'string' ? error.message : '';
             const code = error && typeof error.code === 'string' ? error.code : '';
@@ -589,24 +649,12 @@
                     alert('✨ تم نسخ رابط الموقع بنجاح!');
                 }
 
-                await supabaseClient.from('shares').insert([{ action_type: 'share_or_copy' }]);
-                
-                if(typeof fetchShareStats === 'function') {
-                    fetchShareStats();
+                const { error } = await supabaseClient.from('shares').insert([{ action_type: 'share_or_copy' }]);
+                if (error) {
+                    console.error('Share tracking failed:', error);
                 }
             } catch (err) {
                 console.log('Error sharing: ', err);
-            }
-        }
-
-        async function fetchShareStats() {
-            try {
-                let { count, error } = await supabaseClient.from('shares').select('*', { count: 'exact', head: true });
-                if (!error && count !== null) {
-                    document.getElementById('adminShareCount').innerText = count;
-                }
-            } catch(e) {
-                console.log("Error fetching share stats", e);
             }
         }
 
@@ -624,17 +672,6 @@
                 }
             } catch(e) {
                 console.log("Analytics IP tracking error", e);
-            }
-        }
-
-        async function fetchUniqueVisitorsCount() {
-            try {
-                let { count, error } = await supabaseClient.from('analytics').select('*', { count: 'exact', head: true });
-                if (!error && count !== null) {
-                    document.getElementById('adminVisitorCount').innerText = count;
-                }
-            } catch(e) {
-                console.log("Error fetching visitor stats", e);
             }
         }
 
@@ -835,238 +872,6 @@
             });
         }
 
-        function renderAdminLists() {
-            const prodList = document.getElementById('adminProductList');
-            prodList.replaceChildren();
-            const targetSelect = document.getElementById('targetProductSelect');
-            targetSelect.replaceChildren();
-            targetSelect.disabled = !catalogReady || products.length === 0;
-
-            if (!catalogReady) {
-                const unavailable = document.createElement('p');
-                unavailable.className = 'status-message error';
-                unavailable.textContent = 'تعذر تحميل المنتجات من قاعدة البيانات؛ أعد المحاولة قبل إدارتها.';
-                prodList.append(unavailable);
-            } else if (products.length === 0) {
-                const empty = document.createElement('p');
-                empty.className = 'status-message warning';
-                empty.textContent = 'لا توجد منتجات مسجلة حالياً.';
-                prodList.append(empty);
-            }
-
-            (catalogReady ? products : []).forEach(p => {
-                const item = document.createElement('div');
-                item.className = 'admin-item-box';
-                const header = document.createElement('div');
-                header.className = 'admin-item-header';
-                const title = document.createElement('span');
-                title.className = 'admin-item-title';
-                title.textContent = `${String(p.title || '')} (${p.price} ج.م) | مخزون إجمالي: ${Number(p.stock_quantity) || 0}`;
-                const actions = document.createElement('div');
-                actions.className = 'admin-actions-btns';
-                const editButton = document.createElement('button');
-                editButton.type = 'button';
-                editButton.className = 'admin-edit-btn';
-                editButton.textContent = 'تعديل';
-                editButton.addEventListener('click', () => prepareEditProduct(p.id));
-                const deleteButton = document.createElement('button');
-                deleteButton.type = 'button';
-                deleteButton.className = 'admin-del-btn';
-                deleteButton.textContent = 'حذف';
-                deleteButton.addEventListener('click', () => deleteProduct(p.id));
-                actions.append(editButton, deleteButton);
-                header.append(title, actions);
-                item.append(header);
-
-                if (Array.isArray(p.variants)) {
-                    p.variants.forEach(variant => {
-                        const variantName = document.createElement('div');
-                        variantName.className = 'admin-variants-sublist';
-                        variantName.textContent = `• نوع/نكهة: ${String(variant.name || '')}`;
-                        item.append(variantName);
-                    });
-                }
-                prodList.append(item);
-
-                const option = new Option(String(p.title || ''), String(p.id));
-                targetSelect.add(option);
-            });
-
-            const revList = document.getElementById('adminReviewList');
-            revList.replaceChildren();
-            reviews.forEach((r, index) => {
-                const item = document.createElement('div');
-                item.className = 'admin-item-box admin-item-header';
-                const title = document.createElement('span');
-                title.className = 'admin-item-title';
-                title.style.fontSize = '13px';
-                title.textContent = `صورة رأي عميل #${index + 1}`;
-                const deleteButton = document.createElement('button');
-                deleteButton.type = 'button';
-                deleteButton.className = 'admin-del-btn';
-                deleteButton.textContent = 'حذف';
-                deleteButton.addEventListener('click', () => deleteReview(r.id));
-                item.append(title, deleteButton);
-                revList.append(item);
-            });
-        }
-
-        function prepareEditProduct(id) {
-            let p = products.find(item => item.id == id);
-            if(p) {
-                editingProductId = p.id;
-                document.getElementById('newProdName').value = p.title;
-                document.getElementById('newProdPrice').value = p.price;
-                document.getElementById('newProdStock').value = p.stock_quantity !== undefined ? p.stock_quantity : 50;
-                const variantData = getProductVariantData(p);
-                const imageUrl = variantData.baseImage === DEFAULT_PRODUCT_IMAGE ? '' : variantData.baseImage;
-                document.getElementById('newProdImgUrl').value = imageUrl === DEFAULT_PRODUCT_IMAGE ? '' : imageUrl;
-                
-                document.getElementById('prodFormHeader').innerText = `تعديل المنتج: ${p.title}`;
-                document.getElementById('saveProdBtn').innerText = 'حفظ تعديلات المنتج سحابياً';
-                document.getElementById('cancelEditBtn').style.display = 'block';
-            }
-        }
-
-        function resetProductForm() {
-            editingProductId = null;
-            document.getElementById('newProdName').value = '';
-            document.getElementById('newProdPrice').value = '';
-            document.getElementById('newProdStock').value = '';
-            document.getElementById('newProdImgUrl').value = '';
-            document.getElementById('prodFormHeader').innerText = 'إضافة منتج رئيسي جديد:';
-            document.getElementById('saveProdBtn').innerText = 'إضافة المنتج سحابياً';
-            document.getElementById('cancelEditBtn').style.display = 'none';
-        }
-
-        async function saveProductAction() {
-            if (!catalogReady) {
-                alert('تعذر تحميل المنتجات من قاعدة البيانات. أعد المحاولة قبل تعديلها.');
-                return;
-            }
-            const name = document.getElementById('newProdName').value.trim();
-            const price = parseFloat(document.getElementById('newProdPrice').value);
-            const stockText = document.getElementById('newProdStock').value.trim();
-            const stockVal = stockText === '' ? 50 : Number(stockText);
-            const urlInput = document.getElementById('newProdImgUrl').value.trim();
-
-            if (!name || name.length > 150 || !Number.isFinite(price) || price <= 0 ||
-                !Number.isInteger(stockVal) || stockVal < 0) {
-                alert('برجاء كتابة اسم المنتج والسعر والمخزون بشكل صحيح.');
-                return;
-            }
-            if (urlInput && !isSecureImageUrl(urlInput)) {
-                alert('يجب أن يكون رابط الصورة آمناً ويبدأ بـ https://');
-                return;
-            }
-
-            const defaultImg = urlInput !== '' ? getSafeImageUrl(urlInput) : DEFAULT_PRODUCT_IMAGE;
-
-            if (editingProductId !== null) {
-                let p = products.find(item => item.id == editingProductId);
-                if (p) {
-                    const updatedProduct = JSON.parse(JSON.stringify(p));
-                    updatedProduct.title = name;
-                    updatedProduct.price = price;
-                    updatedProduct.stock_quantity = stockVal;
-                    if (!updatedProduct.variants || updatedProduct.variants.length === 0) {
-                        updatedProduct.variants = [{ name: "النوع الأساسي", img: defaultImg, desc: "بخور فاخر ومميز." }];
-                    } else if (urlInput !== '') {
-                        const primaryVariant = updatedProduct.variants.find(variant =>
-                            isPrimaryVariant(variant)
-                        );
-                        if (primaryVariant) {
-                            primaryVariant.img = defaultImg;
-                        } else if (updatedProduct.variants.length > 0) {
-                            updatedProduct.variants[0].img = defaultImg;
-                        }
-                    }
-
-                    let { error } = await supabaseClient.from('products').update({
-                        title: updatedProduct.title,
-                        price: updatedProduct.price,
-                        stock_quantity: updatedProduct.stock_quantity,
-                        variants: updatedProduct.variants
-                    }).eq('id', editingProductId);
-
-                    if(!error) {
-                        const productIndex = products.findIndex(item => item.id == editingProductId);
-                        if (productIndex !== -1) products[productIndex] = updatedProduct;
-                        delete variantQuantities[editingProductId];
-                        delete selectedVariantIndexes[editingProductId];
-                        renderProducts();
-                        renderAdminLists();
-                        alert('تم تحديث بيانات المنتج والمخزون سحابياً بنجاح!');
-                        resetProductForm();
-                    } else {
-                        alert('حدث خطأ أثناء تحديث المنتج.');
-                    }
-                }
-                return;
-            }
-
-            const newProd = {
-                id: Date.now(),
-                title: name,
-                price: price,
-                stock_quantity: stockVal,
-                badge: "جديد",
-                variants: [
-                    { name: "النوع الأساسي", img: defaultImg, desc: "بخور فاخر ومميز." }
-                ]
-            };
-
-            let { error } = await supabaseClient.from('products').insert([newProd]);
-            if(!error) {
-                products.push(newProd);
-                renderProducts();
-                renderAdminLists();
-                alert('تمت إضافة المنتج ومزامنته سحابياً بنجاح!');
-                resetProductForm();
-            } else {
-                alert('حدث خطأ أثناء الحفظ في قاعدة البيانات.');
-            }
-        }
-
-        async function deleteProduct(id) {
-            if (!catalogReady) {
-                alert('تعذر تحميل المنتجات من قاعدة البيانات. أعد المحاولة قبل حذفها.');
-                return;
-            }
-            const product = products.find(item => item.id == id);
-            const productName = product ? String(product.title || 'هذا المنتج') : 'هذا المنتج';
-            if (!confirm(`هل أنت متأكد من حذف المنتج "${productName}"؟ لا يمكن التراجع عن هذا الإجراء.`)) {
-                return;
-            }
-            let { error } = await supabaseClient.from('products').delete().eq('id', id);
-            if(!error) {
-                products = products.filter(p => p.id != id);
-                if (editingProductId == id) resetProductForm();
-                delete variantQuantities[id];
-                delete selectedVariantIndexes[id];
-                renderProducts();
-                renderAdminLists();
-                alert('تم حذف المنتج سحابياً بنجاح!');
-            } else {
-                alert('حدث خطأ أثناء الحذف.');
-            }
-        }
-
-        async function deleteReview(id) {
-            if (!confirm('هل أنت متأكد من حذف صورة رأي العميل؟ لا يمكن التراجع عن هذا الإجراء.')) {
-                return;
-            }
-            let { error } = await supabaseClient.from('reviews').delete().eq('id', id);
-            if(!error) {
-                reviews = reviews.filter(r => r.id != id);
-                renderReviews();
-                renderAdminLists();
-                alert('تم حذف صورة الرأي سحابياً بنجاح!');
-            } else {
-                alert('حدث خطأ أثناء الحذف.');
-            }
-        }
-
         function updateQty(id, delta) {
             if (!catalogReady) return;
             const product = products.find(item => item.id == id);
@@ -1105,6 +910,10 @@
         }
 
         async function sendOrderToWhatsApp() {
+            if (pendingPhoneVerification) {
+                resumePhoneVerification();
+                return;
+            }
             if (!catalogReady || products.length === 0) {
                 setStatus('orderStatus', 'الشراء غير متاح حتى نجاح تحميل المنتجات من قاعدة البيانات.', 'error');
                 return;
@@ -1202,54 +1011,27 @@
                 variantQuantities = {};
                 renderProducts();
 
-
-                const orderItems = Array.isArray(createdOrder.items) ? createdOrder.items : [];
-                const itemSummary = orderItems.map(item =>
-                    `- ${String(item.name)} (${String(item.variant)}) الكمية: ${Number(item.quantity)} | الإجمالي: ${Number(item.subtotal)} ج.م`
-                ).join('\n');
-                const text = `✨ *طلب جديد من متجر بخور الشيخ* ✨\n\n` +
-                    `🔖 رقم الطلب: ${createdOrder.order_number}\n` +
-                    `👤 الاسم: ${name}\n` +
-                    `📱 الهاتف: ${phone}\n` +
-                    `📍 العنوان: ${address}\n\n` +
-                    `الطلبات:\n${itemSummary}\n` +
-                    `📦 إجمالي القطع المطلوبة: ${Number(createdOrder.total_items_count)}\n` +
-                    `💰 الإجمالي الكلي: ${Number(createdOrder.total_amount)} جنيه مصري`;
-                const whatsappUrl = `https://wa.me/201278771472?text=${encodeURIComponent(text)}`;
                 if (!whatsappWindow.closed) {
+                    const orderItems = Array.isArray(createdOrder.items) ? createdOrder.items : [];
+                    const itemSummary = orderItems.map(item =>
+                        `- ${String(item.name)} (${String(item.variant)}) الكمية: ${Number(item.quantity)} | الإجمالي: ${Number(item.subtotal)} ج.م`
+                    ).join('\n');
+                    const text = `✨ *طلب جديد من متجر بخور الشيخ* ✨\n\n` +
+                        `🔖 رقم الطلب: ${createdOrder.order_number}\n` +
+                        `👤 الاسم: ${name}\n` +
+                        `📱 الهاتف: ${phone}\n` +
+                        `📍 العنوان: ${address}\n\n` +
+                        `الطلبات:\n${itemSummary}\n` +
+                        `📦 إجمالي القطع المطلوبة: ${Number(createdOrder.total_items_count)}\n` +
+                        `💰 الإجمالي الكلي: ${Number(createdOrder.total_amount)} جنيه مصري`;
+                    const whatsappUrl = `https://wa.me/201278771472?text=${encodeURIComponent(text)}`;
                     whatsappWindow.location.replace(whatsappUrl);
                 }
-                setStatus('orderStatus', `تم حفظ الطلب ${completedOrderNumber}. مسودة تفاصيل المتجر اختيارية، وسيُرسل إشعار العميل سحابياً بعد مرور 15 ثانية على الأقل من تسجيل الطلب.`, 'success');
-
-                let notificationFailed = false;
-                try {
-                    const { data: notificationData, error: notificationError } = await supabaseClient.functions.invoke(
-                        ORDER_NOTIFICATION_FUNCTION,
-                        {
-                            body: {
-                                order_number: createdOrder.order_number,
-                                notification_token: createdOrder.notification_token
-                            }
-                        }
-                    );
-                    if (notificationError) {
-                        notificationFailed = true;
-                        console.error('Order was saved but notification dispatch failed:', notificationError);
-                    }
-                    if (!notificationError && notificationData?.accepted !== true) {
-                        notificationFailed = true;
-                        console.error('Order was saved but notification dispatch returned an unexpected response:', notificationData);
-                    }
-                } catch (notificationError) {
-                    notificationFailed = true;
-                    console.error('Order was saved but notification dispatch request failed:', notificationError);
-                }
-
-                if (notificationFailed) {
-                    setStatus('orderStatus', 'تم حفظ الطلب وفتح تفاصيله، لكن تعذر تأكيد قبول الترحيب من خدمة الإرسال. راجع سجلات notify-order والبوت أو UltraMsg قبل إعادة المحاولة.', 'warning');
-                } else {
-                    setStatus('orderStatus', `تم تأكيد الطلب ${createdOrder.order_number} وحفظه وخصم المخزون؛ وقُبل طلب رسالة الترحيب لدى مزود الإرسال.`, 'success');
-                }
+                setStatus('orderStatus', `تم حفظ الطلب ${completedOrderNumber} وخصم المخزون. يلزم تأكيد رقم الهاتف لإرسال الترحيب.`, 'warning');
+                await showPhoneVerification(
+                    String(createdOrder.order_number),
+                    String(createdOrder.notification_token)
+                );
             } catch (error) {
                 console.error('Order submission failed:', error);
                 if (completedOrderNumber) {
@@ -1261,17 +1043,10 @@
                 if (!completedOrderNumber && !whatsappWindow.closed) {
                     whatsappWindow.close();
                 }
-                submitBtn.disabled = !catalogReady || products.length === 0;
+                submitBtn.disabled = !catalogReady || products.length === 0 || Boolean(pendingPhoneVerification);
                 submitBtn.innerHTML = '<i class="fa-brands fa-whatsapp" style="font-size:22px;"></i> تأكيد الطلب المباشر عبر الواتساب';
             }
         }
-
-        function openAdminModal() {
-            document.getElementById('adminModal').style.display = 'flex';
-            void updateAdminAccess();
-        }
-
-        function closeAdminModal() { document.getElementById('adminModal').style.display = 'none'; resetProductForm(); }
 
         function openImageModal(src) {
             const image = document.getElementById('modalImgSrc');
@@ -1285,120 +1060,10 @@
             document.getElementById('imageModal').style.display = 'none';
         }
 
-        async function updateAdminAccess() {
-            const { data, error } = await supabaseClient.auth.getSession();
-            if (error) {
-                document.getElementById('adminAuthError').innerText = 'تعذر التحقق من الجلسة. حاول مرة أخرى.';
-                return;
-            }
-
-            const isAdmin = data.session?.user.app_metadata?.store_admin === true;
-            document.getElementById('adminLoginForm').style.display = isAdmin ? 'none' : 'block';
-            document.getElementById('adminControls').style.display = isAdmin ? 'block' : 'none';
-            if (isAdmin) {
-                fetchUniqueVisitorsCount();
-                fetchShareStats();
-                renderAdminLists();
-            }
-        }
-
-        async function adminLogin() {
-            const email = document.getElementById('adminEmail').value.trim();
-            const password = document.getElementById('adminPass').value;
-            const errorElement = document.getElementById('adminAuthError');
-            errorElement.innerText = '';
-            const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
-            if (!error && data?.user?.app_metadata?.store_admin === true) {
-                document.getElementById('adminLoginForm').style.display = 'none';
-                document.getElementById('adminControls').style.display = 'block';
-                fetchUniqueVisitorsCount();
-                fetchShareStats();
-                renderAdminLists();
-            } else {
-                await supabaseClient.auth.signOut();
-                errorElement.innerText = 'بيانات الدخول غير صحيحة أو لا تملك صلاحية الإدارة.';
-                alert('كلمة المرور غير صحيحة!'); 
-            }
-        }
-
-        async function adminLogout() {
-            const { error } = await supabaseClient.auth.signOut();
-            if (error) console.error('Admin sign-out failed:', error);
-            document.getElementById('adminLoginForm').style.display = 'block';
-            document.getElementById('adminControls').style.display = 'none';
-            document.getElementById('adminEmail').value = '';
-            document.getElementById('adminPass').value = '';
-            document.getElementById('adminAuthError').innerText = '';
-            resetProductForm();
-            closeAdminModal();
-        }
-
-        async function addNewVariantToProduct() {
-            if (!catalogReady) {
-                alert('تعذر تحميل المنتجات من قاعدة البيانات. أعد المحاولة قبل تعديلها.');
-                return;
-            }
-            const prodId = parseInt(document.getElementById('targetProductSelect').value);
-            const varName = document.getElementById('newVariantName').value.trim();
-            const varDesc = document.getElementById('newVariantDesc').value.trim() || "بخور أصيل عالي الجودة.";
-            const urlInput = document.getElementById('newVariantImgUrl').value.trim();
-
-            if (!varName || varName.length > 100 || varDesc.length > 500) {
-                alert('برجاء إدخال اسم نوع ووصف صالحين.');
-                return;
-            }
-            if (urlInput && !isSecureImageUrl(urlInput)) {
-                alert('يجب أن يكون رابط الصورة آمناً ويبدأ بـ https://');
-                return;
-            }
-
-            const defaultImg = urlInput !== '' ? getSafeImageUrl(urlInput) : DEFAULT_PRODUCT_IMAGE;
-
-            let p = products.find(item => item.id == prodId);
-            if(p) {
-                const updatedVariants = Array.isArray(p.variants)
-                    ? JSON.parse(JSON.stringify(p.variants))
-                    : [];
-                updatedVariants.push({ name: varName, img: defaultImg, desc: varDesc });
-
-                let { error } = await supabaseClient.from('products').update({ variants: updatedVariants }).eq('id', prodId);
-                if(!error) {
-                    p.variants = updatedVariants;
-                    delete selectedVariantIndexes[prodId];
-                    renderProducts();
-                    renderAdminLists();
-                    alert('تم حفظ النكهة سحابياً بنجاح!');
-                    document.getElementById('newVariantName').value = '';
-                    document.getElementById('newVariantDesc').value = '';
-                    document.getElementById('newVariantImgUrl').value = '';
-                } else {
-                    alert('حدث خطأ أثناء حفظ النكهة.');
-                }
-            }
-        }
-
-        async function addNewReview() {
-            const urlInput = document.getElementById('newRevImgUrl').value.trim();
-            if(urlInput !== '') {
-                if (!isSecureImageUrl(urlInput)) {
-                    alert('يجب أن يكون رابط الصورة آمناً ويبدأ بـ https://');
-                    return;
-                }
-                const newRev = { id: Date.now(), img: urlInput };
-                let { error } = await supabaseClient.from('reviews').insert([newRev]);
-                if(!error) {
-                    reviews.push(newRev);
-                    renderReviews();
-                    renderAdminLists();
-                    alert('تمت إضافة وحفظ صورة الرأي سحابياً بنجاح!');
-                    document.getElementById('newRevImgUrl').value = '';
-                } else {
-                    alert('حدث خطأ أثناء إضافة صورة الرأي.');
-                }
-            } else {
-                alert('برجاء أدخل رابط الصورة.');
-            }
-        }
+        document.getElementById('phoneVerificationForm').addEventListener('submit', submitPhoneVerificationCode);
+        document.getElementById('resendPhoneCodeBtn').addEventListener('click', requestPhoneVerificationCode);
+        document.getElementById('closePhoneVerificationBtn').addEventListener('click', closePhoneVerification);
+        document.getElementById('resumePhoneVerificationBtn').addEventListener('click', resumePhoneVerification);
     </script>
 </body>
 </html>
