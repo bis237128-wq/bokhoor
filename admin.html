@@ -11,13 +11,13 @@
     <style>
         :root {
             color-scheme: dark;
-            --bg: #0b1017;
-            --panel: #121b26;
-            --panel-soft: #172331;
-            --line: rgba(163, 183, 205, .14);
-            --gold: #e6b94f;
-            --text: #f2f6fa;
-            --muted: #9cabb9;
+            --bg: #0a0805;
+            --panel: #13100b;
+            --panel-soft: #1b1710;
+            --line: rgba(201, 168, 76, .2);
+            --gold: #c9a84c;
+            --text: #ffffff;
+            --muted: #a1998e;
             --green: #5dde9b;
             --red: #ff7b83;
             --blue: #5eb8ff;
@@ -51,7 +51,7 @@
             gap: 20px;
             height: 100vh;
             padding: 20px 14px;
-            background: #0e1620;
+            background: #100d08;
             border-left: 1px solid var(--line);
             z-index: 25;
         }
@@ -114,7 +114,7 @@
             gap: 12px;
             flex-wrap: wrap;
         }
-        .topbar { position: sticky; top: 0; z-index: 12; margin: -16px -20px 12px; padding: 12px 20px; background: rgba(11, 16, 23, .94); backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
+        .topbar { position: sticky; top: 0; z-index: 12; margin: -16px -20px 12px; padding: 12px 20px; background: rgba(10, 8, 5, .94); backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
         .brand h1 { margin: 0; color: var(--gold); font-size: clamp(22px, 3vw, 30px); }
         .toolbar { justify-content: flex-start; }
         .pill, .button, .control {
@@ -176,8 +176,8 @@
             align-items: flex-start;
             gap: 5px;
             padding: 15px 16px;
-            background: linear-gradient(145deg, #1a2938, #131e2a 76%);
-            border: 1px solid rgba(163, 183, 205, .18);
+            background: linear-gradient(145deg, #211b10, #15110a 76%);
+            border: 1px solid rgba(201, 168, 76, .2);
             border-inline-start: 3px solid var(--kpi-accent);
             border-radius: 12px;
             box-shadow: 0 8px 20px rgba(0, 0, 0, .18);
@@ -229,7 +229,7 @@
         .restock-subtitle { color: var(--muted); font-size: 11px; }
         .restock-subtitle bdi, .restock-more { font-variant-numeric: tabular-nums; }
         .restock-list { display: grid; gap: 8px; }
-        .restock-item { --stock-accent: var(--orange); min-width: 0; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(150px, .8fr) auto; align-items: center; gap: 12px; padding: 10px 12px; background: linear-gradient(145deg, #182533, #121c27); border: 1px solid rgba(163, 183, 205, .13); border-inline-start: 3px solid var(--stock-accent); border-radius: 9px; transition: border-color .16s ease, background-color .16s ease; }
+        .restock-item { --stock-accent: var(--orange); min-width: 0; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(150px, .8fr) auto; align-items: center; gap: 12px; padding: 10px 12px; background: linear-gradient(145deg, #1b1710, #13100b); border: 1px solid rgba(201, 168, 76, .16); border-inline-start: 3px solid var(--stock-accent); border-radius: 9px; transition: border-color .16s ease, background-color .16s ease; }
         .restock-item[data-stock-state="out"] { --stock-accent: var(--red); }
         .restock-item[data-stock-state="healthy"] { --stock-accent: var(--blue); }
         .restock-item:hover { border-color: color-mix(in srgb, var(--stock-accent) 48%, var(--line)); }
@@ -294,7 +294,7 @@
         .leaflet-control-attribution { direction: ltr; }
         .footnote { color: var(--muted); font-size: 11px; margin-top: 6px; }
         .status-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-        .status-item { min-width: 0; display: grid; align-content: center; gap: 3px; min-height: 64px; padding: 9px 11px; background: linear-gradient(145deg, #182533, #141f2b); border: 1px solid rgba(163, 183, 205, .12); border-radius: 9px; }
+        .status-item { min-width: 0; display: grid; align-content: center; gap: 3px; min-height: 64px; padding: 9px 11px; background: linear-gradient(145deg, #1b1710, #15110b); border: 1px solid rgba(201, 168, 76, .16); border-radius: 9px; }
         .status-item span { display: block; color: var(--muted); font-size: 11px; }
         .status-item strong { font-size: 14px; font-variant-numeric: tabular-nums; }
         .status-item[data-state="ready"] strong { color: var(--green); }
@@ -308,7 +308,22 @@
         .source-state[data-state="permission"], .source-state[data-state="error"] { color: var(--red); }
         .compact-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
         .compact-meta .badge { color: var(--muted); }
-        .dashboard-footer { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 12px; padding: 9px 12px; background: linear-gradient(145deg, #172331, #111a24); border: 1px solid var(--line); border-radius: 10px; }
+        .dashboard-footer { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 12px; padding: 9px 12px; background: linear-gradient(145deg, #1b1710, #100d08); border: 1px solid var(--line); border-radius: 10px; }
+        .catalog-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .catalog-form { display: grid; gap: 9px; }
+        .catalog-form label { display: grid; gap: 4px; color: var(--muted); font-size: 12px; }
+        .catalog-form .control { width: 100%; }
+        .catalog-form textarea.control { min-height: 76px; resize: vertical; }
+        .catalog-list { display: grid; gap: 10px; }
+        .catalog-item { padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel-soft); }
+        .catalog-item-head, .catalog-variant-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+        .catalog-item-head strong { color: var(--gold); }
+        .catalog-variants { display: grid; gap: 8px; margin-top: 10px; }
+        .catalog-variant { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 10px; border: 1px solid var(--line); border-radius: 8px; }
+        .catalog-variant .control { width: 100%; }
+        .catalog-review { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px; border: 1px solid var(--line); border-radius: 8px; }
+        .catalog-review img { width: 58px; height: 58px; object-fit: cover; border-radius: 7px; }
+        .catalog-actions { display: flex; gap: 7px; flex-wrap: wrap; }
         .footer-item { min-width: 0; display: flex; align-items: center; gap: 7px; padding: 2px 5px; color: var(--muted); font-size: 11px; }
         .footer-item strong { color: var(--text); font-size: 11px; font-weight: 700; }
         .footer-dot { width: 7px; height: 7px; flex: 0 0 7px; border-radius: 50%; background: var(--muted); }
@@ -325,7 +340,7 @@
             .kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); }
         }
         @media (max-width: 1000px) {
-            .two-col { grid-template-columns: 1fr; }
+            .two-col, .catalog-grid { grid-template-columns: 1fr; }
         }
         @media (max-width: 900px) {
             .dashboard-layout, .dashboard-layout.sidebar-collapsed { display: block; }
@@ -364,6 +379,7 @@
             .kpi { min-height: 112px; padding: 12px; }
             .kpi-value { font-size: 24px; }
             .dashboard-footer { grid-template-columns: 1fr; gap: 3px; }
+            .catalog-variant { grid-template-columns: 1fr; }
             .restock-head { align-items: center; }
             .restock-item { grid-template-columns: minmax(0, 1fr) auto; gap: 8px 10px; padding: 9px; }
             .restock-product { grid-column: 1; grid-row: 1; }
@@ -423,6 +439,9 @@
                     <a class="sidebar-link" href="#stock" data-nav-target="inventorySection" title="المخزون">
                         <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m3 7 9-4 9 4-9 4z"/><path d="M3 7v10l9 4 9-4V7M12 11v10"/></svg></span><span class="nav-label">المخزون</span>
                     </a>
+                    <a class="sidebar-link" href="#catalog" data-nav-target="catalogSection" title="إدارة الكتالوج">
+                        <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4z"/><path d="M8 9h8M8 13h5M8 17h3"/></svg></span><span class="nav-label">إدارة الكتالوج</span>
+                    </a>
                     <a class="sidebar-link" href="#alerts" data-nav-target="alertsSection" title="التنبيهات والنشاط">
                         <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg></span><span class="nav-label">التنبيهات والنشاط</span>
                     </a>
@@ -465,8 +484,8 @@
                 <article class="kpi" data-tone="gold"><span class="kpi-label">الطلبات في الفترة</span><strong class="kpi-value numeric" id="kpiRecentOrders">—</strong><span class="kpi-sub" id="kpiRangeLabel">آخر 30 يوماً</span></article>
                 <article class="kpi" data-tone="orange"><span class="kpi-label">مخزون منخفض</span><strong class="kpi-value numeric" id="kpiLowStock">—</strong><span class="kpi-sub">≤ 5 وحدات · حالة حالية</span></article>
                 <article class="kpi" data-tone="red"><span class="kpi-label">نفد المخزون</span><strong class="kpi-value numeric" id="kpiOutOfStock">—</strong><span class="kpi-sub">صفر وحدات · حالة حالية</span></article>
-                <article class="kpi" data-tone="blue"><span class="kpi-label">زوار فريدون</span><strong class="kpi-value numeric" id="kpiVisitors">—</strong><span class="kpi-sub" id="kpiVisitorsSub">آخر 30 يوماً</span></article>
-                <article class="kpi" data-tone="green"><span class="kpi-label">المشاركات</span><strong class="kpi-value numeric" id="kpiShares">—</strong><span class="kpi-sub" id="kpiSharesSub">آخر 30 يوماً</span></article>
+                <article class="kpi" data-tone="blue"><span class="kpi-label">إجمالي الزوار الفريدين</span><strong class="kpi-value numeric" id="kpiVisitors">—</strong><span class="kpi-sub" id="kpiVisitorsSub">كافة السجلات</span></article>
+                <article class="kpi" data-tone="green"><span class="kpi-label">إجمالي مرات مشاركة الرابط</span><strong class="kpi-value numeric" id="kpiShares">—</strong><span class="kpi-sub" id="kpiSharesSub">كافة السجلات</span></article>
                 <article class="kpi" id="kpiUltraCard" data-tone="status" data-state="pending"><span class="kpi-label">UltraMsg</span><strong class="kpi-value kpi-state-value" id="kpiUltraMsg">—</strong><span class="kpi-sub" id="ultraMsgSub">آخر إرسال</span></article>
                 <article class="kpi" id="kpiDatabaseCard" data-tone="status" data-state="pending"><span class="kpi-label">قاعدة البيانات</span><strong class="kpi-value kpi-state-value" id="kpiDbState">—</strong><span class="kpi-sub">حالة الاتصال</span></article>
             </section>
@@ -598,6 +617,72 @@
                 </details>
             </section>
 
+            <section class="grid catalog-grid" id="catalogSection" data-nav-section tabindex="-1">
+                <article class="panel">
+                    <div class="section-head">
+                        <h2>إدارة المنتجات والأنواع</h2>
+                        <button class="button" id="catalogRefreshButton" type="button">تحديث الكتالوج</button>
+                    </div>
+                    <p class="status-message" id="catalogMessage" role="status" aria-live="polite"></p>
+                    <div class="grid catalog-grid">
+                        <form class="catalog-form" id="catalogProductForm">
+                            <h3 id="catalogProductFormTitle">إضافة منتج رئيسي جديد</h3>
+                            <label for="catalogProductName">اسم المنتج الرئيسي
+                                <input class="control" id="catalogProductName" type="text" maxlength="150" required>
+                            </label>
+                            <label for="catalogProductPrice">السعر بالجنيه المصري
+                                <input class="control" id="catalogProductPrice" type="number" min="0.01" step="any" required>
+                            </label>
+                            <label for="catalogProductStock">كمية المخزون (افتراضي 50)
+                                <input class="control" id="catalogProductStock" type="number" min="0" step="1" value="50" required>
+                            </label>
+                            <label for="catalogProductImage">رابط صورة المنتج (URL مباشر)
+                                <input class="control" id="catalogProductImage" type="url" placeholder="https://...">
+                            </label>
+                            <div class="catalog-actions">
+                                <button class="button primary" id="catalogProductSaveButton" type="submit">إضافة المنتج سحابياً</button>
+                                <button class="button" id="catalogProductCancelButton" type="button" hidden>إلغاء التعديل</button>
+                            </div>
+                        </form>
+
+                        <form class="catalog-form" id="catalogVariantForm">
+                            <h3>إضافة نوع أو نكهة</h3>
+                            <label for="catalogVariantProduct">المنتج المستهدف
+                                <select class="control" id="catalogVariantProduct" required>
+                                    <option value="">اختر منتجاً</option>
+                                </select>
+                            </label>
+                            <label for="catalogVariantName">اسم النوع أو النكهة
+                                <input class="control" id="catalogVariantName" type="text" maxlength="100" required>
+                            </label>
+                            <label for="catalogVariantDescription">وصف أو تفاصيل النوع
+                                <textarea class="control" id="catalogVariantDescription" maxlength="500"></textarea>
+                            </label>
+                            <label for="catalogVariantImage">رابط صورة النوع (URL مباشر)
+                                <input class="control" id="catalogVariantImage" type="url" placeholder="https://...">
+                            </label>
+                            <button class="button primary" type="submit">حفظ وإضافة النكهة سحابياً</button>
+                        </form>
+                    </div>
+
+                    <h3 style="margin-top:20px;">المنتجات والمخزون والأنواع</h3>
+                    <div class="catalog-list" id="catalogProductList"><p class="empty">جارٍ تحميل المنتجات…</p></div>
+                </article>
+
+                <article class="panel">
+                    <h2>إدارة آراء العملاء</h2>
+                    <form class="catalog-form" id="catalogReviewForm">
+                        <label for="catalogReviewImage">رابط صورة رأي العميل (URL مباشر)
+                            <input class="control" id="catalogReviewImage" type="url" placeholder="https://..." required>
+                        </label>
+                        <button class="button primary" type="submit">إضافة صورة الرأي سحابياً</button>
+                    </form>
+                    <div class="catalog-list" id="catalogReviewList" style="margin-top:12px;">
+                        <p class="empty">جارٍ تحميل الآراء…</p>
+                    </div>
+                </article>
+            </section>
+
             <section class="panel map-panel" id="mapSection" data-nav-section tabindex="-1">
                 <div class="section-head">
                     <h2>خريطة الإسكندرية</h2>
@@ -654,6 +739,7 @@
             overviewSection: 'home',
             ordersSection: 'orders',
             inventorySection: 'stock',
+            catalogSection: 'catalog',
             alertsSection: 'alerts',
             mapSection: 'map'
         });
@@ -663,6 +749,9 @@
 
         const state = {
             products: [],
+            catalogProducts: [],
+            reviews: [],
+            editingCatalogProductId: null,
             orders: [],
             orderItems: [],
             orderItemsError: null,
@@ -1458,7 +1547,7 @@
                 makeEmptyRow(body, 4, issue.row);
                 return;
             }
-            state.products.forEach(product => {
+            state.catalogProducts.forEach(product => {
                 const variants = Array.isArray(product.variants)
                     ? product.variants.map(item => item && item.name).filter(Boolean)
                     : [];
@@ -1693,22 +1782,16 @@
         function renderDashboard() {
             const lowStock = state.products.filter(product => safeNumber(product.stock_quantity) > 0 && safeNumber(product.stock_quantity) <= LOW_STOCK_THRESHOLD).length;
             const outOfStock = state.products.filter(product => safeNumber(product.stock_quantity) === 0).length;
-            const visitorsInRange = state.lastResults.visitorsInRange?.error
-                ? null
-                : (state.lastResults.visitorsInRange?.count ?? 0);
-            const sharesInRange = state.lastResults.sharesInRange?.error
-                ? null
-                : (state.lastResults.sharesInRange?.count ?? 0);
             const periodLabel = `آخر ${byId('timeframeSelect').value} يوماً`;
             setText('kpiTotalOrders', state.totalOrders === null ? '—' : numberFormat.format(state.totalOrders));
             setText('kpiRecentOrders', state.recentOrders === null ? '—' : numberFormat.format(state.recentOrders));
             setText('kpiRangeLabel', periodLabel);
             setText('kpiLowStock', state.dataErrors.products ? '—' : numberFormat.format(lowStock));
             setText('kpiOutOfStock', state.dataErrors.products ? '—' : numberFormat.format(outOfStock));
-            setText('kpiVisitors', visitorsInRange === null ? '—' : numberFormat.format(visitorsInRange));
-            setText('kpiShares', sharesInRange === null ? '—' : numberFormat.format(sharesInRange));
-            setText('kpiVisitorsSub', periodLabel);
-            setText('kpiSharesSub', periodLabel);
+            setText('kpiVisitors', state.totalVisitors === null ? '—' : numberFormat.format(state.totalVisitors));
+            setText('kpiShares', state.totalShares === null ? '—' : numberFormat.format(state.totalShares));
+            setText('kpiVisitorsSub', 'كافة السجلات');
+            setText('kpiSharesSub', 'كافة السجلات');
             const now = new Date();
             setText('lastSync', `آخر مزامنة: ${arabicDate.format(now)}`);
             const schemaReady = state.dispatchSchemaReady && state.stockSchemaReady;
@@ -1802,18 +1885,16 @@
                     supabaseClient.from('orders').select('order_number', { count: 'exact', head: true }).gte('created_at', cutoff),
                     supabaseClient.from('shares').select('id,action_type,created_at').order('created_at', { ascending: false }).limit(DATA_LIMIT),
                     supabaseClient.from('shares').select('id', { count: 'exact', head: true }),
-                    supabaseClient.from('shares').select('id', { count: 'exact', head: true }).gte('created_at', cutoff),
                     supabaseClient.from('analytics').select('created_at').order('created_at', { ascending: false }).limit(DATA_LIMIT),
                     supabaseClient.from('analytics').select('created_at', { count: 'exact', head: true }),
-                    supabaseClient.from('analytics').select('created_at', { count: 'exact', head: true }).gte('created_at', cutoff),
                     fetchDispatchRows(),
                     fetchStockAdjustments(),
                     fetchVisitorCoordinates()
                 ]);
-                const [products, orders, orderItems, totalOrders, recentOrders, shares, totalShares, sharesInRange, analytics, visitors, visitorsInRange, dispatches, stockAdjustments, visitorCoordinates] = responses;
+                const [products, orders, orderItems, totalOrders, recentOrders, shares, totalShares, analytics, visitors, dispatches, stockAdjustments, visitorCoordinates] = responses;
                 state.lastResults = {
-                    products, orders, orderItems, totalOrders, recentOrders, shares, totalShares, sharesInRange,
-                    analytics, visitors, visitorsInRange, dispatches, stockAdjustments, visitorCoordinates
+                    products, orders, orderItems, totalOrders, recentOrders, shares, totalShares,
+                    analytics, visitors, dispatches, stockAdjustments, visitorCoordinates
                 };
                 state.products = products.data || [];
                 state.orders = orders.data || [];
@@ -2009,6 +2090,401 @@
             }
         }
 
+        function catalogImageUrl(value) {
+            const image = typeof value === 'string' ? value.trim() : '';
+            try {
+                const url = new URL(image, window.location.href);
+                return url.protocol === 'https:' && !url.username && !url.password
+                    ? url.href
+                    : './assets/product-placeholder.svg';
+            } catch {
+                return './assets/product-placeholder.svg';
+            }
+        }
+
+        function catalogProductImage(product) {
+            const variants = Array.isArray(product.variants) ? product.variants : [];
+            const primary = variants.find(variant =>
+                String(variant && variant.name || '').trim().replace(/\s+/g, ' ').replace(/[أإآ]/g, 'ا') === 'النوع الاساسي'
+            );
+            const image = primary && (primary.img || primary.image || primary.image_url) ||
+                product.image || product.image_url || product.main_image || product.img ||
+                variants[0] && (variants[0].img || variants[0].image || variants[0].image_url);
+            return image ? catalogImageUrl(image) : '';
+        }
+
+        function isValidCatalogImageUrl(value) {
+            if (!value) return true;
+            try {
+                const url = new URL(value);
+                return url.protocol === 'https:' && !url.username && !url.password;
+            } catch {
+                return false;
+            }
+        }
+
+        function nextCatalogId(records) {
+            const highestId = records.reduce((highest, record) => Math.max(highest, Number(record.id) || 0), 0);
+            return Math.max(Date.now(), highestId + 1);
+        }
+
+        function renderCatalogManagement() {
+            const productList = byId('catalogProductList');
+            productList.replaceChildren();
+            const variantSelect = byId('catalogVariantProduct');
+            const selectedProductId = variantSelect.value;
+            variantSelect.replaceChildren(new Option('اختر منتجاً', ''));
+            state.products.forEach(product => {
+                variantSelect.add(new Option(String(product.title || ''), String(product.id)));
+                const item = document.createElement('article');
+                item.className = 'catalog-item';
+                const header = document.createElement('div');
+                header.className = 'catalog-item-head';
+                const title = document.createElement('strong');
+                title.textContent = `${String(product.title || '')} · ${moneyFormat.format(safeNumber(product.price))} ج.م · المخزون ${numberFormat.format(safeNumber(product.stock_quantity))}`;
+                const actions = document.createElement('div');
+                actions.className = 'catalog-actions';
+                const editButton = document.createElement('button');
+                editButton.type = 'button';
+                editButton.className = 'button';
+                editButton.textContent = 'تعديل المنتج';
+                editButton.addEventListener('click', () => editCatalogProduct(product));
+                const deleteButton = document.createElement('button');
+                deleteButton.type = 'button';
+                deleteButton.className = 'button danger';
+                deleteButton.textContent = 'حذف المنتج';
+                deleteButton.addEventListener('click', () => deleteCatalogProduct(product));
+                actions.append(editButton, deleteButton);
+                header.append(title, actions);
+                item.append(header);
+
+                const variants = document.createElement('div');
+                variants.className = 'catalog-variants';
+                const productVariants = Array.isArray(product.variants) ? product.variants : [];
+                if (!productVariants.length) {
+                    const empty = document.createElement('p');
+                    empty.className = 'muted';
+                    empty.textContent = 'لا توجد أنواع أو نكهات مسجلة.';
+                    variants.append(empty);
+                }
+                productVariants.forEach((variant, index) => {
+                    const row = document.createElement('div');
+                    row.className = 'catalog-variant';
+                    const name = document.createElement('input');
+                    name.className = 'control';
+                    name.type = 'text';
+                    name.maxLength = 100;
+                    name.value = String(variant && variant.name || '');
+                    name.setAttribute('aria-label', 'اسم النوع أو النكهة');
+                    const description = document.createElement('textarea');
+                    description.className = 'control';
+                    description.maxLength = 500;
+                    description.value = String(variant && variant.desc || '');
+                    description.setAttribute('aria-label', 'وصف النوع أو النكهة');
+                    const image = document.createElement('input');
+                    image.className = 'control';
+                    image.type = 'url';
+                    image.placeholder = 'رابط الصورة https://...';
+                    image.value = String(variant && (variant.img || variant.image || variant.image_url) || '');
+                    image.setAttribute('aria-label', 'رابط صورة النوع أو النكهة');
+                    const variantActions = document.createElement('div');
+                    variantActions.className = 'catalog-actions';
+                    const saveButton = document.createElement('button');
+                    saveButton.type = 'button';
+                    saveButton.className = 'button primary';
+                    saveButton.textContent = 'حفظ النوع';
+                    saveButton.addEventListener('click', () =>
+                        saveCatalogVariant(product, index, name.value, description.value, image.value)
+                    );
+                    const removeButton = document.createElement('button');
+                    removeButton.type = 'button';
+                    removeButton.className = 'button danger';
+                    removeButton.textContent = 'حذف النوع';
+                    removeButton.addEventListener('click', () => deleteCatalogVariant(product, index));
+                    variantActions.append(saveButton, removeButton);
+                    row.append(name, description, image, variantActions);
+                    variants.append(row);
+                });
+                item.append(variants);
+                productList.append(item);
+            });
+            if (!state.catalogProducts.length) {
+                const empty = document.createElement('p');
+                empty.className = 'empty';
+                empty.textContent = 'لا توجد منتجات حالياً.';
+                productList.append(empty);
+            }
+            if (state.catalogProducts.some(product => String(product.id) === selectedProductId)) {
+                variantSelect.value = selectedProductId;
+            }
+
+            const reviewList = byId('catalogReviewList');
+            reviewList.replaceChildren();
+            state.reviews.forEach((review, index) => {
+                const item = document.createElement('div');
+                item.className = 'catalog-review';
+                const image = document.createElement('img');
+                image.src = catalogImageUrl(review.img);
+                image.alt = `صورة رأي عميل ${index + 1}`;
+                image.referrerPolicy = 'no-referrer';
+                const label = document.createElement('span');
+                label.textContent = `رأي عميل #${index + 1}`;
+                const removeButton = document.createElement('button');
+                removeButton.type = 'button';
+                removeButton.className = 'button danger';
+                removeButton.textContent = 'حذف';
+                removeButton.addEventListener('click', () => deleteCatalogReview(review));
+                item.append(image, label, removeButton);
+                reviewList.append(item);
+            });
+            if (!state.reviews.length) {
+                const empty = document.createElement('p');
+                empty.className = 'empty';
+                empty.textContent = 'لا توجد آراء عملاء مسجلة.';
+                reviewList.append(empty);
+            }
+        }
+
+        async function loadCatalogManagement() {
+            showMessage('catalogMessage', 'جارٍ تحميل المنتجات وآراء العملاء…', '');
+            let products;
+            let reviews;
+            try {
+                [products, reviews] = await Promise.all([
+                    supabaseClient.from('products').select('id,title,price,stock_quantity,badge,variants').order('title'),
+                    supabaseClient.from('reviews').select('id,img,created_at').order('created_at', { ascending: false })
+                ]);
+            } catch (error) {
+                console.error('Catalog management load failed:', error);
+                showMessage('catalogMessage', adminActionErrorMessage(error, 'الكتالوج', 'تعذر تحميل بيانات الكتالوج'), 'error');
+                return;
+            }
+            if (products.error) {
+                console.error('Catalog product load failed:', products.error);
+            } else {
+                state.catalogProducts = Array.isArray(products.data) ? products.data : [];
+            }
+            if (reviews.error) {
+                console.error('Customer review load failed:', reviews.error);
+            } else {
+                state.reviews = Array.isArray(reviews.data) ? reviews.data : [];
+            }
+            renderCatalogManagement();
+            const error = products.error || reviews.error;
+            if (error) {
+                showMessage('catalogMessage', adminActionErrorMessage(error, 'الكتالوج', 'تعذر تحميل بيانات الكتالوج'), 'error');
+            } else {
+                showMessage('catalogMessage', '', '');
+            }
+        }
+
+        function editCatalogProduct(product) {
+            state.editingCatalogProductId = product.id;
+            byId('catalogProductFormTitle').textContent = `تعديل المنتج: ${String(product.title || '')}`;
+            byId('catalogProductName').value = String(product.title || '');
+            byId('catalogProductPrice').value = String(product.price ?? '');
+            byId('catalogProductStock').value = String(product.stock_quantity ?? 50);
+            const image = catalogProductImage(product);
+            byId('catalogProductImage').value = image.includes('/assets/product-placeholder.svg') ? '' : image;
+            byId('catalogProductSaveButton').textContent = 'حفظ تعديلات المنتج سحابياً';
+            byId('catalogProductCancelButton').hidden = false;
+            byId('catalogProductName').focus();
+        }
+
+        function resetCatalogProductForm() {
+            state.editingCatalogProductId = null;
+            byId('catalogProductForm').reset();
+            byId('catalogProductStock').value = '50';
+            byId('catalogProductFormTitle').textContent = 'إضافة منتج رئيسي جديد';
+            byId('catalogProductSaveButton').textContent = 'إضافة المنتج سحابياً';
+            byId('catalogProductCancelButton').hidden = true;
+        }
+
+        async function saveCatalogProduct(event) {
+            event.preventDefault();
+            const title = byId('catalogProductName').value.trim();
+            const price = Number(byId('catalogProductPrice').value);
+            const stock = Number(byId('catalogProductStock').value);
+            const image = byId('catalogProductImage').value.trim();
+            if (!title || title.length > 150 || !Number.isFinite(price) || price <= 0 ||
+                !Number.isInteger(stock) || stock < 0 || !isValidCatalogImageUrl(image)) {
+                showMessage('catalogMessage', 'تحقق من الاسم والسعر والمخزون ورابط الصورة الآمن (https://).', 'error');
+                return;
+            }
+            const button = byId('catalogProductSaveButton');
+            button.disabled = true;
+            let priceUpdated = false;
+            try {
+                const editingId = state.editingCatalogProductId;
+                let response;
+                if (editingId !== null) {
+                    const product = state.catalogProducts.find(item => String(item.id) === String(editingId));
+                    if (!product) throw new Error('المنتج المحدد غير موجود في القائمة الحالية.');
+                    const variants = Array.isArray(product.variants) ? product.variants.map(item => ({ ...item })) : [];
+                    if (image) {
+                        const primaryIndex = variants.findIndex(variant =>
+                            String(variant && variant.name || '').trim().replace(/\s+/g, ' ').replace(/[أإآ]/g, 'ا') === 'النوع الاساسي'
+                        );
+                        if (primaryIndex >= 0) variants[primaryIndex].img = image;
+                        else if (variants.length) variants[0].img = image;
+                        else variants.push({ name: 'النوع الأساسي', img: image, desc: 'بخور فاخر ومميز.' });
+                    }
+                    if (Number(product.price) !== price) {
+                        const priceResponse = await supabaseClient.rpc('admin_update_product_price', {
+                            p_product_id: editingId,
+                            p_price: price
+                        });
+                        if (priceResponse.error) throw priceResponse.error;
+                        priceUpdated = true;
+                    }
+                    response = await supabaseClient.from('products').update({
+                        title, stock_quantity: stock, variants
+                    }).eq('id', editingId).select('id').single();
+                } else {
+                    const variants = [{ name: 'النوع الأساسي', img: image || './assets/product-placeholder.svg', desc: 'بخور فاخر ومميز.' }];
+                    response = await supabaseClient.from('products').insert([{
+                        id: nextCatalogId(state.catalogProducts), title, price, stock_quantity: stock, badge: 'جديد', variants
+                    }]).select('id').single();
+                }
+                if (response.error) throw response.error;
+                resetCatalogProductForm();
+                await loadCatalogManagement();
+                showMessage('catalogMessage', editingId !== null
+                    ? 'تم تحديث المنتج سحابياً بنجاح.'
+                    : 'تمت إضافة المنتج سحابياً بنجاح.', 'success');
+                await refreshDashboard();
+            } catch (error) {
+                console.error('Catalog product save failed:', error);
+                showMessage('catalogMessage', priceUpdated
+                    ? 'تم تحديث السعر، لكن تعذر حفظ بقية بيانات المنتج. حدّث القائمة وتحقق من البيانات.'
+                    : adminActionErrorMessage(error, 'المنتج', 'تعذر حفظ المنتج'), 'error');
+                if (priceUpdated) {
+                    await loadCatalogManagement();
+                    await refreshDashboard();
+                }
+            } finally {
+                button.disabled = false;
+            }
+        }
+
+        async function deleteCatalogProduct(product) {
+            if (!window.confirm(`هل تريد حذف المنتج "${String(product.title || '')}"؟`)) return;
+            try {
+                const { error } = await supabaseClient.from('products').delete().eq('id', product.id);
+                if (error) throw error;
+                if (String(state.editingCatalogProductId) === String(product.id)) resetCatalogProductForm();
+                showMessage('catalogMessage', 'تم حذف المنتج سحابياً بنجاح.', 'success');
+                await loadCatalogManagement();
+                await refreshDashboard();
+            } catch (error) {
+                console.error('Catalog product delete failed:', error);
+                showMessage('catalogMessage', adminActionErrorMessage(error, 'حذف المنتج', 'تعذر حذف المنتج'), 'error');
+            }
+        }
+
+        async function saveCatalogVariant(product, index, nameValue, descriptionValue, imageValue) {
+            const name = nameValue.trim();
+            const description = descriptionValue.trim();
+            const image = imageValue.trim();
+            if (!name || name.length > 100 || description.length > 500 || !isValidCatalogImageUrl(image)) {
+                showMessage('catalogMessage', 'تحقق من اسم النوع والوصف ورابط الصورة الآمن (https://).', 'error');
+                return;
+            }
+            const variants = Array.isArray(product.variants) ? product.variants.map(item => ({ ...item })) : [];
+            if (!variants[index]) {
+                showMessage('catalogMessage', 'النوع المحدد لم يعد موجوداً. حدّث القائمة وحاول مجدداً.', 'error');
+                return;
+            }
+            variants[index] = { ...variants[index], name, desc: description };
+            if (image) variants[index].img = image;
+            try {
+                const { error } = await supabaseClient.from('products').update({ variants }).eq('id', product.id);
+                if (error) throw error;
+                showMessage('catalogMessage', 'تم تحديث بيانات النوع سحابياً.', 'success');
+                await loadCatalogManagement();
+                await refreshDashboard();
+            } catch (error) {
+                console.error('Catalog variant update failed:', error);
+                showMessage('catalogMessage', adminActionErrorMessage(error, 'النوع', 'تعذر تحديث النوع'), 'error');
+            }
+        }
+
+        async function deleteCatalogVariant(product, index) {
+            const variants = Array.isArray(product.variants) ? product.variants : [];
+            if (!variants[index] || !window.confirm(`هل تريد حذف النوع "${String(variants[index].name || '')}"؟`)) return;
+            const updatedVariants = variants.filter((variant, variantIndex) => variantIndex !== index);
+            try {
+                const { error } = await supabaseClient.from('products').update({ variants: updatedVariants }).eq('id', product.id);
+                if (error) throw error;
+                showMessage('catalogMessage', 'تم حذف النوع سحابياً.', 'success');
+                await loadCatalogManagement();
+                await refreshDashboard();
+            } catch (error) {
+                console.error('Catalog variant delete failed:', error);
+                showMessage('catalogMessage', adminActionErrorMessage(error, 'حذف النوع', 'تعذر حذف النوع'), 'error');
+            }
+        }
+
+        async function addCatalogVariant(event) {
+            event.preventDefault();
+            const product = state.catalogProducts.find(item => String(item.id) === byId('catalogVariantProduct').value);
+            const name = byId('catalogVariantName').value.trim();
+            const description = byId('catalogVariantDescription').value.trim();
+            const image = byId('catalogVariantImage').value.trim();
+            if (!product || !name || name.length > 100 || description.length > 500 || !isValidCatalogImageUrl(image)) {
+                showMessage('catalogMessage', 'اختر منتجاً وأدخل اسماً صحيحاً ورابط صورة آمن (https://).', 'error');
+                return;
+            }
+            const variants = Array.isArray(product.variants) ? [...product.variants] : [];
+            variants.push({ name, desc: description || 'بخور أصيل عالي الجودة.', img: image || './assets/product-placeholder.svg' });
+            try {
+                const { error } = await supabaseClient.from('products').update({ variants }).eq('id', product.id);
+                if (error) throw error;
+                byId('catalogVariantForm').reset();
+                showMessage('catalogMessage', 'تم حفظ وإضافة النكهة سحابياً بنجاح.', 'success');
+                await loadCatalogManagement();
+                await refreshDashboard();
+            } catch (error) {
+                console.error('Catalog variant insert failed:', error);
+                showMessage('catalogMessage', adminActionErrorMessage(error, 'إضافة النوع', 'تعذر إضافة النوع'), 'error');
+            }
+        }
+
+        async function addCatalogReview(event) {
+            event.preventDefault();
+            const image = byId('catalogReviewImage').value.trim();
+            if (!isValidCatalogImageUrl(image)) {
+                showMessage('catalogMessage', 'يجب أن يكون رابط الصورة آمناً ويبدأ بـ https://.', 'error');
+                return;
+            }
+            try {
+                const { error } = await supabaseClient.from('reviews').insert([{
+                    id: nextCatalogId(state.reviews),
+                    img: image
+                }]);
+                if (error) throw error;
+                byId('catalogReviewForm').reset();
+                showMessage('catalogMessage', 'تمت إضافة صورة الرأي سحابياً بنجاح.', 'success');
+                await loadCatalogManagement();
+            } catch (error) {
+                console.error('Customer review insert failed:', error);
+                showMessage('catalogMessage', adminActionErrorMessage(error, 'إضافة الرأي', 'تعذر إضافة صورة الرأي'), 'error');
+            }
+        }
+
+        async function deleteCatalogReview(review) {
+            if (!window.confirm('هل تريد حذف صورة رأي العميل؟')) return;
+            try {
+                const { error } = await supabaseClient.from('reviews').delete().eq('id', review.id);
+                if (error) throw error;
+                showMessage('catalogMessage', 'تم حذف صورة الرأي سحابياً بنجاح.', 'success');
+                await loadCatalogManagement();
+            } catch (error) {
+                console.error('Customer review delete failed:', error);
+                showMessage('catalogMessage', adminActionErrorMessage(error, 'حذف الرأي', 'تعذر حذف صورة الرأي'), 'error');
+            }
+        }
+
         async function verifyAdminSession() {
             if (!supabaseClient) {
                 showMessage('authMessage', 'تعذر تحميل Supabase', 'error');
@@ -2046,6 +2522,7 @@
             updateActiveFilterIndicator();
             initMap();
             await refreshDashboard();
+            await loadCatalogManagement();
             renderMap();
         }
 
@@ -2155,6 +2632,11 @@
                     email: byId('adminEmail').value.trim(),
                     password: byId('adminPassword').value
                 });
+                byId('catalogProductForm').addEventListener('submit', saveCatalogProduct);
+                byId('catalogProductCancelButton').addEventListener('click', resetCatalogProductForm);
+                byId('catalogVariantForm').addEventListener('submit', addCatalogVariant);
+                byId('catalogReviewForm').addEventListener('submit', addCatalogReview);
+                byId('catalogRefreshButton').addEventListener('click', loadCatalogManagement);
                 if (error) throw error;
                 const { data: isAdmin, error: roleError } = await supabaseClient.rpc('is_store_admin');
                 if (roleError) {
@@ -2319,11 +2801,14 @@
         byId('logoutButton').addEventListener('click', async () => {
             if (state.refreshTimer) window.clearInterval(state.refreshTimer);
             state.refreshTimer = null;
-            const { error } = await supabaseClient.auth.signOut();
-            if (error) console.error('Admin sign-out failed:', error);
-            byId('dashboard').hidden = true;
-            byId('authGate').hidden = false;
-            showMessage('authMessage', error ? 'تعذر الخروج' : 'تم الخروج', error ? 'error' : 'success');
+            try {
+                const { error } = await supabaseClient.auth.signOut();
+                if (error) throw error;
+                window.location.replace('./index.html');
+            } catch (error) {
+                console.error('Admin sign-out failed:', error);
+                showMessage('dashboardMessage', 'تعذر تسجيل الخروج بأمان. حاول مجدداً.', 'error');
+            }
         });
 
         (async function bootstrap() {
